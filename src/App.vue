@@ -24,7 +24,7 @@
           <font-awesome-icon :icon="is_thinking?['fas','brain']:['far','comment']"></font-awesome-icon>
         </button>
 
-        <a class="btn btn-primary m-1" ref="download" :href="output" download="cow.png">
+        <a class="btn btn-primary m-1" ref="download" :href="output || null" download="cow.png">
           <font-awesome-icon icon="download"></font-awesome-icon>
         </a>
       </div>
@@ -33,13 +33,14 @@
 </template>
 
 <script>
+import { toPng } from 'html-to-image'
 
 export default {
   name: 'App',
   data: function () {
     return {
       is_thinking: false,
-      output: 'ciao',
+      output: '',
       cowtype: 'cow1',
       edit: false,
       msg: ''
@@ -49,20 +50,12 @@ export default {
     toggleEdit: function () {
       this.edit = !this.edit;
       if (!this.edit) {
-        let el = this.$refs.mainView;
-        const options = {
-          type: 'dataURL'
-        }
-        this.$html2canvas(el, options).then((out) => {
-          console.log(out)
+        toPng(this.$refs.mainView).then((out) => {
           this.output = out;
         });
       }
-    },
-    sshot: function () {
     }
   }
-
 }
 </script>
 
@@ -75,7 +68,7 @@ export default {
 
 .mainView {
   background-color: #86B7E4;
-  background-image: url("~@/assets/cow1-bg.png");
+  background-image: url("./assets/cow1-bg.png");
   background-repeat: repeat-x;
   background-position: left bottom;
 }
@@ -85,7 +78,7 @@ export default {
 }
 
 .cow1 {
-  background-image: url("~@/assets/cow1.png");
+  background-image: url("./assets/cow1.png");
   background-repeat: no-repeat;
   background-position: center bottom;
 }

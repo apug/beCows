@@ -1,5 +1,7 @@
 # becows
 
+There's no why, only beCows. Generatore di meme con mucca e fumetto, SPA Vue 3 + Vite.
+
 ## Project setup
 ```
 npm install
@@ -7,7 +9,7 @@ npm install
 
 ### Compiles and hot-reloads for development
 ```
-npm run serve
+npm run dev
 ```
 
 ### Compiles and minifies for production
@@ -15,10 +17,17 @@ npm run serve
 npm run build
 ```
 
-### Lints and fixes files
+### Preview the production build
+```
+npm run preview
+```
+
+### Lints files
 ```
 npm run lint
 ```
 
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+## Deploy
+Il deploy su GitHub Pages è automatico: a ogni push su `master`, la workflow
+`.github/workflows/deploy.yml` builda e pubblica `dist/`. Richiede Pages abilitato
+con source "GitHub Actions" nelle impostazioni del repo.
