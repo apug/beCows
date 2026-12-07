@@ -1,11 +1,13 @@
 ## Context
 
-Vedi proposal.md per motivazione e scope. Stato attuale rilevante: `.mainView` è un
-div con `background-color` cielo + strip `cow1-bg.png` (15×383, repeat-x, in basso);
-la mucca è un PNG trasparente ancorato in basso; l'export è `html-to-image` su
-`.mainView`; lo stato (msg/style/cow) viaggia in query param con fallback
-localStorage e persistenza a ogni modifica. La strip prato è opaca (cielo cotto
-dentro): come livello coprirebbe far e mid, va keyata una volta sola.
+Vedi proposal.md per motivazione e scope. Questo change parte dallo stato lasciato
+da `studio-layout` (prerequisito): stage a dimensione interna fissa 360×640 con
+`background-color` cielo + strip `cow1-bg.png` (15×383, repeat-x, in basso); la
+mucca è un PNG trasparente ancorato in basso; l'export è `toPng` on-demand sul
+wrapper titolo+stage non scalato; lo stato (msg/style/cow/title) viaggia in query
+param o localStorage secondo la regola di sorgente unica, con URL scritto in
+debounce. La strip prato è opaca (cielo cotto dentro): come livello coprirebbe
+far e mid, va keyata una volta sola.
 
 ## Goals / Non-Goals
 
@@ -27,7 +29,8 @@ dentro): come livello coprirebbe far e mid, va keyata una volta sola.
    asset}`, preset come quaterne. Alternativa scartata: scene come immagini cotte
    (esplosione combinatoria degli asset); props come lista di oggetti con regole
    per oggetto (scartata dall'utente: strip cotti, un id per slot).
-2. **Rendering a div impilati** dentro `.mainView` (position relative), un div per
+2. **Rendering a div impilati** dentro lo stage di `studio-layout` (position
+   relative, 360×640), un div per
    slot in ordine z. far full-bleed (colore/gradiente o SVG inline); mid/near strip
    o bande ancorate in basso con offset dichiarati; props PNG posizionati
    dall'ancora (basso o cielo). Alternativa scartata: canvas unico (export e DOM
@@ -42,17 +45,29 @@ dentro): come livello coprirebbe far e mid, va keyata una volta sola.
    offset = horizon della variante near attiva; props dichiarano `bottom` o `sky`
    con offset proprio. Gli asset rispettano il contratto in produzione; un check
    visivo per preset lo verifica. Alternativa scartata: allineamento a runtime
-   misurando i pixel (magia implicita, fragile).
-5. **Strip prato riusata ma keyata**: chroma-key del cielo cotto (stessa pipeline
-   usata per la mucca) → banda prato con sopra trasparente. Il preset classica
-   replica i pixel attuali. Alternativa scartata: prato ridisegnato in CSS
+   misurando i pixel (magia implicita, fragile). Gli offset in px sono unità di
+   design dello stage a dimensione interna fissa (360×640, 9:16) introdotto dal
+   change `studio-layout`, scalato via transform: valgono a ogni viewport perché
+   la dimensione interna dello stage non cambia. Ordine di implementazione:
+   `studio-layout` prima di questo change.
+5. **Strip prato riusata ma keyata**: chroma-key del cielo cotto con ImageMagick
+   (`magick`, già installato; il comando esatto va registrato nel task, perché nel
+   repo non esiste una pipeline di keying) → banda prato con sopra trasparente.
+   Il preset classica replica i pixel dello stage di `studio-layout`. Alternativa scartata: prato ridisegnato in CSS
    (perderebbe la strip originale senza guadagno).
-6. **URL canonico esplicito**: la persistenza scrive sempre `far/mid/near/props`;
-   `?scene=` è zucchero solo in ingresso, espanso al load. Alternativa scartata:
-   persistere il nome preset quando la quaterna coincide (due forme canoniche,
-   più codice e più casi).
-7. **Export invariato**: `toPng(.mainView)` cattura i livelli DOM same-origin e gli
-   SVG inline senza lavoro nuovo. Nessuna animazione → nessun problema di freeze.
+6. **URL canonico esplicito**: la persistenza scrive sempre `far/mid/near/props`
+   (con il debounce di `studio-layout`); `?scene=` è zucchero solo in ingresso,
+   espanso al load. `far/mid/near/props/scene` entrano nell'elenco dei param di
+   stato della regola di sorgente unica: un link con soli param di scena usa i
+   default per msg/style/cow/title, un link legacy senza param di scena usa
+   `classica`. Alternativa scartata: persistere il nome preset quando la quaterna
+   coincide (due forme canoniche, più codice e più casi).
+7. **Export invariato rispetto a `studio-layout`**: il `toPng` on-demand sul
+   wrapper titolo+stage cattura i livelli DOM same-origin e gli SVG inline senza
+   lavoro nuovo. Nessuna animazione → nessun problema di freeze.
+8. **Selettori nel pannello**: sezione "Scena" (preset + 4 slot) dopo il selettore
+   della mucca; è il raggruppamento che `studio-layout` (decisione 6) aveva
+   rinviato a questo change. Il resto del pannello resta lista piatta.
 
 ## Risks / Trade-offs
 
@@ -70,7 +85,8 @@ dentro): come livello coprirebbe far e mid, va keyata una volta sola.
 ## Migration Plan
 
 1. Keying della strip prato e introduzione catalogo + livelli con preset classica
-   equivalente ai pixel attuali (nessun cambiamento visibile).
+   equivalente ai pixel dello stage di `studio-layout` (nessun cambiamento
+   visibile).
 2. Selettori, preset natale, param URL e localStorage estesi.
 3. Rollback = revert del commit: i link con param scena ignorati degradano a
    classica (param sconosciuti innocui), i link legacy restano validi in entrambe

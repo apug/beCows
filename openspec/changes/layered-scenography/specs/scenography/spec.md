@@ -55,8 +55,9 @@ modificare gli altri tre.
 
 Il sistema SHALL offrire preset nominati che si espandono in una quaterna completa
 di varianti. La selezione di un preset SHALL impostare tutti e quattro gli slot.
-Il preset `classica` SHALL riprodurre lo sfondo precedente al change (cielo diurno,
-nessun mid, prato, nessun props).
+Il preset `classica` SHALL riprodurre lo sfondo precedente al change, cioè quello
+dello stage introdotto da `studio-layout` (cielo diurno, nessun mid, prato,
+nessun props).
 
 #### Scenario: Selezione preset
 
@@ -72,10 +73,12 @@ nessun mid, prato, nessun props).
 
 Lo stato scena SHALL viaggiare nei param URL `far`, `mid`, `near`, `props`;
 `scene=<preset>` SHALL essere accettato in ingresso come scorciatoia che espande
-la quaterna. In assenza di param di scena il sistema SHALL usare il preset
-`classica`; in assenza di param ma con stato salvato, SHALL ripristinare l'ultima
-scena da localStorage, coerentemente con il comportamento esistente di msg/cow.
-La persistenza SHALL scrivere i quattro param espliciti.
+la quaterna. I param di scena (`far`, `mid`, `near`, `props`, `scene`) SHALL
+contare come param di stato per la regola di sorgente unica di `studio-layout`:
+se l'URL contiene almeno un param di stato, i param di scena assenti SHALL
+valere come il preset `classica`; se l'URL non contiene alcun param di stato, il
+sistema SHALL ripristinare l'ultima scena salvata in localStorage, o `classica`
+se non ce n'è una. La persistenza SHALL scrivere i quattro param espliciti.
 
 #### Scenario: Link condiviso ripristina la scena
 
@@ -89,8 +92,13 @@ La persistenza SHALL scrivere i quattro param espliciti.
 
 #### Scenario: Link legacy senza scena
 
-- **WHEN** un utente apre un link con soli `msg`, `style`, `cow`
-- **THEN** la scena è il preset classica e messaggio, stile e mucca sono ripristinati come prima del change
+- **WHEN** un utente che ha salvato in localStorage la scena `notte-natale` apre un link con soli `msg`, `style`, `cow`
+- **THEN** la scena è il preset classica, non quella salvata, e messaggio, stile e mucca sono quelli del link
+
+#### Scenario: Ritorno senza link ripristina la scena salvata
+
+- **WHEN** un utente che ha composto la scena `interno-natale` riapre l'app senza param nell'URL
+- **THEN** la scena è `interno-natale`, ripristinata da localStorage
 
 ### Requirement: Export PNG della scena composta
 

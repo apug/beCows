@@ -19,12 +19,18 @@ rende le scene combinazioni di catalogo, non nuove immagini.
 - Preset nominati (`classica`, `notte-natale`, `interno-natale`) come scorciatoie che
   si espandono nella quaterna; composizione libera sempre disponibile via 4 selettori.
 - Stato scena condivisibile: param URL espliciti `?far=&mid=&near=&props=` più
-  `?scene=<preset>` come zucchero sintattico; fallback localStorage esteso alla scena.
-  Param assenti = preset `classica` (compatibilità coi link esistenti).
+  `?scene=<preset>` come zucchero sintattico. I param di scena si aggiungono alla
+  regola di sorgente unica introdotta da `studio-layout` (URL se contiene almeno un
+  param di stato, altrimenti localStorage): in un link, param di scena assenti =
+  preset `classica` (compatibilità coi link esistenti).
 - Migrazione dello sfondo attuale: la strip `cow1-bg.png` diventa la variante `near`
   del prato, il colore cielo diventa la variante `far` diurna; nessun cambiamento
-  visibile col preset classica.
-- Export PNG invariato: scena statica, `html-to-image` su `.mainView` come oggi.
+  visibile col preset classica rispetto allo stage di `studio-layout`.
+- Export PNG invariato rispetto a `studio-layout`: scena statica, export on-demand
+  del wrapper titolo+stage; i livelli stanno dentro lo stage e finiscono nel PNG
+  senza lavoro nuovo.
+- Selettori (preset + 4 slot) nel pannello di `studio-layout`, raggruppati in una
+  sezione "Scena" dopo il selettore della mucca.
 - Non-goal espliciti: animazioni (neve/pioggia che cadono, slitta in volo, fiamme)
   rinviate a una spec futura; mix&match di singoli oggetti dentro props; gate
   stagionali o progressione ("sbloccare" = comporre liberamente, sempre).
@@ -43,10 +49,13 @@ rende le scene combinazioni di catalogo, non nuove immagini.
 
 ## Impact
 
-- `src/App.vue`: rendering di `.mainView` come stack di livelli, selettori preset +
-  4 slot, stato scena inizializzato da URL/localStorage.
+- Prerequisito: change `studio-layout` applicato (stage 360×640, pannello, export
+  on-demand, sorgente unica dello stato).
+- `src/App.vue`: rendering dello stage come stack di livelli, sezione "Scena" nel
+  pannello con selettori preset + 4 slot, param di scena aggiunti alla regola di
+  sorgente unica dello stato.
 - Nuovo modulo catalogo (slot, varianti, ancore, preset) e asset: SVG inline per la
   geometria, PNG trasparenti per gli oggetti; strip prato esistente riusata.
 - `src/style.css`: regole di stack/ancoraggio dei livelli.
 - Contratto URL esteso in retrocompatibilità; README aggiornato.
-- Pipeline export invariata; nessuna dipendenza nuova prevista.
+- Pipeline export di `studio-layout` invariata; nessuna dipendenza nuova prevista.
