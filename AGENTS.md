@@ -3,7 +3,7 @@
 <!-- loom: 2.0.0 -->
 ## Progetto
 Nome: beCows
-Contesto: SPA Vue 3 + Vite (FontAwesome, html-to-image; griglia/bottoni in src/style.css, niente bootstrap). Deploy su GitHub Pages via GitHub Actions (.github/workflows/deploy.yml, push su master). Nessun test presente; lint eslint (flat config).
+Contesto: SPA Vue 3 + Vite (FontAwesome, html-to-image; bottoni/campi in src/style.css, layout studio in App.vue, niente bootstrap). Deploy su GitHub Pages via GitHub Actions (.github/workflows/deploy.yml, push su master). Nessun test presente; lint eslint (flat config).
 Manifest rilevati: package.json
 Sono osservazioni sulla presenza dei file, non comandi di build verificati.
 

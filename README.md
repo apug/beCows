@@ -28,11 +28,17 @@ npm run lint
 ```
 
 ## Features
-- Fumetto parlato o pensato, testo modificabile
+- Studio di composizione: scena 9:16 (360×640, scalata senza upscale) a sinistra,
+  pannello di controllo a destra; sotto i 768px il pannello è un drawer aperto di
+  default, chiudibile e riapribile col bottone flottante
+- Fumetto parlato o pensato, modificato dal pannello e aggiornato in tempo reale;
+  massimo 280 caratteri
+- Titolo sopra la scena, modificabile; vuoto = nascosto, default il motto
 - Tre varianti di mucca (Classica, Bruna, Rosa)
-- Link condivisibile: stato in `?msg=…&style=thought&cow=…`, copia con un bottone;
-  senza link, l'ultimo stato torna da localStorage
-- Export PNG della scena
+- Link condivisibile: stato in `?msg=…&style=thought&cow=…&title=…`, copia con un
+  bottone. Se l'URL ha almeno uno di questi param comanda solo l'URL (i param
+  assenti prendono il default); senza param l'ultimo stato torna da localStorage
+- Export PNG on-demand di titolo + scena, a risoluzione doppia (720 px di larghezza)
 
 ## Deploy
 Il deploy su GitHub Pages è automatico: a ogni push su `master`, la workflow

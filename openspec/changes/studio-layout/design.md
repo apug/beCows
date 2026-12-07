@@ -29,7 +29,9 @@ px validi a ogni viewport.
    design dello stage. Alternative scartate: `aspect-ratio` + misure percentuali
    (riscriverebbe il contratto px di layered-scenography e disallineerebbe gli
    asset raster); canvas (export e DOM più complessi). Il cap a 1 evita raster
-   morbido su schermi grandi; lo stage resta centrato nello spazio disponibile.
+   morbido su schermi grandi. Stage (colonna larga al massimo 360) e pannello
+   (320) formano un blocco centrato orizzontalmente e allineato in alto, così
+   su schermi larghi i controlli restano accanto alla scena.
    Meccanica, in tre elementi annidati:
    - **viewport dello stage** (esterno, nella colonna sinistra): misura lo spazio
      disponibile con un `ResizeObserver`; `k = min(1, w/360, h/H)` dove `H` è

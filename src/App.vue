@@ -1,43 +1,60 @@
 <template>
-  <div id="app" class="container">
-    <div class="row">
-      <h1 class="col text-center">There's no why, only beCows.</h1>
-    </div>
-    <div class="mainView row justify-content-center" ref="mainView">
-      <div class="col">
-        <div style="white-space: pre-line"
-             class="bubble " :class="{'thought': is_thinking, 'speech': !is_thinking}"
-             :style="bubbleStyle">
-          <textarea class="form-control" v-model="msg" v-if="edit"></textarea>
-          <div v-else>{{ msg }}</div>
+  <div class="studio">
+    <div class="stage-viewport" ref="viewport">
+      <div class="stage-box" :style="{ width: 360 * scale + 'px', height: exportHeight * scale + 'px' }">
+        <div class="stage-scaler" :style="{ transform: 'scale(' + scale + ')' }">
+          <div class="export" ref="exportNode">
+            <h1 v-if="title" class="title">{{ title }}</h1>
+            <div class="stage">
+              <div class="bubble" :class="{'thought': is_thinking, 'speech': !is_thinking}" :style="bubbleStyle"><span
+                v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
+              <div class="cow" :class="cowtype"></div>
+            </div>
+          </div>
         </div>
-        <div class="cow" :class="cowtype" ref="cow"></div>
       </div>
     </div>
-    <div class="row justify-content-center">
-      <div class="btn-toolbar">
 
-        <button type="button" class="btn btn-primary m-1" @click="toggleEdit()">
-          <font-awesome-icon :icon="edit?'save':'edit'"></font-awesome-icon>
-        </button>
+    <button v-show="!panelOpen" type="button" class="btn btn-primary drawer-open" ref="openBtn"
+            aria-controls="panel" :aria-expanded="panelOpen" aria-label="Apri pannello"
+            @click="panelOpen = true">
+      <font-awesome-icon icon="sliders-h"></font-awesome-icon>
+    </button>
 
-        <button class="btn btn-primary m-1" @click="toggleThought()">
-          <font-awesome-icon :icon="is_thinking?['fas','brain']:['far','comment']"></font-awesome-icon>
-        </button>
+    <aside id="panel" class="panel" :class="{ open: panelOpen }">
+      <button type="button" class="btn drawer-close" aria-controls="panel" :aria-expanded="panelOpen"
+              aria-label="Chiudi pannello" @click="closePanel()">
+        <font-awesome-icon icon="times"></font-awesome-icon>
+      </button>
 
-        <select class="form-control m-1" v-model="cowtype" @change="persist()" aria-label="Mucca">
-          <option v-for="c in cows" :key="c.id" :value="c.id">{{ c.label }}</option>
-        </select>
+      <label for="title">Titolo</label>
+      <input id="title" class="form-control" v-model="title" placeholder="(nessun titolo)">
 
-        <button class="btn btn-primary m-1" @click="copyLink()" aria-label="Copia link condivisibile">
+      <label for="msg">Fumetto</label>
+      <textarea id="msg" class="form-control" rows="4" :maxlength="MAX_MSG" v-model="msg"></textarea>
+
+      <button type="button" class="btn btn-primary" @click="is_thinking = !is_thinking">
+        <font-awesome-icon :icon="is_thinking?['fas','brain']:['far','comment']"></font-awesome-icon>
+        {{ is_thinking ? 'Pensato' : 'Parlato' }}
+      </button>
+
+      <label for="cow">Mucca</label>
+      <select id="cow" class="form-control" v-model="cowtype">
+        <option v-for="c in cows" :key="c.id" :value="c.id">{{ c.label }}</option>
+      </select>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" @click="copyLink()">
           <font-awesome-icon :icon="copied?'check':'link'"></font-awesome-icon>
+          {{ copied ? 'Copiato' : 'Copia link' }}
         </button>
 
-        <a class="btn btn-primary m-1" ref="download" :href="output || null" download="cow.png">
+        <button type="button" class="btn btn-primary" @click="exportPng()" :disabled="exporting">
           <font-awesome-icon icon="download"></font-awesome-icon>
-        </a>
+          Scarica PNG
+        </button>
       </div>
-    </div>
+    </aside>
   </div>
 </template>
 
@@ -50,21 +67,29 @@ const COWS = [
   { id: 'cow-pink', label: 'Rosa' }
 ]
 const STORAGE_KEY = 'becows'
+const MOTTO = "There's no why, only beCows."
+const MAX_MSG = 280
+// Param che rendono l'URL la sorgente dello stato; layered-scenography aggiungerà quelli di scena
+const STATE_PARAMS = ['msg', 'style', 'cow', 'title']
 
-// Lo stato condivisibile viaggia nel query param; localStorage è il fallback al ritorno senza link
+// Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
   const q = new URLSearchParams(location.search)
-  let saved = {}
-  try {
-    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}
-  } catch {
-    // stato salvato corrotto: si riparte da vuoto
+  let src = {}
+  if (STATE_PARAMS.some(p => q.has(p))) {
+    for (const p of STATE_PARAMS) if (q.has(p)) src[p] = q.get(p)
+  } else {
+    try {
+      src = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}
+    } catch {
+      // stato salvato corrotto: si riparte da vuoto
+    }
   }
-  const cow = q.get('cow') ?? saved.cow
   return {
-    msg: q.get('msg') ?? saved.msg ?? '',
-    is_thinking: (q.get('style') ?? saved.style) === 'thought',
-    cowtype: COWS.some(c => c.id === cow) ? cow : 'cow1'
+    msg: String(src.msg ?? '').slice(0, MAX_MSG),
+    is_thinking: src.style === 'thought',
+    cowtype: COWS.some(c => c.id === src.cow) ? src.cow : 'cow1',
+    title: String(src.title ?? MOTTO)
   }
 }
 
@@ -74,55 +99,95 @@ export default {
     return {
       ...initialState(),
       cows: COWS,
-      output: '',
-      edit: false,
-      copied: false
+      MAX_MSG,
+      copied: false,
+      exporting: false,
+      panelOpen: true,
+      scale: 1,
+      exportHeight: 640
     }
   },
   computed: {
+    // split con gruppo di cattura: gli indici dispari sono le occorrenze di cow/cows
+    msgParts: function () {
+      return this.msg.split(/(cows?)/i)
+    },
     bubbleStyle: function () {
       const n = this.msg.length
       return { fontSize: n > 240 ? '0.75rem' : n > 120 ? '0.9rem' : '1rem' }
-    }
-  },
-  mounted: function () {
-    this.render()
-  },
-  methods: {
-    toggleEdit: function () {
-      this.edit = !this.edit;
-      if (!this.edit) {
-        this.persist()
-      }
     },
-    toggleThought: function () {
-      this.is_thinking = !this.is_thinking
-      this.persist()
-    },
-    persist: function () {
+    query: function () {
       const q = new URLSearchParams()
       if (this.msg) q.set('msg', this.msg)
       if (this.is_thinking) q.set('style', 'thought')
       if (this.cowtype !== 'cow1') q.set('cow', this.cowtype)
-      const qs = q.toString()
-      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''))
+      if (this.title !== MOTTO) q.set('title', this.title)
+      return q.toString()
+    }
+  },
+  watch: {
+    query: function () {
+      this.persist()
+    }
+  },
+  mounted: function () {
+    // transform non cambia l'ingombro: il box esterno prende le misure scalate a mano
+    this.resizeObserver = new ResizeObserver(() => this.fit())
+    this.resizeObserver.observe(this.$refs.viewport)
+    this.resizeObserver.observe(this.$refs.exportNode)
+    this.onKeydown = (e) => {
+      if (e.key === 'Escape' && this.panelOpen && matchMedia('(max-width: 767.98px)').matches) this.closePanel()
+    }
+    document.addEventListener('keydown', this.onKeydown)
+  },
+  beforeUnmount: function () {
+    this.resizeObserver.disconnect()
+    document.removeEventListener('keydown', this.onKeydown)
+    this.writeUrl()
+  },
+  methods: {
+    fit: function () {
+      const v = this.$refs.viewport
+      this.exportHeight = this.$refs.exportNode.offsetHeight
+      this.scale = Math.min(1, v.clientWidth / 360, v.clientHeight / this.exportHeight)
+    },
+    closePanel: function () {
+      this.panelOpen = false
+      this.$nextTick(() => this.$refs.openBtn.focus())
+    },
+    persist: function () {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         msg: this.msg,
         style: this.is_thinking ? 'thought' : 'speech',
-        cow: this.cowtype
+        cow: this.cowtype,
+        title: this.title
       }))
-      this.render()
+      // Safari lancia SecurityError oltre 100 replaceState in 10 s: l'URL segue in debounce
+      clearTimeout(this.urlTimer)
+      this.urlTimer = setTimeout(() => this.writeUrl(), 300)
     },
-    render: function () {
-      toPng(this.$refs.mainView).then((out) => {
-        this.output = out;
-      });
+    writeUrl: function () {
+      clearTimeout(this.urlTimer)
+      const qs = this.query
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''))
     },
     copyLink: function () {
+      this.writeUrl()
       navigator.clipboard.writeText(location.href).then(() => {
         this.copied = true
         setTimeout(() => { this.copied = false }, 1500)
       })
+    },
+    exportPng: async function () {
+      this.exporting = true
+      try {
+        const a = document.createElement('a')
+        a.href = await toPng(this.$refs.exportNode, { pixelRatio: 2 })
+        a.download = 'cow.png'
+        a.click()
+      } finally {
+        this.exporting = false
+      }
     }
   }
 }
@@ -135,7 +200,53 @@ export default {
   font-family: 'Coming Soon';
 }
 
-.mainView {
+body {
+  margin: 0;
+}
+
+.studio {
+  display: grid;
+  /* stage e pannello affiancati e centrati: la colonna stage misura lo spazio, non il contenuto */
+  grid-template-columns: minmax(0, 360px) 320px;
+  justify-content: center;
+  gap: 32px;
+  height: 100dvh;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.stage-viewport {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage-scaler {
+  transform-origin: top left;
+}
+
+/* Wrapper di export: misure in unità di design, mai scalato */
+.export {
+  width: 360px;
+  background: #fff;
+}
+
+.title {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 1.5rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.stage {
+  position: relative;
+  width: 360px;
+  height: 640px;
+  overflow: hidden;
   background-color: #86B7E4;
   background-image: url("./assets/cow1-bg.png");
   background-repeat: repeat-x;
@@ -143,7 +254,11 @@ export default {
 }
 
 .cow {
-  min-height: 330px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 332px;
   background-image: url("./assets/cow1.png");
   background-repeat: no-repeat;
   background-position: center bottom;
@@ -158,12 +273,82 @@ export default {
   filter: sepia(0.5) saturate(3) hue-rotate(310deg);
 }
 
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.panel label {
+  font-weight: bold;
+}
+
+.panel .btn {
+  align-self: flex-start;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* .studio/.panel davanti: .btn di style.css arriva dopo nel bundle e vincerebbe */
+.studio .drawer-open,
+.panel .drawer-close {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(320px, 85vw);
+    padding: 16px;
+    box-sizing: border-box;
+    background: #fff;
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.25);
+    z-index: 10;
+  }
+
+  .panel:not(.open) {
+    display: none;
+  }
+
+  .panel .drawer-close {
+    display: inline-block;
+    align-self: flex-end;
+  }
+
+  .studio .drawer-open {
+    display: inline-block;
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+  }
+}
+
 div.bubble {
-  position: relative;
-  width: min(280px, 100%);
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 280px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   text-align: center;
   line-height: 1.4em;
-  margin: 5px auto 40px auto;
   background-color: #fff;
   border: 8px solid #333;
   border-radius: 30px;
@@ -173,8 +358,11 @@ div.bubble {
   font-weight: bold;
 }
 
+.cow-word {
+  color: #d00;
+}
+
 div.thought {
-  width: min(280px, 100%);
   border-radius: 200px;
   padding: 30px;
 }
@@ -223,20 +411,4 @@ div.thought:after {
   -moz-border-radius: 18px;
   border-radius: 18px;
 }
-
-.bubble textarea {
-  font: inherit;
-}
-
-.btn-toolbar select {
-  width: auto;
-}
-
-@media (max-width: 420px) {
-  .cow {
-    min-height: 250px;
-    background-size: auto 230px;
-  }
-}
-
 </style>
