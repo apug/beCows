@@ -27,6 +27,11 @@ npm run preview
 npm run lint
 ```
 
+### Self-check del catalogo mucca
+```
+npm test
+```
+
 ## Features
 - Studio di composizione: scena 9:16 (360×640, scalata senza upscale) a sinistra,
   pannello di controllo a destra; sotto i 768px il pannello è un drawer aperto di
@@ -34,8 +39,15 @@ npm run lint
 - Fumetto parlato o pensato, modificato dal pannello e aggiornato in tempo reale;
   massimo 280 caratteri
 - Titolo sopra la scena, modificabile; vuoto = nascosto, default il motto
-- Tre varianti di mucca (Classica, Bruna, Rosa)
-- Link condivisibile: stato in `?msg=…&style=thought&cow=…&title=…`, copia con un
+- Mucca SVG a livelli (corpo, collo, testa, occhi), personalizzabile dal pannello:
+  - colore: Classica, Bruna, Rosa
+  - testa: classica, lingua fuori, corna da alce, cappellino da baseball, elmo
+    vichingo, hawaiana (collana di fiori)
+  - occhi con le frecce ◀ ▶: classici, sorpresi, assonnati, strabici, arrabbiati,
+    a cuore
+  - rotazione della testa da −180° a +180°
+- Nel fumetto ogni "cow"/"cows" è scritto in rosso
+- Link condivisibile: stato in `?msg=…&style=thought&cow=…&title=…&head=…&eyes=…&rot=…`, copia con un
   bottone. Se l'URL ha almeno uno di questi param comanda solo l'URL (i param
   assenti prendono il default); senza param l'ultimo stato torna da localStorage
 - Export PNG on-demand di titolo + scena, a risoluzione doppia (720 px di larghezza)

@@ -8,7 +8,7 @@
             <div class="stage">
               <div class="bubble" :class="{'thought': is_thinking, 'speech': !is_thinking}" :style="bubbleStyle"><span
                 v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
-              <div class="cow" :class="cowtype"></div>
+              <div class="cow" :class="cowtype" v-html="cowMarkup"></div>
             </div>
           </div>
         </div>
@@ -43,6 +43,28 @@
         <option v-for="c in cows" :key="c.id" :value="c.id">{{ c.label }}</option>
       </select>
 
+      <label for="head">Testa</label>
+      <select id="head" class="form-control" v-model="head">
+        <option v-for="h in heads" :key="h.id" :value="h.id">{{ h.label }}</option>
+      </select>
+
+      <span class="label" id="eyes-label">Occhi</span>
+      <div class="stepper" role="group" aria-labelledby="eyes-label">
+        <button type="button" class="btn btn-primary" aria-label="Occhi precedenti" @click="stepEyes(-1)">
+          <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+        </button>
+        <span class="stepper-value" aria-live="polite">{{ eyesLabel }}</span>
+        <button type="button" class="btn btn-primary" aria-label="Occhi successivi" @click="stepEyes(1)">
+          <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+        </button>
+      </div>
+
+      <label for="rot">Rotazione testa: {{ rot }}°</label>
+      <div class="stepper">
+        <input id="rot" type="range" min="-180" max="180" step="5" v-model.number="rot" @dblclick="rot = 0">
+        <button type="button" class="btn" :disabled="rot === 0" @click="rot = 0">0°</button>
+      </div>
+
       <div class="actions">
         <button type="button" class="btn btn-primary" @click="copyLink()">
           <font-awesome-icon :icon="copied?'check':'link'"></font-awesome-icon>
@@ -60,6 +82,7 @@
 
 <script>
 import { toPng } from 'html-to-image'
+import { HEADS, EYES, cowSvg, validHead, validEyes, validRot } from './cow.js'
 
 const COWS = [
   { id: 'cow1', label: 'Classica' },
@@ -70,7 +93,7 @@ const STORAGE_KEY = 'becows'
 const MOTTO = "There's no why, only beCows."
 const MAX_MSG = 280
 // Param che rendono l'URL la sorgente dello stato; layered-scenography aggiungerà quelli di scena
-const STATE_PARAMS = ['msg', 'style', 'cow', 'title']
+const STATE_PARAMS = ['msg', 'style', 'cow', 'title', 'head', 'eyes', 'rot']
 
 // Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
@@ -89,7 +112,10 @@ function initialState() {
     msg: String(src.msg ?? '').slice(0, MAX_MSG),
     is_thinking: src.style === 'thought',
     cowtype: COWS.some(c => c.id === src.cow) ? src.cow : 'cow1',
-    title: String(src.title ?? MOTTO)
+    title: String(src.title ?? MOTTO),
+    head: validHead(src.head),
+    eyes: validEyes(src.eyes),
+    rot: validRot(src.rot)
   }
 }
 
@@ -99,6 +125,7 @@ export default {
     return {
       ...initialState(),
       cows: COWS,
+      heads: HEADS,
       MAX_MSG,
       copied: false,
       exporting: false,
@@ -112,6 +139,12 @@ export default {
     msgParts: function () {
       return this.msg.split(/(cows?)/i)
     },
+    cowMarkup: function () {
+      return cowSvg({ head: this.head, eyes: this.eyes, rot: this.rot })
+    },
+    eyesLabel: function () {
+      return EYES.find(e => e.id === this.eyes).label
+    },
     bubbleStyle: function () {
       const n = this.msg.length
       return { fontSize: n > 240 ? '0.75rem' : n > 120 ? '0.9rem' : '1rem' }
@@ -122,6 +155,9 @@ export default {
       if (this.is_thinking) q.set('style', 'thought')
       if (this.cowtype !== 'cow1') q.set('cow', this.cowtype)
       if (this.title !== MOTTO) q.set('title', this.title)
+      if (this.head !== HEADS[0].id) q.set('head', this.head)
+      if (this.eyes !== EYES[0].id) q.set('eyes', this.eyes)
+      if (this.rot !== 0) q.set('rot', this.rot)
       return q.toString()
     }
   },
@@ -151,6 +187,10 @@ export default {
       this.exportHeight = this.$refs.exportNode.offsetHeight
       this.scale = Math.min(1, v.clientWidth / 360, v.clientHeight / this.exportHeight)
     },
+    stepEyes: function (dir) {
+      const i = EYES.findIndex(e => e.id === this.eyes)
+      this.eyes = EYES[(i + dir + EYES.length) % EYES.length].id
+    },
     closePanel: function () {
       this.panelOpen = false
       this.$nextTick(() => this.$refs.openBtn.focus())
@@ -160,7 +200,10 @@ export default {
         msg: this.msg,
         style: this.is_thinking ? 'thought' : 'speech',
         cow: this.cowtype,
-        title: this.title
+        title: this.title,
+        head: this.head,
+        eyes: this.eyes,
+        rot: this.rot
       }))
       // Safari lancia SecurityError oltre 100 replaceState in 10 s: l'URL segue in debounce
       clearTimeout(this.urlTimer)
@@ -258,10 +301,14 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 332px;
-  background-image: url("./assets/cow1.png");
-  background-repeat: no-repeat;
-  background-position: center bottom;
+}
+
+/* overflow visibile: corna e visiere ruotate possono uscire dal viewBox */
+.cow svg {
+  display: block;
+  width: 302px;
+  margin: 0 auto;
+  overflow: visible;
 }
 
 /* Varianti colore senza asset nuovi: filtri sulla stessa mucca */
@@ -280,8 +327,29 @@ body {
   overflow-y: auto;
 }
 
-.panel label {
+/* il pannello scorre invece di schiacciare i controlli quando non c'è spazio */
+.panel > * {
+  flex-shrink: 0;
+}
+
+.panel label,
+.panel .label {
   font-weight: bold;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper-value {
+  flex: 1;
+  text-align: center;
+}
+
+.stepper input[type="range"] {
+  flex: 1;
 }
 
 .panel .btn {
