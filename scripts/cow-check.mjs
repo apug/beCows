@@ -13,7 +13,7 @@ for (const h of HEADS) {
 }
 // il collo sta sotto la testa ruotata
 const hawaii = cowSvg({ head: 'hawaii', eyes: 'classici', rot: 0 })
-assert.ok(hawaii.indexOf('f7c600') < hawaii.indexOf('<g transform'))
+assert.ok(hawaii.indexOf('f7c600') < hawaii.indexOf('rotate('))
 
 assert.equal(validHead('drago'), 'classica')
 assert.equal(validEyes('laser'), 'classici')

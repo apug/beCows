@@ -1,8 +1,8 @@
 ## Purpose
 
 Definisce la mucca personalizzabile di beCows: parti separate (corpo, collo,
-testa, occhi), teste e occhi selezionabili, rotazione della testa e colore
-indipendente, condivisibili via link e inclusi nel PNG esportato.
+testa, occhi), teste e occhi selezionabili e rotazione della testa,
+condivisibili via link e inclusi nel PNG esportato.
 
 ## ADDED Requirements
 
@@ -15,19 +15,22 @@ centro dello stage e SHALL apparire nitida a ogni fattore di scala dello stage.
 #### Scenario: Mucca di default
 
 - **WHEN** l'utente apre l'app senza param di stato né stato salvato
-- **THEN** lo stage mostra la mucca con testa classica, occhi classici, rotazione 0° e colore Classica, ancorata in basso al centro
+- **THEN** lo stage mostra la mucca con testa classica, occhi classici, rotazione 0°, ancorata in basso al centro
 
-### Requirement: Teste selezionabili
+### Requirement: Teste selezionabili con frecce
 
-Il pannello SHALL offrire la scelta della testa tra: classica, lingua fuori, corna
-da alce, cappellino da baseball, elmo vichingo, hawaiana. Ogni testa SHALL portare
+Il pannello SHALL offrire la scelta della testa tra: classica, originale (la testa
+della mucca precedente), lingua fuori, corna
+da alce, cappellino da baseball, elmo vichingo, hawaiana, tramite due frecce (precedente e
+successiva) con il nome della testa corrente visibile tra le due. Lo scorrimento
+SHALL essere circolare. Ogni testa SHALL portare
 con sé i propri accessori. Una testa con una parte sul collo (la collana
 hawaiana) SHALL mostrare quella parte sul livello collo.
 
 #### Scenario: Cambio testa
 
-- **WHEN** l'utente seleziona la testa "elmo vichingo"
-- **THEN** la mucca mostra l'elmo vichingo al posto delle corna, e occhi, colore e rotazione restano invariati
+- **WHEN** l'utente scorre fino alla testa "elmo vichingo"
+- **THEN** la mucca mostra l'elmo vichingo al posto delle corna, e occhi e rotazione restano invariati
 
 #### Scenario: Testa hawaiana
 
@@ -72,34 +75,24 @@ testa; corpo e collo SHALL restare fermi.
 - **WHEN** l'utente imposta la rotazione a 180°
 - **THEN** la testa appare capovolta e resta sopra il corpo, senza uscire dallo stage
 
-### Requirement: Colore indipendente
-
-La scelta del colore della mucca (Classica, Bruna, Rosa) SHALL applicarsi
-all'intera mucca e SHALL essere indipendente da testa, occhi e rotazione.
-
-#### Scenario: Colore con testa personalizzata
-
-- **WHEN** l'utente sceglie il colore Bruna con la testa da alce
-- **THEN** la mucca è bruna e mostra le corna da alce; cambiando testa il colore resta Bruna
-
 ### Requirement: Stato della mucca condivisibile e retrocompatibile
 
 Testa, occhi e rotazione SHALL viaggiare nei param URL `head`, `eyes` e `rot` e in
 localStorage, come param di stato della regola di sorgente unica. Il param `cow`
-SHALL continuare a indicare il colore. Un param assente, un id sconosciuto o una
+(ex colore) SHALL essere ignorato. Un param assente, un id sconosciuto o una
 rotazione non numerica SHALL valere come default (testa classica, occhi classici,
 0°); una rotazione fuori intervallo SHALL essere limitata a −180°..+180°. I valori
 di default SHALL NOT comparire nell'URL.
 
 #### Scenario: Link con mucca personalizzata
 
-- **WHEN** un utente apre in una sessione nuova un link con `?head=hawaii&eyes=cuori&rot=-30&cow=cow-pink`
-- **THEN** la mucca è rosa, con testa hawaiana, occhi a cuore e testa ruotata di −30°
+- **WHEN** un utente apre in una sessione nuova un link con `?head=hawaii&eyes=cuori&rot=-30`
+- **THEN** la mucca ha testa hawaiana, occhi a cuore e testa ruotata di −30°
 
 #### Scenario: Link legacy
 
 - **WHEN** un utente apre un link con soli `msg`, `style`, `cow`
-- **THEN** la mucca ha il colore indicato da `cow`, testa classica, occhi classici e rotazione 0°
+- **THEN** `cow` è ignorato e la mucca ha testa classica, occhi classici e rotazione 0°
 
 #### Scenario: Valori non validi nel link
 
@@ -108,10 +101,10 @@ di default SHALL NOT comparire nell'URL.
 
 ### Requirement: Export della mucca personalizzata
 
-Il PNG esportato SHALL mostrare la mucca con testa, occhi, rotazione e colore
+Il PNG esportato SHALL mostrare la mucca con testa, occhi e rotazione
 correnti, identica alla vista.
 
 #### Scenario: Export di una mucca personalizzata
 
-- **WHEN** l'utente esporta con testa vichinga, occhi arrabbiati, rotazione 20° e colore Bruna
-- **THEN** il PNG scaricato mostra la mucca bruna con elmo vichingo, occhi arrabbiati e testa ruotata come nella vista
+- **WHEN** l'utente esporta con testa vichinga, occhi arrabbiati, e rotazione 20°
+- **THEN** il PNG scaricato mostra la mucca con elmo vichingo, occhi arrabbiati e testa ruotata come nella vista

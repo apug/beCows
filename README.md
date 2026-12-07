@@ -40,14 +40,13 @@ npm test
   massimo 280 caratteri
 - Titolo sopra la scena, modificabile; vuoto = nascosto, default il motto
 - Mucca SVG a livelli (corpo, collo, testa, occhi), personalizzabile dal pannello:
-  - colore: Classica, Bruna, Rosa
-  - testa: classica, lingua fuori, corna da alce, cappellino da baseball, elmo
+  - testa: classica, originale, lingua fuori, corna da alce, cappellino da baseball, elmo
     vichingo, hawaiana (collana di fiori)
   - occhi con le frecce ◀ ▶: classici, sorpresi, assonnati, strabici, arrabbiati,
     a cuore
   - rotazione della testa da −180° a +180°
 - Nel fumetto ogni "cow"/"cows" è scritto in rosso
-- Link condivisibile: stato in `?msg=…&style=thought&cow=…&title=…&head=…&eyes=…&rot=…`, copia con un
+- Link condivisibile: stato in `?msg=…&style=thought&title=…&head=…&eyes=…&rot=…`, copia con un
   bottone. Se l'URL ha almeno uno di questi param comanda solo l'URL (i param
   assenti prendono il default); senza param l'ultimo stato torna da localStorage
 - Export PNG on-demand di titolo + scena, a risoluzione doppia (720 px di larghezza)

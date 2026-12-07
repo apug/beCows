@@ -158,7 +158,7 @@ continua; il link copiato SHALL riflettere sempre lo stato corrente.
 
 #### Scenario: Link parziale non mescola lo stato salvato
 
-- **WHEN** un utente con una mucca bruna salvata apre un link con solo `msg`
+- **WHEN** un utente con una testa da alce salvata apre un link con solo `msg`
 - **THEN** il fumetto mostra il messaggio del link e la mucca è quella di default, non quella salvata
 
 #### Scenario: Ritorno senza link

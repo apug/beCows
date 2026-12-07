@@ -8,7 +8,7 @@
             <div class="stage">
               <div class="bubble" :class="{'thought': is_thinking, 'speech': !is_thinking}" :style="bubbleStyle"><span
                 v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
-              <div class="cow" :class="cowtype" v-html="cowMarkup"></div>
+              <div class="cow" v-html="cowMarkup"></div>
             </div>
           </div>
         </div>
@@ -38,23 +38,24 @@
         {{ is_thinking ? 'Pensato' : 'Parlato' }}
       </button>
 
-      <label for="cow">Mucca</label>
-      <select id="cow" class="form-control" v-model="cowtype">
-        <option v-for="c in cows" :key="c.id" :value="c.id">{{ c.label }}</option>
-      </select>
-
-      <label for="head">Testa</label>
-      <select id="head" class="form-control" v-model="head">
-        <option v-for="h in heads" :key="h.id" :value="h.id">{{ h.label }}</option>
-      </select>
+      <span class="label" id="head-label">Testa</span>
+      <div class="stepper" role="group" aria-labelledby="head-label">
+        <button type="button" class="btn btn-primary" aria-label="Testa precedente" @click="head = step(HEADS, head, -1)">
+          <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+        </button>
+        <span class="stepper-value" aria-live="polite">{{ headLabel }}</span>
+        <button type="button" class="btn btn-primary" aria-label="Testa successiva" @click="head = step(HEADS, head, 1)">
+          <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+        </button>
+      </div>
 
       <span class="label" id="eyes-label">Occhi</span>
       <div class="stepper" role="group" aria-labelledby="eyes-label">
-        <button type="button" class="btn btn-primary" aria-label="Occhi precedenti" @click="stepEyes(-1)">
+        <button type="button" class="btn btn-primary" aria-label="Occhi precedenti" @click="eyes = step(EYES, eyes, -1)">
           <font-awesome-icon icon="chevron-left"></font-awesome-icon>
         </button>
         <span class="stepper-value" aria-live="polite">{{ eyesLabel }}</span>
-        <button type="button" class="btn btn-primary" aria-label="Occhi successivi" @click="stepEyes(1)">
+        <button type="button" class="btn btn-primary" aria-label="Occhi successivi" @click="eyes = step(EYES, eyes, 1)">
           <font-awesome-icon icon="chevron-right"></font-awesome-icon>
         </button>
       </div>
@@ -84,16 +85,11 @@
 import { toPng } from 'html-to-image'
 import { HEADS, EYES, cowSvg, validHead, validEyes, validRot } from './cow.js'
 
-const COWS = [
-  { id: 'cow1', label: 'Classica' },
-  { id: 'cow-brown', label: 'Bruna' },
-  { id: 'cow-pink', label: 'Rosa' }
-]
 const STORAGE_KEY = 'becows'
 const MOTTO = "There's no why, only beCows."
 const MAX_MSG = 280
 // Param che rendono l'URL la sorgente dello stato; layered-scenography aggiungerà quelli di scena
-const STATE_PARAMS = ['msg', 'style', 'cow', 'title', 'head', 'eyes', 'rot']
+const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot']
 
 // Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
@@ -111,7 +107,6 @@ function initialState() {
   return {
     msg: String(src.msg ?? '').slice(0, MAX_MSG),
     is_thinking: src.style === 'thought',
-    cowtype: COWS.some(c => c.id === src.cow) ? src.cow : 'cow1',
     title: String(src.title ?? MOTTO),
     head: validHead(src.head),
     eyes: validEyes(src.eyes),
@@ -124,8 +119,8 @@ export default {
   data: function () {
     return {
       ...initialState(),
-      cows: COWS,
-      heads: HEADS,
+      HEADS,
+      EYES,
       MAX_MSG,
       copied: false,
       exporting: false,
@@ -142,6 +137,9 @@ export default {
     cowMarkup: function () {
       return cowSvg({ head: this.head, eyes: this.eyes, rot: this.rot })
     },
+    headLabel: function () {
+      return HEADS.find(h => h.id === this.head).label
+    },
     eyesLabel: function () {
       return EYES.find(e => e.id === this.eyes).label
     },
@@ -153,7 +151,6 @@ export default {
       const q = new URLSearchParams()
       if (this.msg) q.set('msg', this.msg)
       if (this.is_thinking) q.set('style', 'thought')
-      if (this.cowtype !== 'cow1') q.set('cow', this.cowtype)
       if (this.title !== MOTTO) q.set('title', this.title)
       if (this.head !== HEADS[0].id) q.set('head', this.head)
       if (this.eyes !== EYES[0].id) q.set('eyes', this.eyes)
@@ -187,9 +184,10 @@ export default {
       this.exportHeight = this.$refs.exportNode.offsetHeight
       this.scale = Math.min(1, v.clientWidth / 360, v.clientHeight / this.exportHeight)
     },
-    stepEyes: function (dir) {
-      const i = EYES.findIndex(e => e.id === this.eyes)
-      this.eyes = EYES[(i + dir + EYES.length) % EYES.length].id
+    // scorrimento circolare di un catalogo (teste, occhi)
+    step: function (list, id, dir) {
+      const i = list.findIndex(x => x.id === id)
+      return list[(i + dir + list.length) % list.length].id
     },
     closePanel: function () {
       this.panelOpen = false
@@ -199,7 +197,6 @@ export default {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         msg: this.msg,
         style: this.is_thinking ? 'thought' : 'speech',
-        cow: this.cowtype,
         title: this.title,
         head: this.head,
         eyes: this.eyes,
@@ -309,15 +306,6 @@ body {
   width: 302px;
   margin: 0 auto;
   overflow: visible;
-}
-
-/* Varianti colore senza asset nuovi: filtri sulla stessa mucca */
-.cow-brown {
-  filter: sepia(0.55) saturate(2.2);
-}
-
-.cow-pink {
-  filter: sepia(0.5) saturate(3) hue-rotate(310deg);
 }
 
 .panel {

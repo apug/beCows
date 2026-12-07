@@ -12,25 +12,21 @@ const TONGUE = '#e0587a'
 const PIVOT = '150 110'
 export const VIEWBOX = '0 -26 300 358'
 
-// Zampe prima del busto (spuntano da sotto), macchie ritagliate sul profilo del busto
-const TORSO = 'M150 78 C222 78 262 124 262 178 C262 232 216 266 150 266 C84 266 38 232 38 178 C38 124 78 78 150 78 Z'
-const leg = x => `<path d="M${x} 230 L${x + 48} 230 L${x + 46} 318 Q${x + 46} 330 ${x + 34} 330 L${x + 14} 330 Q${x + 2} 330 ${x + 2} 318 Z" fill="${WHITE}" stroke="${EDGE}" stroke-width="2"/>` +
-  `<path d="M${x + 2} 312 L${x + 46} 312 L${x + 46} 318 Q${x + 46} 330 ${x + 34} 330 L${x + 14} 330 Q${x + 2} 330 ${x + 2} 318 Z" fill="${INK}"/>`
+// Corpo della vecchia cow1.png, ricalcato sui pixel dell'immagine ingrandita 2x e centrato su x=150
+const SILHOUETTE = 'M322 20 C375 22 440 55 470 100 C485 125 492 150 500 175 C522 225 538 275 538 325 C538 355 532 372 522 386 C512 410 500 432 489 448 L482 637 L394 635 L397 505 C365 520 335 527 300 527 C260 527 225 520 193 505 L182 635 L102 628 L117 442 C108 420 94 365 94 320 C94 260 112 200 136 160 C150 125 165 95 190 70 C225 35 275 19 322 20 Z'
 const BODY = `
-<defs><clipPath id="cow-torso"><path d="${TORSO}"/></clipPath></defs>
-${leg(88)}${leg(164)}
-<path d="${TORSO}" fill="${WHITE}"/>
-<g clip-path="url(#cow-torso)" fill="${INK}">
-  <path d="M30 118 C66 104 100 126 94 162 C88 194 62 212 30 200 Z"/>
-  <path d="M214 104 C246 94 270 120 264 152 C258 178 230 182 220 162 C208 142 200 116 214 104 Z"/>
-  <path d="M190 212 C216 198 254 208 252 240 C250 266 212 274 196 258 C182 244 176 224 190 212 Z"/>
-  <path d="M64 214 C84 204 108 218 104 236 C100 254 74 258 64 244 C56 232 56 220 64 214 Z"/>
-</g>
-<path d="${TORSO}" fill="none" stroke="${EDGE}" stroke-width="2"/>
-<path d="M128 248 Q150 234 172 248 L170 262 Q150 270 130 262 Z" fill="${PINK}"/>
-<rect x="135" y="258" width="7" height="22" rx="3.5" fill="${PINK}"/>
-<rect x="146" y="260" width="7" height="24" rx="3.5" fill="${PINK}"/>
-<rect x="157" y="258" width="7" height="22" rx="3.5" fill="${PINK}"/>`
+<defs><clipPath id="cow-body"><path d="${SILHOUETTE}"/></clipPath></defs>
+<g fill="${INK}" transform="translate(-7 2.2) scale(0.5)">
+  <path fill="${PINK}" d="M255 515 L331 515 C330 545 322 575 316 594 C308 602 302 590 297 562 C294 545 288 545 286 560 C283 580 278 592 271 584 C262 565 256 540 255 515 Z"/>
+  <path fill="${WHITE}" d="${SILHOUETTE}"/>
+  <g clip-path="url(#cow-body)">
+    <path d="M139 155 L143 258 L120 305 L130 382 L90 392 L80 290 L105 200 Z"/>
+    <path d="M470 172 L495 150 L550 260 L550 370 L524 383 L478 362 L462 278 Z"/>
+    <path d="M150 401 L208 420 L255 420 L304 476 L397 499 L397 508 C365 522 335 528 305 527 C240 524 172 492 130 448 Z"/>
+    <path d="M100 594 L190 602 L188 645 L98 638 Z M390 599 L490 601 L490 645 L390 645 Z"/>
+  </g>
+  <path fill="none" stroke="${EDGE}" stroke-width="3" d="${SILHOUETTE}"/>
+</g>`
 
 const EARS = `
 <ellipse cx="56" cy="50" rx="40" ry="18" transform="rotate(-16 56 50)" fill="${INK}"/>
@@ -43,6 +39,17 @@ const NOSE = `
 <ellipse cx="150" cy="166" rx="35" ry="21" fill="${PINK}"/>
 <ellipse cx="137" cy="163" rx="9" ry="7" fill="${PINK_DARK}"/>
 <ellipse cx="163" cy="163" rx="9" ry="7" fill="${PINK_DARK}"/>`
+
+// Testa della vecchia cow1.png, ricalcata sui pixel dell'immagine ingrandita 3x (gli occhi restano un livello a parte)
+const ORIGINAL = `
+<g transform="translate(150 81) scale(0.34) translate(-474 -222)">
+  <path fill="${INK}" d="M310 95 C350 55 410 33 470 33 C540 33 610 55 655 90 C690 68 720 60 750 64 C785 70 802 85 800 98 C790 135 760 165 720 185 C700 196 685 202 670 205 C660 270 630 325 590 362 C585 400 615 430 615 470 C615 535 550 578 475 578 C400 578 338 535 338 465 C338 425 355 400 360 382 C360 355 330 340 310 300 C295 270 285 240 283 215 C240 205 200 180 175 145 C155 115 148 90 152 78 C165 58 215 62 250 74 C275 82 295 90 310 95 Z"/>
+  <path fill="${HORN}" d="M332 36 C350 52 374 76 372 95 C370 112 352 120 337 112 C318 100 318 62 332 36 Z"/>
+  <path fill="${HORN}" d="M638 36 C620 52 590 76 590 94 C592 110 608 118 624 110 C646 98 650 62 638 36 Z"/>
+  <path fill="#b05c80" d="M378 480 C385 462 410 462 432 464 C455 468 470 485 474 506 C480 480 498 468 522 468 C552 470 566 488 566 508 L548 548 L544 570 L532 556 C490 545 435 546 386 556 L388 532 Z"/>
+  <ellipse cx="425" cy="505" rx="32" ry="20" fill="${INK}"/>
+  <ellipse cx="520" cy="511" rx="30" ry="20" fill="${INK}"/>
+</g>`
 
 function flower(x, y, color) {
   let petals = ''
@@ -68,6 +75,7 @@ function lei() {
 
 export const HEADS = [
   { id: 'classica', label: 'Classica', head: EARS + HORNS + SKULL + NOSE },
+  { id: 'originale', label: 'Originale', head: ORIGINAL },
   {
     id: 'lingua', label: 'Lingua fuori',
     head: EARS + HORNS + SKULL + NOSE +

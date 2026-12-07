@@ -20,12 +20,12 @@ dopo con più controlli nel pannello da riorganizzare.
   scorrono la lista in modo circolare.
 - Rotazione della testa da −180° a +180°: occhi e accessori ruotano con la
   testa, corpo e collo restano fermi.
-- Il colore (Classica, Bruna, Rosa) resta una scelta indipendente da testa e
-  occhi e si applica all'intera mucca come oggi.
+- La scelta del colore (Classica, Bruna, Rosa) viene rimossa. **BREAKING**: il
+  param `cow` dei link esistenti è ignorato. Anche la testa si sceglie con le
+  frecce ◀ ▶.
 - Stato condivisibile: nuovi param URL `head`, `eyes`, `rot` nella regola di
   sorgente unica di `studio-layout`, più localStorage; assenti o non validi =
-  testa classica, occhi classici, 0°. Il param `cow` mantiene il significato di
-  colore, quindi i link esistenti restano validi.
+  testa classica, occhi classici, 0°.
 - Export PNG invariato: la mucca personalizzata finisce nel PNG come il resto
   dello stage.
 - Non-goal: animazioni, parti caricate dall'utente, mix libero di accessori
@@ -37,7 +37,7 @@ dopo con più controlli nel pannello da riorganizzare.
 ### New Capabilities
 
 - `cow-customization`: mucca a livelli con teste, occhi e rotazione della testa
-  selezionabili dal pannello, colore indipendente, stato condivisibile via URL e
+  selezionabili dal pannello, stato condivisibile via URL e
   localStorage, incluso nell'export.
 
 ### Modified Capabilities

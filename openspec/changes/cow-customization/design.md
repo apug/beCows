@@ -43,15 +43,13 @@ collana sul collo) è stato verificato nel browser prima di questo change.
    catalogo, altrimenti il primo elemento (classica/classici); `rot` con
    `parseInt`, `NaN` → 0, limitato a −180..180. Solo valori validati arrivano a
    `cowSvg`, quindi nell'`v-html` non entra mai testo dall'URL.
-5. **Colore invariato**: i filtri CSS restano sul div che contiene l'SVG; la
-   classe `cow1`/`cow-brown`/`cow-pink` resta il valore di `cow`. Alternativa
-   scartata: colori come variabili dentro le parti SVG (più esatti ma
-   moltiplicano palette e casi; i filtri attuali bastano).
-6. **Controlli nel pannello**, dopo il selettore del colore: select "Testa";
-   gruppo "Occhi" con ◀ nome ▶ (indice circolare sulla lista `EYES`); range
-   "Rotazione" −180..180 passo 5 con il valore in gradi visibile, doppio clic o
-   un bottone "0°" per tornare dritti. Le frecce hanno `aria-label` "Occhi
-   precedenti"/"Occhi successivi" e il nome è in una regione `aria-live`.
+5. **Niente colore** (deciso dopo la prima implementazione): select e filtri CSS
+   rimossi, param `cow` ignorato.
+6. **Controlli nel pannello**: gruppi "Testa" e "Occhi" con ◀ nome ▶ (indice
+   circolare sul catalogo, stesso metodo per entrambi); range "Rotazione"
+   −180..180 passo 5 con il valore in gradi visibile, doppio clic o un bottone
+   "0°" per tornare dritti. Le frecce hanno `aria-label` e il nome è in una
+   regione `aria-live`.
 7. **Stato**: `head`, `eyes`, `rot` aggiunti a `STATE_PARAMS`, al `query`
    computed (omessi se di default) e al JSON di localStorage. Nessuna nuova regola.
 
@@ -59,8 +57,6 @@ collana sul collo) è stato verificato nel browser prima di questo change.
 
 - [La mucca classica cambia aspetto] → accettato (proposal, BREAKING visivo);
   proporzioni rifinite confrontando screenshot col PNG prima del merge.
-- [Filtri CSS su SVG nell'export] → `html-to-image` copia lo stile calcolato del
-  div come oggi col PNG; verifica esplicita nel task di export con colore Bruna.
 - [Parti che escono dallo stage a certe rotazioni] → perno al centro della testa
   e viewBox con margine; verifica a ±90° e 180° con le teste più ingombranti
   (alce, vichingo).

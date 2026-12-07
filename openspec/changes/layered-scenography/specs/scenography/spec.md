@@ -92,7 +92,7 @@ se non ce n'è una. La persistenza SHALL scrivere i quattro param espliciti.
 
 #### Scenario: Link legacy senza scena
 
-- **WHEN** un utente che ha salvato in localStorage la scena `notte-natale` apre un link con soli `msg`, `style`, `cow`
+- **WHEN** un utente che ha salvato in localStorage la scena `notte-natale` apre un link con soli `msg`, `style`, `head`
 - **THEN** la scena è il preset classica, non quella salvata, e messaggio, stile e mucca sono quelli del link
 
 #### Scenario: Ritorno senza link ripristina la scena salvata
