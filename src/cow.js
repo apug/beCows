@@ -128,3 +128,13 @@ export function validRot(v) {
   const n = parseInt(v, 10)
   return Number.isNaN(n) ? 0 : Math.max(-180, Math.min(180, n))
 }
+
+// Dimensione in percentuale: DEFAULT_SIZE è la misura di design (302px sullo stage)
+export const DEFAULT_SIZE = 80
+const percent = (v, def, min, max) => {
+  const n = parseInt(v, 10)
+  return Number.isNaN(n) ? def : Math.max(min, Math.min(max, n))
+}
+export const validSize = v => percent(v, DEFAULT_SIZE, 20, 100)
+// dimensione del testo nel fumetto, rispetto all'adattamento automatico
+export const validTextSize = v => percent(v, 100, 50, 200)

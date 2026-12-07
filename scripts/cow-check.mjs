@@ -1,6 +1,6 @@
 // Self-check del catalogo mucca: `npm test`
 import assert from 'node:assert/strict'
-import { HEADS, EYES, cowSvg, validHead, validEyes, validRot } from '../src/cow.js'
+import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, validSize, validTextSize } from '../src/cow.js'
 
 for (const list of [HEADS, EYES]) assert.equal(new Set(list.map(x => x.id)).size, list.length, 'id unici')
 for (const h of HEADS) {
@@ -23,4 +23,12 @@ assert.equal(validRot('-999'), -180)
 assert.equal(validRot('abc'), 0)
 assert.equal(validRot(null), 0)
 assert.equal(validRot('-30'), -30)
+assert.equal(validSize('999'), 100)
+assert.equal(validSize('1'), 20)
+assert.equal(validSize('abc'), 80)
+assert.equal(validSize(undefined), 80)
+assert.equal(validSize('45'), 45)
+assert.equal(validTextSize('999'), 200)
+assert.equal(validTextSize('1'), 50)
+assert.equal(validTextSize(null), 100)
 console.log('cow-check ok')

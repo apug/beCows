@@ -6,9 +6,11 @@
           <div class="export" ref="exportNode">
             <h1 v-if="title" class="title">{{ title }}</h1>
             <div class="stage">
-              <div class="bubble" :class="{'thought': is_thinking, 'speech': !is_thinking}" :style="bubbleStyle"><span
-                v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
-              <div class="cow" v-html="cowMarkup"></div>
+              <div class="bubble-slot" :style="{ bottom: bubbleBottom + 'px' }">
+                <div class="bubble" :class="{'thought': is_thinking, 'speech': !is_thinking}" :style="bubbleStyle"><span
+                  v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
+              </div>
+              <div class="cow" :style="{ '--cow-width': cowWidth + 'px' }" v-html="cowMarkup"></div>
             </div>
           </div>
         </div>
@@ -32,6 +34,12 @@
 
       <label for="msg">Fumetto</label>
       <textarea id="msg" class="form-control" rows="4" :maxlength="MAX_MSG" v-model="msg"></textarea>
+
+      <label for="textsize">Dimensione testo: {{ textsize }}%</label>
+      <div class="stepper">
+        <input id="textsize" type="range" min="50" max="200" step="10" v-model.number="textsize" @dblclick="textsize = 100">
+        <button type="button" class="btn" :disabled="textsize === 100" @click="textsize = 100">100%</button>
+      </div>
 
       <button type="button" class="btn btn-primary" @click="is_thinking = !is_thinking">
         <font-awesome-icon :icon="is_thinking?['fas','brain']:['far','comment']"></font-awesome-icon>
@@ -66,6 +74,12 @@
         <button type="button" class="btn" :disabled="rot === 0" @click="rot = 0">0°</button>
       </div>
 
+      <label for="size">Dimensione mucca: {{ size }}%</label>
+      <div class="stepper">
+        <input id="size" type="range" min="20" max="100" step="5" v-model.number="size" @dblclick="size = DEFAULT_SIZE">
+        <button type="button" class="btn" :disabled="size === DEFAULT_SIZE" @click="size = DEFAULT_SIZE">{{ DEFAULT_SIZE }}%</button>
+      </div>
+
       <div class="actions">
         <button type="button" class="btn btn-primary" @click="copyLink()">
           <font-awesome-icon :icon="copied?'check':'link'"></font-awesome-icon>
@@ -83,13 +97,13 @@
 
 <script>
 import { toPng } from 'html-to-image'
-import { HEADS, EYES, cowSvg, validHead, validEyes, validRot } from './cow.js'
+import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize } from './cow.js'
 
 const STORAGE_KEY = 'becows'
 const MOTTO = "There's no why, only beCows."
 const MAX_MSG = 280
 // Param che rendono l'URL la sorgente dello stato; layered-scenography aggiungerà quelli di scena
-const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot']
+const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot', 'size', 'textsize']
 
 // Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
@@ -110,7 +124,9 @@ function initialState() {
     title: String(src.title ?? MOTTO),
     head: validHead(src.head),
     eyes: validEyes(src.eyes),
-    rot: validRot(src.rot)
+    rot: validRot(src.rot),
+    size: validSize(src.size),
+    textsize: validTextSize(src.textsize)
   }
 }
 
@@ -122,6 +138,7 @@ export default {
       HEADS,
       EYES,
       MAX_MSG,
+      DEFAULT_SIZE,
       copied: false,
       exporting: false,
       panelOpen: true,
@@ -143,9 +160,17 @@ export default {
     eyesLabel: function () {
       return EYES.find(e => e.id === this.eyes).label
     },
+    cowWidth: function () {
+      return 302 * this.size / DEFAULT_SIZE
+    },
+    // il fumetto segue la testa: cima della testa a y=0 (il viewBox, largo 300, finisce a y=332) più la coda
+    bubbleBottom: function () {
+      return Math.round(332 * this.cowWidth / 300) + 45
+    },
     bubbleStyle: function () {
       const n = this.msg.length
-      return { fontSize: n > 240 ? '0.75rem' : n > 120 ? '0.9rem' : '1rem' }
+      const auto = n > 240 ? 0.75 : n > 120 ? 0.9 : 1
+      return { fontSize: auto * this.textsize / 100 + 'rem' }
     },
     query: function () {
       const q = new URLSearchParams()
@@ -155,6 +180,8 @@ export default {
       if (this.head !== HEADS[0].id) q.set('head', this.head)
       if (this.eyes !== EYES[0].id) q.set('eyes', this.eyes)
       if (this.rot !== 0) q.set('rot', this.rot)
+      if (this.size !== DEFAULT_SIZE) q.set('size', this.size)
+      if (this.textsize !== 100) q.set('textsize', this.textsize)
       return q.toString()
     }
   },
@@ -200,7 +227,9 @@ export default {
         title: this.title,
         head: this.head,
         eyes: this.eyes,
-        rot: this.rot
+        rot: this.rot,
+        size: this.size,
+        textsize: this.textsize
       }))
       // Safari lancia SecurityError oltre 100 replaceState in 10 s: l'URL segue in debounce
       clearTimeout(this.urlTimer)
@@ -298,13 +327,15 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
+  /* flex: centrata anche quando è più larga dello stage */
+  display: flex;
+  justify-content: center;
 }
 
 /* overflow visibile: corna e visiere ruotate possono uscire dal viewBox */
 .cow svg {
-  display: block;
-  width: 302px;
-  margin: 0 auto;
+  flex-shrink: 0;
+  width: var(--cow-width);
   overflow: visible;
 }
 
@@ -394,11 +425,21 @@ body {
   }
 }
 
-div.bubble {
+/* fumetto appoggiato sul fondo dello slot; se non ci sta, "safe" lo ferma in alto e copre la mucca */
+.bubble-slot {
   position: absolute;
   top: 16px;
   left: 0;
   right: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe flex-end;
+}
+
+div.bubble {
+  position: relative;
+  flex-shrink: 0;
   margin: 0 auto;
   width: 280px;
   white-space: pre-line;
@@ -412,6 +453,8 @@ div.bubble {
   padding: 20px;
 
   font-weight: bold;
+  /* Coming Soon ha un solo peso: il grassetto sintetico da solo si nota poco */
+  -webkit-text-stroke: 0.03em;
 }
 
 .cow-word {

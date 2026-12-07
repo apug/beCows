@@ -26,6 +26,7 @@ dopo con più controlli nel pannello da riorganizzare.
 - Stato condivisibile: nuovi param URL `head`, `eyes`, `rot` nella regola di
   sorgente unica di `studio-layout`, più localStorage; assenti o non validi =
   testa classica, occhi classici, 0°.
+- Dimensione della mucca dal 20% al 100% (default 80%), param URL `size`.
 - Export PNG invariato: la mucca personalizzata finisce nel PNG come il resto
   dello stage.
 - Non-goal: animazioni, parti caricate dall'utente, mix libero di accessori

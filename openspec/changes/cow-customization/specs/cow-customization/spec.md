@@ -75,6 +75,60 @@ testa; corpo e collo SHALL restare fermi.
 - **WHEN** l'utente imposta la rotazione a 180°
 - **THEN** la testa appare capovolta e resta sopra il corpo, senza uscire dallo stage
 
+### Requirement: Dimensione della mucca
+
+Il pannello SHALL offrire un controllo della dimensione della mucca dal 20% al
+100%, con default 80% (la misura di design). La mucca SHALL restare ancorata in
+basso al centro dello stage a ogni dimensione. La dimensione SHALL viaggiare nel
+param URL `size` (omesso se di default) e in localStorage; un valore non numerico
+SHALL valere 80%, uno fuori intervallo SHALL essere limitato a 20..100.
+
+#### Scenario: Mucca ingrandita
+
+- **WHEN** l'utente imposta la dimensione al 100%
+- **THEN** la mucca è 1,25 volte quella di default, centrata e appoggiata in basso, anche nel PNG esportato
+
+#### Scenario: Valore non valido nel link
+
+- **WHEN** un utente apre un link con `?size=999`
+- **THEN** la mucca è al 100%, senza errori visibili
+
+### Requirement: Fumetto attaccato alla mucca
+
+Il fumetto SHALL stare subito sopra la testa della mucca, con la coda verso di
+essa, e SHALL seguirla al variare della dimensione. Il fumetto SHALL restare
+dentro lo stage: se non c'è spazio sopra la testa, si ferma in alto e copre in
+parte la mucca.
+
+#### Scenario: Mucca rimpicciolita
+
+- **WHEN** l'utente porta la dimensione dall'80% al 20%
+- **THEN** il fumetto scende insieme alla testa
+
+#### Scenario: Testo lungo e mucca grande
+
+- **WHEN** il messaggio è di 280 caratteri e la dimensione è 100%
+- **THEN** il fumetto è interamente visibile nello stage
+
+### Requirement: Testo del fumetto
+
+Il pannello SHALL offrire un controllo della dimensione del testo del fumetto dal
+50% al 200% (default 100%), applicato sopra l'adattamento automatico alla
+lunghezza. Il valore SHALL viaggiare nel param URL `textsize` (omesso se di
+default) e in localStorage, con valori non validi ricondotti al default o ai
+limiti. Tutto il testo del fumetto SHALL essere in grassetto; le sottostringhe
+"cow" e "cows" SHALL essere in rosso.
+
+#### Scenario: Testo ingrandito
+
+- **WHEN** l'utente imposta il testo al 150%
+- **THEN** il testo del fumetto cresce e il fumetto resta attaccato alla mucca
+
+#### Scenario: Parole cow
+
+- **WHEN** il messaggio è "Holy cow, two Cows"
+- **THEN** tutto il testo è in grassetto e solo "cow" e "Cows" sono in rosso
+
 ### Requirement: Stato della mucca condivisibile e retrocompatibile
 
 Testa, occhi e rotazione SHALL viaggiare nei param URL `head`, `eyes` e `rot` e in
