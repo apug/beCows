@@ -50,10 +50,13 @@ far e mid, va keyata una volta sola.
    change `studio-layout`, scalato via transform: valgono a ogni viewport perché
    la dimensione interna dello stage non cambia. Ordine di implementazione:
    `studio-layout` prima di questo change.
-5. **Strip prato riusata ma keyata**: chroma-key del cielo cotto con ImageMagick
-   (`magick`, già installato; il comando esatto va registrato nel task, perché nel
-   repo non esiste una pipeline di keying) → banda prato con sopra trasparente.
-   Il preset classica replica i pixel dello stage di `studio-layout`. Alternativa scartata: prato ridisegnato in CSS
+5. **Strip prato riusata ma ritagliata**: la strip ha cielo uniforme `#89BDE2`
+   sulle righe 0–171 e prato da riga 172. Il keying del cielo con ImageMagick
+   funziona, ma lascia solo trasparenza sopra l'orizzonte: si ritaglia invece la
+   banda prato (`magick cow1-bg.png -crop 15x211+0+172 +repage prato.png`), che ha
+   l'orizzonte sul bordo superiore (horizon = 211). Il cielo cotto era più chiaro
+   del colore dello stage: col ritaglio sparisce anche quel seam. Il preset
+   classica replica lo stage di `studio-layout` meno il seam. Alternativa scartata: prato ridisegnato in CSS
    (perderebbe la strip originale senza guadagno).
 6. **URL canonico esplicito**: la persistenza scrive sempre `far/mid/near/props`
    (con il debounce di `studio-layout`); `?scene=` è zucchero solo in ingresso,
@@ -71,12 +74,14 @@ far e mid, va keyata una volta sola.
 
 ## Risks / Trade-offs
 
-- [Asset oggetti incoerenti col cartoon flat] → palette come costanti condivise,
-  vincolo di stile flat; produzione PNG con chroma-key se sfondo cotto.
+- [Asset oggetti incoerenti col cartoon flat] → oggetti disegnati in SVG inline
+  come la mucca, stesso stile flat; scelta presa in implementazione al posto dei
+  PNG trasparenti previsti, perché non c'era una fonte di PNG e l'SVG segue lo
+  stesso contratto di ancoraggio.
 - [Orizzonti disallineati tra varianti] → contratto numerico + check visivo per
   ogni preset prima del merge; offset centralizzati nel catalogo.
-- [Strip legacy opaca che copre i livelli] → keying una tantum con verifica alpha
-  agli angoli prima di riusarla.
+- [Strip legacy opaca che copre i livelli] → ritaglio della sola banda prato,
+  verificato con probe dei pixel in alto e in basso.
 - [`v-html` con stringhe SVG] → solo stringhe del catalogo fidato, mai input
   utente o URL nel markup.
 - [URL più lunghi con msg + 4 param] → accettato: msg era già il parametro lungo;
@@ -92,7 +97,3 @@ far e mid, va keyata una volta sola.
    classica (param sconosciuti innocui), i link legacy restano validi in entrambe
    le direzioni.
 
-## Open Questions
-
-- Origine dei PNG oggetti (disegno a mano vs AI-gen con palette imposta): scelta
-  di produzione, non cambia spec, approccio né granularità dei task.

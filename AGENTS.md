@@ -3,7 +3,7 @@
 <!-- loom: 2.0.0 -->
 ## Progetto
 Nome: beCows
-Contesto: SPA Vue 3 + Vite (FontAwesome, html-to-image; bottoni/campi in src/style.css, layout studio in App.vue, mucca SVG a livelli in src/cow.js, niente bootstrap). Deploy su GitHub Pages via GitHub Actions (.github/workflows/deploy.yml, push su master). Unico test: self-check del catalogo mucca (scripts/cow-check.mjs, `npm test`); lint eslint (flat config).
+Contesto: SPA Vue 3 + Vite (FontAwesome, html-to-image; bottoni/campi in src/style.css, layout studio in App.vue, mucca SVG a livelli in src/cow.js, scenografia a slot in src/scenography.js, niente bootstrap). Deploy su GitHub Pages via GitHub Actions (.github/workflows/deploy.yml, push su master). Test: self-check dei cataloghi mucca e scenografia (scripts/*-check.mjs, `npm test`); lint eslint (flat config).
 Manifest rilevati: package.json
 Sono osservazioni sulla presenza dei file, non comandi di build verificati.
 

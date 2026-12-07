@@ -10,8 +10,9 @@ rende le scene combinazioni di catalogo, non nuove immagini.
 
 - Quattro slot di composizione (`far`, `mid`, `near`, `props`), ognuno con un catalogo
   di varianti; una scena è una quaterna di id, uno per slot.
-- Rendering ibrido: geometria (cieli, montagne, muri, pavimenti, neve a terra) in
-  CSS/SVG inline; oggetti (slitta, camino+calze, lampada) in PNG trasparenti.
+- Rendering in CSS/SVG inline per geometria (cieli, montagne, muri, pavimenti,
+  neve a terra) e oggetti (slitta, camino+calze, lampada); unico raster la strip
+  del prato originale.
 - Ogni variante dichiara la propria ancora e ripetizione (full-bleed, orizzonte,
   basso repeat-x, cielo/basso per props): è il contratto che allinea i livelli.
 - Props come strip "cotti": una variante = un'immagine con gli oggetti già composti
@@ -54,8 +55,9 @@ rende le scene combinazioni di catalogo, non nuove immagini.
 - `src/App.vue`: rendering dello stage come stack di livelli, sezione "Scena" nel
   pannello con selettori preset + 4 slot, param di scena aggiunti alla regola di
   sorgente unica dello stato.
-- Nuovo modulo catalogo (slot, varianti, ancore, preset) e asset: SVG inline per la
-  geometria, PNG trasparenti per gli oggetti; strip prato esistente riusata.
-- `src/style.css`: regole di stack/ancoraggio dei livelli.
+- Nuovo modulo catalogo `src/scenography.js` (slot, varianti, ancore, preset) con
+  SVG inline per geometria e oggetti; strip prato esistente ritagliata in
+  `src/assets/prato.png`, `cow1-bg.png` rimosso.
+- Stile dei livelli in `src/App.vue`, accanto a quello dello stage.
 - Contratto URL esteso in retrocompatibilità; README aggiornato.
 - Pipeline export di `studio-layout` invariata; nessuna dipendenza nuova prevista.
