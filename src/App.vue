@@ -6,13 +6,12 @@
           <div class="export" ref="exportNode">
             <h1 v-if="title" class="title">{{ title }}</h1>
             <div class="stage">
-              <div v-for="slot in SLOTS" :key="slot" class="layer" :class="layerClass(slot)"
-                   :style="layerStyle(slot, scene)" v-html="layerSvg(slot)"></div>
+              <div class="background" :class="background.className" v-html="background.svg || ''"></div>
               <div class="bubble-slot" :style="{ bottom: bubbleBottom + 'px' }">
                 <div class="bubble" :class="{'thought': is_thinking, 'speech': !is_thinking}" :style="bubbleStyle"><span
                   v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
               </div>
-              <div class="cow" :style="{ '--cow-width': cowWidth + 'px' }" v-html="cowMarkup"></div>
+              <div class="cow" :class="{ 'on-dark': background.dark }" :style="{ '--cow-width': cowWidth + 'px' }" v-html="cowMarkup"></div>
             </div>
           </div>
         </div>
@@ -48,6 +47,17 @@
         {{ is_thinking ? 'Pensato' : 'Parlato' }}
       </button>
 
+      <span class="label" id="bg-label">Sfondo</span>
+      <div class="stepper" role="group" aria-labelledby="bg-label">
+        <button type="button" class="btn btn-primary" aria-label="Sfondo precedente" @click="bg = step(BACKGROUNDS, bg, -1)">
+          <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+        </button>
+        <span class="stepper-value" aria-live="polite">{{ background.label }}</span>
+        <button type="button" class="btn btn-primary" aria-label="Sfondo successivo" @click="bg = step(BACKGROUNDS, bg, 1)">
+          <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+        </button>
+      </div>
+
       <span class="label" id="head-label">Testa</span>
       <div class="stepper" role="group" aria-labelledby="head-label">
         <button type="button" class="btn btn-primary" aria-label="Testa precedente" @click="head = step(HEADS, head, -1)">
@@ -82,21 +92,6 @@
         <button type="button" class="btn" :disabled="size === DEFAULT_SIZE" @click="size = DEFAULT_SIZE">{{ DEFAULT_SIZE }}%</button>
       </div>
 
-      <h2 class="section">Scena</h2>
-
-      <label for="preset">Preset</label>
-      <select id="preset" class="form-control" v-model="presetId">
-        <option v-if="!presetId" value="" disabled>Personalizzata</option>
-        <option v-for="p in PRESETS" :key="p.id" :value="p.id">{{ p.label }}</option>
-      </select>
-
-      <template v-for="slot in SLOTS" :key="slot">
-        <label :for="'slot-' + slot">{{ SLOT_LABELS[slot] }}</label>
-        <select :id="'slot-' + slot" class="form-control" v-model="scene[slot]">
-          <option v-for="v in VARIANTS[slot]" :key="v.id" :value="v.id">{{ v.label }}</option>
-        </select>
-      </template>
-
       <div class="actions">
         <button type="button" class="btn btn-primary" @click="copyLink()">
           <font-awesome-icon :icon="copied?'check':'link'"></font-awesome-icon>
@@ -114,15 +109,14 @@
 
 <script>
 import { toPng } from 'html-to-image'
-import { SLOTS, VARIANTS, PRESETS, variant, validScene, presetOf, layerStyle } from './scenography.js'
+import { BACKGROUNDS, validBg } from './backgrounds.js'
 import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize } from './cow.js'
 
 const STORAGE_KEY = 'becows'
 const MOTTO = "There's no why, only beCows."
 const MAX_MSG = 280
-// Param che rendono l'URL la sorgente dello stato; layered-scenography aggiungerà quelli di scena
-const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot', 'size', 'textsize', 'far', 'mid', 'near', 'props', 'scene']
-const SLOT_LABELS = { far: 'Sfondo', mid: 'Piano intermedio', near: 'Terreno', props: 'Oggetti' }
+// Param che rendono l'URL la sorgente dello stato
+const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot', 'size', 'textsize', 'bg']
 
 // Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
@@ -146,7 +140,7 @@ function initialState() {
     rot: validRot(src.rot),
     size: validSize(src.size),
     textsize: validTextSize(src.textsize),
-    scene: validScene(src)
+    bg: validBg(src.bg)
   }
 }
 
@@ -157,10 +151,7 @@ export default {
       ...initialState(),
       HEADS,
       EYES,
-      SLOTS,
-      SLOT_LABELS,
-      VARIANTS,
-      PRESETS,
+      BACKGROUNDS,
       MAX_MSG,
       DEFAULT_SIZE,
       copied: false,
@@ -175,9 +166,8 @@ export default {
     msgParts: function () {
       return this.msg.split(/(cows?)/i)
     },
-    presetId: {
-      get: function () { return presetOf(this.scene)?.id || '' },
-      set: function (id) { this.scene = { ...PRESETS.find(p => p.id === id).scene } }
+    background: function () {
+      return BACKGROUNDS.find(b => b.id === this.bg)
     },
     cowMarkup: function () {
       return cowSvg({ head: this.head, eyes: this.eyes, rot: this.rot })
@@ -210,8 +200,7 @@ export default {
       if (this.rot !== 0) q.set('rot', this.rot)
       if (this.size !== DEFAULT_SIZE) q.set('size', this.size)
       if (this.textsize !== 100) q.set('textsize', this.textsize)
-      // scena: sempre i quattro param espliciti, omessi solo per la classica
-      if (this.presetId !== PRESETS[0].id) for (const slot of SLOTS) q.set(slot, this.scene[slot])
+      if (this.bg !== BACKGROUNDS[0].id) q.set('bg', this.bg)
       return q.toString()
     }
   },
@@ -229,8 +218,6 @@ export default {
       if (e.key === 'Escape' && this.panelOpen && matchMedia('(max-width: 767.98px)').matches) this.closePanel()
     }
     document.addEventListener('keydown', this.onKeydown)
-    // ?scene= è solo zucchero in ingresso: l'URL diventa subito la quaterna esplicita
-    if (new URLSearchParams(location.search).has('scene')) this.writeUrl()
   },
   beforeUnmount: function () {
     this.resizeObserver.disconnect()
@@ -243,14 +230,7 @@ export default {
       this.exportHeight = this.$refs.exportNode.offsetHeight
       this.scale = Math.min(1, v.clientWidth / 360, v.clientHeight / this.exportHeight)
     },
-    layerStyle,
-    layerClass: function (slot) {
-      return ['layer-' + slot, variant(slot, this.scene[slot]).className]
-    },
-    layerSvg: function (slot) {
-      return variant(slot, this.scene[slot]).svg || ''
-    },
-    // scorrimento circolare di un catalogo (teste, occhi)
+    // scorrimento circolare di un catalogo (sfondi, teste, occhi)
     step: function (list, id, dir) {
       const i = list.findIndex(x => x.id === id)
       return list[(i + dir + list.length) % list.length].id
@@ -269,7 +249,7 @@ export default {
         rot: this.rot,
         size: this.size,
         textsize: this.textsize,
-        ...this.scene
+        bg: this.bg
       }))
       // Safari lancia SecurityError oltre 100 replaceState in 10 s: l'URL segue in debounce
       clearTimeout(this.urlTimer)
@@ -358,27 +338,18 @@ body {
   overflow: hidden;
 }
 
-/* livelli della scenografia: posizione e dimensioni dal contratto in scenography.js */
-.layer {
+.background {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset: 0;
   overflow: hidden;
 }
 
-.layer svg {
+.background svg {
   display: block;
 }
 
-.near-prato {
-  background: url("./assets/prato.png") repeat-x left top;
-}
-
-.panel .section {
-  margin: 12px 0 0;
-  font-size: 1.1rem;
-  border-top: 1px solid #ddd;
-  padding-top: 12px;
+.bg-prato {
+  background: #86B7E4 url("./assets/prato.png") repeat-x left bottom;
 }
 
 .cow {
@@ -396,6 +367,11 @@ body {
   flex-shrink: 0;
   width: var(--cow-width);
   overflow: visible;
+}
+
+/* sfondi scuri: contorno chiaro per staccare il nero della mucca dal fondo */
+.cow.on-dark {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.6));
 }
 
 .panel {
