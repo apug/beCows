@@ -73,6 +73,15 @@ function lei() {
   return out
 }
 
+// Testa cyborg: pelle strappata (bordo rosa) che lascia vedere placche di metallo con rivetti
+const METAL = '#8f9aa4'
+const torn = d => `<path d="${d}" fill="${METAL}" stroke="${PINK}" stroke-width="3" stroke-linejoin="round"/>`
+const DAMAGE = torn('M168 34 L182 30 L196 38 L212 34 L222 48 L218 62 L226 76 L216 92 L222 108 L206 120 L196 114 L184 122 L172 112 L162 116 L158 100 L164 88 L156 74 L162 60 L156 46 Z') +
+  `<path d="M168 60 L220 58 M166 102 L218 100" stroke="#6e7882" stroke-width="2"/><path d="M178 40 L192 36" stroke="#d5dde3" stroke-width="2"/>` +
+  [[172, 48], [210, 46], [214, 110], [170, 108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#5b6670"/>`).join('') +
+  torn('M94 36 L108 28 L122 34 L118 48 L102 50 Z') +
+  `<path d="M106 122 L128 112 M110 132 L126 124" stroke="${PINK}" stroke-width="2.5" stroke-linecap="round"/>`
+
 export const HEADS = [
   { id: 'classica', label: 'Classica', head: EARS + HORNS + SKULL + NOSE },
   { id: 'originale', label: 'Originale', head: ORIGINAL },
@@ -96,7 +105,8 @@ export const HEADS = [
     head: EARS + SKULL + NOSE +
       `<path d="M74 50 Q74 -10 150 -10 Q226 -10 226 50 Z" fill="#9aa3ad"/><rect x="70" y="42" width="160" height="14" rx="4" fill="#7b6a4e"/><rect x="145" y="-8" width="10" height="52" fill="#7b6a4e"/><path d="M80 34 Q40 22 36 -22 Q58 8 88 18 Z" fill="#f3ead2"/><path d="M220 34 Q260 22 264 -22 Q242 8 212 18 Z" fill="#f3ead2"/>`
   },
-  { id: 'hawaii', label: 'Hawaiana', head: EARS + HORNS + SKULL + NOSE + flower(232, 40, '#ff4f9a'), neck: lei() }
+  { id: 'hawaii', label: 'Hawaiana', head: EARS + HORNS + SKULL + NOSE + flower(232, 40, '#ff4f9a'), neck: lei() },
+  { id: 'cyborg', label: 'Cyborg', head: EARS + HORNS + SKULL + NOSE + DAMAGE }
 ]
 
 const EYE_WHITES = `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><ellipse cx="176" cy="82" rx="27" ry="33" fill="${WHITE}"/>`
@@ -114,7 +124,14 @@ export const EYES = [
   { id: 'strabici', label: 'strabici', svg: EYE_WHITES + `<circle cx="144" cy="88" r="6" fill="${INK}"/><circle cx="158" cy="88" r="6" fill="${INK}"/>` },
   { id: 'arrabbiati', label: 'arrabbiati', svg: EYE_WHITES + `<circle cx="130" cy="88" r="6" fill="${INK}"/><circle cx="172" cy="90" r="6" fill="${INK}"/><path d="M94 50 L150 70 L150 58 L98 38 Z" fill="${INK}"/><path d="M208 52 L152 72 L152 60 L204 40 Z" fill="${INK}"/>` },
   { id: 'cuori', label: 'a cuore', svg: heart(126, 82) + heart(176, 84) },
-  { id: 'matrix', label: 'occhiali Matrix', svg: EYE_WHITES + GLASSES }
+  { id: 'matrix', label: 'occhiali Matrix', svg: EYE_WHITES + GLASSES },
+  // un occhio normale, l'altro un'orbita metallica con luce rossa (alone, luce, riflesso)
+  {
+    id: 'cyborg', label: 'cyborg',
+    svg: `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="131" cy="83" r="5" fill="${INK}"/>` +
+      `<ellipse cx="176" cy="82" rx="27" ry="33" fill="#2a2f35" stroke="${METAL}" stroke-width="4"/>` +
+      '<circle cx="176" cy="84" r="20" fill="#ff2a2a" opacity="0.35"/><circle cx="176" cy="84" r="10" fill="#ff2a2a"/><circle cx="173" cy="81" r="3.5" fill="#ffd0d0"/>'
+  }
 ]
 
 const byId = (list, id) => list.find(x => x.id === id) || list[0]

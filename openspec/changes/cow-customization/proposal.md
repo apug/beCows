@@ -11,12 +11,13 @@ dopo con più controlli nel pannello da riorganizzare.
 - Mucca ridisegnata come SVG inline a livelli, in ordine z: corpo, collo, testa,
   occhi. Lo stile resta flat e simile al PNG attuale, non identico.
   **BREAKING** (visivo): la mucca classica cambia aspetto rispetto al PNG.
-- Sei teste selezionabili: classica, lingua fuori, corna da alce, cappellino da
-  baseball, elmo vichingo, hawaiana (collana di fiori e fiore all'orecchio).
+- Teste selezionabili: classica, lingua fuori, corna da alce, cappellino da
+  baseball, elmo vichingo, hawaiana (collana di fiori e fiore all'orecchio),
+  cyborg (abrasioni che mostrano il metallo).
   Una testa può avere una parte "collo" (la collana) che resta ferma quando la
   testa ruota.
-- Sette tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a
-  cuore, occhiali da sole stile Matrix), indipendenti dalla testa, scelti nel pannello con frecce ◀ ▶ che
+- Otto tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a
+  cuore, occhiali da sole stile Matrix, cyborg con un occhio a luce rossa), indipendenti dalla testa, scelti nel pannello con frecce ◀ ▶ che
   scorrono la lista in modo circolare.
 - Rotazione della testa da −180° a +180°: occhi e accessori ruotano con la
   testa, corpo e collo restano fermi.

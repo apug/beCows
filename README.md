@@ -42,9 +42,9 @@ npm test
 - Titolo sopra la scena, modificabile; vuoto = nascosto, default il motto
 - Mucca SVG a livelli (corpo, collo, testa, occhi), personalizzabile dal pannello:
   - testa: classica, originale, lingua fuori, corna da alce, cappellino da baseball, elmo
-    vichingo, hawaiana (collana di fiori)
+    vichingo, hawaiana (collana di fiori), cyborg (pelle strappata sul metallo)
   - occhi con le frecce ◀ ▶: classici, sorpresi, assonnati, strabici, arrabbiati,
-    a cuore, occhiali da sole stile Matrix
+    a cuore, occhiali da sole stile Matrix, cyborg (un occhio a luce rossa)
   - rotazione della testa da −180° a +180°
   - dimensione della mucca dal 20% al 100% (default 80%)
 - Dimensione del testo del fumetto dal 50% al 200%

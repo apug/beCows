@@ -21,7 +21,8 @@ centro dello stage e SHALL apparire nitida a ogni fattore di scala dello stage.
 
 Il pannello SHALL offrire la scelta della testa tra: classica, originale (la testa
 della mucca precedente), lingua fuori, corna
-da alce, cappellino da baseball, elmo vichingo, hawaiana, tramite due frecce (precedente e
+da alce, cappellino da baseball, elmo vichingo, hawaiana, cyborg (pelle strappata che
+mostra il metallo), tramite due frecce (precedente e
 successiva) con il nome della testa corrente visibile tra le due. Lo scorrimento
 SHALL essere circolare. Ogni testa SHALL portare
 con sé i propri accessori. Una testa con una parte sul collo (la collana
@@ -32,6 +33,11 @@ hawaiana) SHALL mostrare quella parte sul livello collo.
 - **WHEN** l'utente scorre fino alla testa "elmo vichingo"
 - **THEN** la mucca mostra l'elmo vichingo al posto delle corna, e occhi e rotazione restano invariati
 
+#### Scenario: Testa e occhi cyborg
+
+- **WHEN** l'utente seleziona la testa cyborg e gli occhi cyborg
+- **THEN** la testa mostra abrasioni con il metallo visibile, un occhio è normale e l'altro è una luce rossa
+
 #### Scenario: Testa hawaiana
 
 - **WHEN** l'utente seleziona la testa hawaiana
@@ -40,7 +46,8 @@ hawaiana) SHALL mostrare quella parte sul livello collo.
 ### Requirement: Occhi selezionabili con frecce
 
 Il pannello SHALL offrire la scelta degli occhi tra: classici, sorpresi, assonnati,
-strabici, arrabbiati, a cuore, occhiali da sole stile Matrix, tramite due frecce (precedente e successivo) con il
+strabici, arrabbiati, a cuore, occhiali da sole stile Matrix, cyborg (un occhio
+normale e l'altro una luce rossa in un'orbita metallica), tramite due frecce (precedente e successivo) con il
 nome degli occhi correnti visibile tra le due. Lo scorrimento SHALL essere
 circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
@@ -51,7 +58,7 @@ circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
 #### Scenario: Scorrimento circolare
 
-- **WHEN** gli occhi correnti sono "occhiali Matrix" (ultimi della lista) e l'utente preme la freccia successivo
+- **WHEN** gli occhi correnti sono "cyborg" (ultimi della lista) e l'utente preme la freccia successivo
 - **THEN** la mucca mostra gli occhi "classici" (primi della lista)
 
 #### Scenario: Occhi su ogni testa
