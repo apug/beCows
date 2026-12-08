@@ -129,6 +129,24 @@ limiti. Tutto il testo del fumetto SHALL essere in grassetto; le sottostringhe
 - **WHEN** il messaggio è "Holy cow, two Cows"
 - **THEN** tutto il testo è in grassetto e solo "cow" e "Cows" sono in rosso
 
+### Requirement: Stile del balloon
+
+Il campo di testo SHALL chiamarsi "Balloon". Il pannello SHALL offrire lo stile
+parlato, pensato o urlato con due frecce a scorrimento circolare. L'urlato SHALL
+avere contorno frastagliato, coda verso la mucca, testo maiuscolo e, fino a 60 caratteri, più grande. Lo stile SHALL
+viaggiare nel param `style` (omesso se parlato) e in localStorage; un valore
+sconosciuto SHALL valere come parlato.
+
+#### Scenario: Link urlato
+
+- **WHEN** un utente apre un link con `?style=shout&msg=muu`
+- **THEN** il balloon è frastagliato e mostra "MUU", nella vista e nel PNG
+
+#### Scenario: Scorrimento circolare
+
+- **WHEN** lo stile è parlato e l'utente preme la freccia precedente
+- **THEN** lo stile diventa urlato
+
 ### Requirement: Stato della mucca condivisibile e retrocompatibile
 
 Testa, occhi e rotazione SHALL viaggiare nei param URL `head`, `eyes` e `rot` e in

@@ -37,7 +37,7 @@ npm test
   pannello di controllo a destra, diviso in tre schede a icone (testo, mucca,
   scenografia) con copia link ed export sempre visibili; sotto i 768px il pannello è un drawer aperto di
   default, chiudibile e riapribile col bottone flottante
-- Fumetto parlato o pensato, modificato dal pannello e aggiornato in tempo reale;
+- Balloon parlato, pensato o urlato (scelto con le frecce), modificato dal pannello e aggiornato in tempo reale;
   massimo 280 caratteri
 - Titolo sopra la scena, modificabile; vuoto = nascosto, default il motto
 - Mucca SVG a livelli (corpo, collo, testa, occhi), personalizzabile dal pannello:

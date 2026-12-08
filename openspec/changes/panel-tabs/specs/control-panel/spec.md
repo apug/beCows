@@ -10,7 +10,7 @@ per argomento e tiene sempre disponibili le azioni di condivisione ed export.
 ### Requirement: Schede per argomento
 
 Il pannello SHALL offrire tre schede, in quest'ordine: testo (titolo, fumetto,
-dimensione testo, parlato/pensato), mucca (testa, occhi, rotazione, dimensione),
+dimensione testo, stile del balloon), mucca (testa, occhi, rotazione, dimensione),
 scenografia (sfondo). SHALL essere visibili solo i controlli della scheda
 selezionata. All'apertura SHALL essere selezionata la scheda testo.
 

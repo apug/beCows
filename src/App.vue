@@ -8,7 +8,7 @@
             <div class="stage">
               <div class="background" :class="background.className" v-html="background.svg || ''"></div>
               <div class="bubble-slot" :style="{ bottom: bubbleBottom + 'px' }">
-                <div class="bubble" :class="{'thought': is_thinking, 'speech': !is_thinking}" :style="bubbleStyle"><span
+                <div class="bubble" :class="style" :style="bubbleStyle"><svg v-if="style === 'shout'" class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon :points="BURST" fill="#fff" stroke="#333" stroke-width="6" vector-effect="non-scaling-stroke"/></svg><span
                   v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
               </div>
               <div class="cow" :class="{ 'on-dark': background.dark }" :style="{ '--cow-width': cowWidth + 'px' }" v-html="cowMarkup"></div>
@@ -48,7 +48,7 @@
         <label for="title">Titolo</label>
         <input id="title" class="form-control" v-model="title" placeholder="(nessun titolo)">
 
-        <label for="msg">Fumetto</label>
+        <label for="msg">Balloon</label>
         <textarea id="msg" class="form-control" rows="4" :maxlength="MAX_MSG" v-model="msg"></textarea>
 
         <label for="textsize">Dimensione testo: {{ textsize }}%</label>
@@ -57,10 +57,19 @@
           <button type="button" class="btn" :disabled="textsize === 100" @click="textsize = 100">100%</button>
         </div>
 
-        <button type="button" class="btn btn-primary" @click="is_thinking = !is_thinking">
-          <font-awesome-icon :icon="is_thinking?['fas','brain']:['far','comment']"></font-awesome-icon>
-          {{ is_thinking ? 'Pensato' : 'Parlato' }}
-        </button>
+        <span class="label" id="style-label">Stile</span>
+        <div class="stepper" role="group" aria-labelledby="style-label">
+          <button type="button" class="btn btn-primary" aria-label="Stile precedente" @click="style = step(BUBBLES, style, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">
+            <font-awesome-icon :icon="bubbleType.icon"></font-awesome-icon>
+            {{ bubbleType.label }}
+          </span>
+          <button type="button" class="btn btn-primary" aria-label="Stile successivo" @click="style = step(BUBBLES, style, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
       </div>
 
       <div id="pane-cow" class="tabpanel" role="tabpanel" aria-labelledby="tab-cow" v-show="tab === 'cow'">
@@ -130,7 +139,7 @@
 <script>
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
-import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize } from './cow.js'
+import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize, BUBBLES, validStyle, BURST } from './cow.js'
 
 const STORAGE_KEY = 'becows'
 const MOTTO = "There's no why, only beCows."
@@ -159,7 +168,7 @@ function initialState() {
   }
   return {
     msg: String(src.msg ?? '').slice(0, MAX_MSG),
-    is_thinking: src.style === 'thought',
+    style: validStyle(src.style),
     title: String(src.title ?? MOTTO),
     head: validHead(src.head),
     eyes: validEyes(src.eyes),
@@ -177,6 +186,8 @@ export default {
       ...initialState(),
       HEADS,
       EYES,
+      BUBBLES,
+      BURST,
       BACKGROUNDS,
       MAX_MSG,
       DEFAULT_SIZE,
@@ -200,6 +211,9 @@ export default {
     cowMarkup: function () {
       return cowSvg({ head: this.head, eyes: this.eyes, rot: this.rot })
     },
+    bubbleType: function () {
+      return BUBBLES.find(b => b.id === this.style)
+    },
     headLabel: function () {
       return HEADS.find(h => h.id === this.head).label
     },
@@ -216,12 +230,14 @@ export default {
     bubbleStyle: function () {
       const n = this.msg.length
       const auto = n > 240 ? 0.75 : n > 120 ? 0.9 : 1
-      return { fontSize: auto * this.textsize / 100 + 'rem' }
+      // l'urlo corto è più grande; sui testi lunghi uscirebbe dallo stage
+      const shout = this.style === 'shout' && n <= 60 ? 1.4 : 1
+      return { fontSize: auto * shout * this.textsize / 100 + 'rem' }
     },
     query: function () {
       const q = new URLSearchParams()
       if (this.msg) q.set('msg', this.msg)
-      if (this.is_thinking) q.set('style', 'thought')
+      if (this.style !== BUBBLES[0].id) q.set('style', this.style)
       if (this.title !== MOTTO) q.set('title', this.title)
       if (this.head !== HEADS[0].id) q.set('head', this.head)
       if (this.eyes !== EYES[0].id) q.set('eyes', this.eyes)
@@ -258,7 +274,7 @@ export default {
       this.exportHeight = this.$refs.exportNode.offsetHeight
       this.scale = Math.min(1, v.clientWidth / 360, v.clientHeight / this.exportHeight)
     },
-    // scorrimento circolare di un catalogo (sfondi, teste, occhi, schede)
+    // scorrimento circolare di un catalogo (balloon, sfondi, teste, occhi, schede)
     step: function (list, id, dir) {
       const i = list.findIndex(x => x.id === id)
       return list[(i + dir + list.length) % list.length].id
@@ -274,7 +290,7 @@ export default {
     persist: function () {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         msg: this.msg,
-        style: this.is_thinking ? 'thought' : 'speech',
+        style: this.style,
         title: this.title,
         head: this.head,
         eyes: this.eyes,
@@ -569,6 +585,41 @@ div.bubble {
 div.thought {
   border-radius: 200px;
   padding: 30px;
+}
+
+/* urlato: niente bordo CSS, il contorno è l'SVG frastagliato dietro il testo.
+   Colori sul <polygon>, non qui: l'export PNG non copia il CSS dentro l'SVG. */
+div.shout {
+  width: 250px;
+  padding: 30px;
+  border: 0;
+  background: none;
+  isolation: isolate;
+  text-transform: uppercase;
+}
+
+.burst {
+  position: absolute;
+  z-index: -1;
+  top: -8px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 16px);
+  overflow: visible;
+}
+
+div.shout:before {
+  left: 165px;
+  bottom: -42px;
+  border: 25px solid;
+  border-color: #333 transparent transparent #333;
+}
+
+div.shout:after {
+  left: 173px;
+  bottom: -22px;
+  border: 15px solid;
+  border-color: #fff transparent transparent #fff;
 }
 
 div.bubble:before,

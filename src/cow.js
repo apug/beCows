@@ -144,3 +144,19 @@ const percent = (v, def, min, max) => {
 export const validSize = v => percent(v, DEFAULT_SIZE, 20, 100)
 // dimensione del testo nel fumetto, rispetto all'adattamento automatico
 export const validTextSize = v => percent(v, 100, 50, 200)
+
+// Tipi di balloon: id usato come param `style` e come classe CSS
+export const BUBBLES = [
+  { id: 'speech', label: 'Parlato', icon: ['far', 'comment'] },
+  { id: 'thought', label: 'Pensato', icon: ['fas', 'brain'] },
+  { id: 'shout', label: 'Urlato', icon: ['fas', 'bullhorn'] }
+]
+export const validStyle = id => byId(BUBBLES, id).id
+
+// Contorno frastagliato dell'urlato in un box 100×100: punte alternate lungo un rettangolo arrotondato
+const squircle = v => Math.sign(v) * Math.abs(v) ** 0.6
+export const BURST = Array.from({ length: 36 }, (_, i) => {
+  const a = (i * Math.PI) / 18
+  const r = i % 2 ? 41 : 50
+  return `${(50 + r * squircle(Math.cos(a))).toFixed(1)},${(50 + r * squircle(Math.sin(a))).toFixed(1)}`
+}).join(' ')
