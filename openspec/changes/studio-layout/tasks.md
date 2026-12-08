@@ -3,6 +3,7 @@
 - [x] 1.1 Stage 360×640 nei tre elementi viewport/scaler/wrapper di export, fattore `k = min(1, w/360, h/H)` da `ResizeObserver`, dimensioni esplicite del viewport, griglia desktop stage+pannello a destra, rimozione della `@media (max-width: 420px)` su `.cow`: verifica screenshot a tre larghezze finestra (e una finestra bassa) con rapporto 9:16 conservato, nessuna deformazione, nessuno spazio vuoto residuo attorno allo stage scalato
 - [x] 1.2 Composizione nello stage (mucca in basso, fumetto in alto): verifica screenshot a viewport mobile e desktop con mucca e fumetto nelle stesse posizioni relative allo stage
 - [x] 1.3 Drawer mobile (breakpoint 768px) non modale, aperto di default, chiudibile e riapribile con bottone flottante, aria-expanded/Esc/focus: verifica in viewport mobile (device mode o finestra ridimensionata) che chiusura lasci la scena intera e riapertura preservi lo stato dei controlli
+- [x] 1.4 Pannello in basso su mobile verticale (aperto di default, riducibile alla barra delle schede, riaperto da una scheda) e affiancato su mobile orizzontale, al posto del drawer in overlay: verifica a 390×844 (scena e pannello senza sovrapposizione, riduzione e riapertura), 844×390, 667×375 e desktop (affiancati)
 
 ## 2. Pannello e realtime
 

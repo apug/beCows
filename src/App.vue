@@ -18,22 +18,17 @@
       </div>
     </div>
 
-    <button v-show="!panelOpen" type="button" class="btn btn-primary drawer-open" ref="openBtn"
-            aria-controls="panel" :aria-expanded="panelOpen" aria-label="Apri pannello"
-            @click="panelOpen = true">
-      <font-awesome-icon icon="sliders-h"></font-awesome-icon>
-    </button>
-
     <aside id="panel" class="panel" :class="{ open: panelOpen }">
-      <button type="button" class="btn drawer-close" aria-controls="panel" :aria-expanded="panelOpen"
-              aria-label="Chiudi pannello" @click="closePanel()">
-        <font-awesome-icon icon="times"></font-awesome-icon>
+      <!-- solo su mobile verticale: riduce il pannello alla barra delle schede per vedere la scena grande -->
+      <button type="button" class="btn sheet-toggle" aria-controls="panel" :aria-expanded="panelOpen"
+              :aria-label="panelOpen ? 'Riduci pannello' : 'Espandi pannello'" @click="panelOpen = !panelOpen">
+        <font-awesome-icon :icon="panelOpen ? 'chevron-down' : 'chevron-up'"></font-awesome-icon>
       </button>
 
       <div class="tabs" role="tablist" aria-label="Sezioni del pannello">
         <button v-for="t in TABS" :key="t.id" :id="'tab-' + t.id" type="button" class="tab" role="tab"
                 :aria-controls="'pane-' + t.id" :aria-selected="tab === t.id" :tabindex="tab === t.id ? 0 : -1"
-                :aria-label="t.label" :title="t.label" @click="tab = t.id"
+                :aria-label="t.label" :title="t.label" @click="tab = t.id; panelOpen = true"
                 @keydown.left.prevent="moveTab(-1)" @keydown.right.prevent="moveTab(1)">
           <font-awesome-icon v-if="t.icon" :icon="t.icon"></font-awesome-icon>
           <!-- testa di mucca: FontAwesome 5 non la ha -->
@@ -142,6 +137,8 @@ import { BACKGROUNDS, validBg } from './backgrounds.js'
 import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize, BUBBLES, validStyle, BURST } from './cow.js'
 
 const STORAGE_KEY = 'becows'
+// stessa condizione della media query del pannello in basso
+const MOBILE_SHEET = '(max-width: 767.98px) and (orientation: portrait)'
 const MOTTO = "There's no why, only beCows."
 const MAX_MSG = 280
 // Schede del pannello: stato di sola interfaccia, non va né nel link né in localStorage
@@ -259,7 +256,7 @@ export default {
     this.resizeObserver.observe(this.$refs.viewport)
     this.resizeObserver.observe(this.$refs.exportNode)
     this.onKeydown = (e) => {
-      if (e.key === 'Escape' && this.panelOpen && matchMedia('(max-width: 767.98px)').matches) this.closePanel()
+      if (e.key === 'Escape' && this.panelOpen && matchMedia(MOBILE_SHEET).matches) this.panelOpen = false
     }
     document.addEventListener('keydown', this.onKeydown)
   },
@@ -282,10 +279,6 @@ export default {
     moveTab: function (dir) {
       this.tab = this.step(TABS, this.tab, dir)
       this.$nextTick(() => document.getElementById('tab-' + this.tab).focus())
-    },
-    closePanel: function () {
-      this.panelOpen = false
-      this.$nextTick(() => this.$refs.openBtn.focus())
     },
     persist: function () {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -504,45 +497,53 @@ body {
   margin-top: 8px;
 }
 
-/* .studio/.panel davanti: .btn di style.css arriva dopo nel bundle e vincerebbe */
-.studio .drawer-open,
-.panel .drawer-close {
+/* .panel davanti: .btn di style.css arriva dopo nel bundle e vincerebbe */
+.panel .sheet-toggle {
   display: none;
 }
 
-@media (max-width: 767.98px) {
+/* mobile verticale: scena in alto sempre visibile, pannello in basso che scorre */
+@media (max-width: 767.98px) and (orientation: portrait) {
   .studio {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px;
   }
 
   .panel {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(320px, 85vw);
-    padding: 16px;
-    box-sizing: border-box;
-    background: #fff;
-    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.25);
-    z-index: 10;
+    position: relative;
+    max-height: 45dvh;
+    overflow-y: auto;
+    border-top: 1px solid #ddd;
   }
 
-  .panel:not(.open) {
+  .panel:not(.open) .tabpanel {
     display: none;
   }
 
-  .panel .drawer-close {
+  .panel .sheet-toggle {
     display: inline-block;
-    align-self: flex-end;
+    position: absolute;
+    top: 4px;
+    right: 0;
   }
 
-  .studio .drawer-open {
-    display: inline-block;
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 10;
+  .panel .tabs {
+    margin-right: 48px;
+  }
+}
+
+/* mobile orizzontale: affiancati come su desktop, con margini stretti */
+@media (max-width: 767.98px) and (orientation: landscape) {
+  .studio {
+    grid-template-columns: minmax(0, 360px) minmax(0, 320px);
+    gap: 12px;
+    padding: 8px;
+  }
+
+  .panel {
+    overflow-y: auto;
   }
 }
 

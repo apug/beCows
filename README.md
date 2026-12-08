@@ -35,8 +35,9 @@ npm test
 ## Features
 - Studio di composizione: scena 9:16 (360×640, scalata senza upscale) a sinistra,
   pannello di controllo a destra, diviso in tre schede a icone (testo, mucca,
-  scenografia) con copia link ed export sempre visibili; sotto i 768px il pannello è un drawer aperto di
-  default, chiudibile e riapribile col bottone flottante
+  scenografia) con copia link ed export sempre visibili; su telefono in verticale il pannello sta
+  sotto la scena e si riduce alla barra delle schede col bottone ⌄; in orizzontale
+  scena e pannello sono affiancati
 - Balloon parlato, pensato o urlato (scelto con le frecce), modificato dal pannello e aggiornato in tempo reale;
   massimo 280 caratteri
 - Titolo sopra la scena, modificabile; vuoto = nascosto, default il motto

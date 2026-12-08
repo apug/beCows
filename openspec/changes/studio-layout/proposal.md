@@ -21,9 +21,10 @@ telefono, che è il formato naturale del meme condiviso.
 - Composizione fissa dentro lo stage (mucca in basso, fumetto in alto) e
   messaggio limitato a 280 caratteri, perché lo stage non cresce più col
   contenuto.
-- Mobile (sotto breakpoint 768px): il pannello si sovrappone alla scena come
-  drawer, **aperto di default**, chiudibile con un controllo dedicato e
-  riapribile con un bottone flottante; la scena resta 9:16.
+- Mobile (sotto breakpoint 768px): in verticale il pannello sta sotto la scena,
+  **aperto di default** e riducibile alla barra delle schede, così la scena resta
+  visibile mentre si modifica; in orizzontale scena e pannello affiancati come
+  su desktop. La scena resta 9:16.
 - Titolo editabile dal pannello, reso sopra lo stage dentro il wrapper di export;
   **stringa vuota = titolo nascosto** (nessuna checkbox); default il motto attuale
   quando nessun titolo è salvato o passato.
@@ -48,8 +49,8 @@ telefono, che è il formato naturale del meme condiviso.
 
 ### New Capabilities
 
-- `studio-layout`: layout studio (stage 9:16 scalato + pannello laterale, drawer
-  mobile chiudibile), modifica realtime di fumetto e titolo, titolo opzionale
+- `studio-layout`: layout studio (stage 9:16 scalato + pannello laterale, in basso
+  su mobile verticale), modifica realtime di fumetto e titolo, titolo opzionale
   incluso nell'export, export PNG on-demand del wrapper titolo+stage, stato
   titolo condivisibile, sorgente unica dello stato iniziale.
 

@@ -1,7 +1,7 @@
 ## Purpose
 
 Definisce lo studio di composizione di beCows: stage scena con proporzioni 9:16,
-pannello di controllo laterale (drawer su mobile), modifica realtime di fumetto e
+pannello di controllo laterale (in basso su mobile verticale), modifica realtime di fumetto e
 titolo, ed export PNG on-demand che include il titolo quando visibile.
 
 ## ADDED Requirements
@@ -49,22 +49,34 @@ visibili (vedi la capability `control-panel`).
 - **WHEN** l'utente apre l'app su viewport desktop
 - **THEN** stage a sinistra e pannello a destra sono visibili insieme, senza sovrapposizione
 
-### Requirement: Drawer mobile chiudibile
+### Requirement: Pannello in basso su mobile verticale
 
-Su viewport sotto il breakpoint mobile il pannello SHALL sovrapporsi alla scena
-come drawer, aperto di default. L'utente SHALL poterlo chiudere per visualizzare
-la scena intera e riaprirlo tramite un controllo flottante. La chiusura SHALL NOT
-modificare lo stato della scena.
+Su viewport sotto il breakpoint mobile in orientamento verticale il pannello SHALL
+stare sotto la scena, aperto di default, e la scena SHALL restare interamente
+visibile mentre l'utente modifica i controlli. L'utente SHALL poter ridurre il
+pannello alla sola barra delle schede, per vedere la scena più grande, e
+riaprirlo dallo stesso controllo o toccando una scheda. Riduzione e riapertura
+SHALL NOT modificare lo stato della scena.
 
-#### Scenario: Default aperto su mobile
+#### Scenario: Scena visibile durante la modifica
 
-- **WHEN** l'utente apre l'app su viewport mobile
-- **THEN** il drawer è aperto e sovrapposto alla scena, con un controllo di chiusura visibile
+- **WHEN** l'utente su mobile verticale scrive nel fumetto o cambia la testa
+- **THEN** la scena è visibile sopra il pannello, senza sovrapposizioni, e mostra la modifica in tempo reale
 
-#### Scenario: Chiudi e riapri
+#### Scenario: Riduci e riapri
 
-- **WHEN** l'utente chiude il drawer e poi preme il controllo flottante di riapertura
-- **THEN** prima la scena è visibile intera senza sovrapposizioni, poi il drawer torna aperto con i controlli nello stato precedente
+- **WHEN** l'utente riduce il pannello e poi tocca una scheda
+- **THEN** prima la scena si ingrandisce e restano visibili solo schede, copia link ed export, poi il pannello torna aperto sulla scheda toccata con i controlli nello stato precedente
+
+### Requirement: Mobile orizzontale affiancato
+
+Su viewport sotto il breakpoint mobile in orientamento orizzontale scena e
+pannello SHALL stare affiancati come su desktop.
+
+#### Scenario: Telefono ruotato
+
+- **WHEN** l'utente ruota il telefono in orizzontale
+- **THEN** scena a sinistra e pannello a destra sono visibili insieme, senza sovrapposizione
 
 ### Requirement: Modifica realtime del fumetto
 

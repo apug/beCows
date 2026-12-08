@@ -12,7 +12,7 @@ px validi a ogni viewport.
 
 **Goals:**
 
-- Studio a due colonne con stage 9:16 e pannello lista piatta; drawer mobile.
+- Studio a due colonne con stage 9:16 e pannello lista piatta; pannello in basso su mobile verticale.
 - Realtime sul DOM, export solo al click: nessuna precomputazione stale.
 - Ciò che vedi è ciò che esporti: titolo dentro il wrapper di export.
 - Zero dipendenze nuove; link e stato legacy compatibili.
@@ -60,15 +60,19 @@ px validi a ogni viewport.
    `SecurityError` oltre 100 chiamate in 10 s (raggiungibile digitando veloce,
    incollando o tenendo premuto un tasto). Copia link scrive prima l'URL
    pendente (flush del debounce), così il link copiato non è mai indietro.
-4. **Drawer mobile**: breakpoint 768px; sotto, pannello `position: fixed` overlay
-   a destra, **aperto di default**, chiusura con bottone nel drawer e riapertura
-   con bottone flottante (icona sliders). `aria-expanded`/`aria-controls` sul
-   toggle, Esc chiude, focus riportato al toggle alla chiusura. Il drawer è
-   **non modale**: nessun focus trap, perché la scena dietro non ha controlli
-   interattivi da proteggere. Sopra breakpoint il pannello è colonna statica e
-   lo stato drawer è ignorato. Alternativa scartata: drawer chiuso di default
-   (l'utente ha scelto aperto: i controlli subito visibili, la scena si ammira
-   chiudendo).
+4. **Mobile: pannello in basso in verticale, affiancato in orizzontale**:
+   sotto 768px e `orientation: portrait` la griglia diventa una colonna, scena
+   sopra (riga `minmax(0, 1fr)`) e pannello sotto (alto al massimo 45dvh, scorre
+   al suo interno). Lo stage si rimpicciolisce da solo: il `ResizeObserver` del
+   viewport misura lo spazio rimasto. Il pannello è **aperto di default**; un
+   bottone ⌄/⌃ accanto alle schede lo riduce alla sola barra delle schede (con
+   copia link ed export), toccare una scheda lo riapre. `aria-expanded`/
+   `aria-controls` sul bottone, Esc riduce. Sotto 768px in `orientation:
+   landscape` resta la griglia affiancata del desktop con margini stretti.
+   Alternative scartate: drawer laterale in overlay (prima versione: copriva la
+   scena proprio mentre si modificava); anteprima in miniatura nel drawer (scena
+   resa due volte e comunque piccola); drawer trasparente durante la modifica
+   (inutile mentre si scrive).
 5. **Titolo vuoto = nascosto**, nessuna checkbox: un solo campo, un solo concetto.
    Semantica URL: `title` assente = motto di default, `title=` vuoto = nascosto,
    altrimenti testo. Default motto come costante condivisa vista/export.
@@ -102,8 +106,8 @@ px validi a ogni viewport.
 
 ## Risks / Trade-offs
 
-- [Drawer copre la scena mentre si modifica su mobile] → chiudibile in un tap e
-  riapribile; il realtime permette di sbirciare la scena senza perdere il testo.
+- [Scena piccola su mobile verticale col pannello aperto] → pannello limitato al
+  45% dell'altezza e riducibile in un tap alla barra delle schede.
 - [Latenza export al click (~100-300 ms)] → bottone disabled con feedback durante
   la generazione; percepito come azione, non come lag.
 - [Stage piccolo su desktop molto largo per il cap a 1] → accettato: nitidezza
