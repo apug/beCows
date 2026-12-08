@@ -78,6 +78,7 @@ px validi a ogni viewport.
 6. **Pannello lista piatta** nell'ordine: titolo, fumetto, pensiero/parlato,
    mucca, copia link, export. Raggruppamento in sezioni rinviato a quando
    layered-scenography aggiungerà i quattro selettori.
+   **Superata** dal change `panel-tabs`: il pannello è diviso in schede.
 7. **Ordine dei change**: studio-layout prima di layered-scenography; il design
    di quest'ultimo viene aggiornato (decisione 4) per dichiarare che gli offset
    px vivono nello stage fisso qui introdotto.

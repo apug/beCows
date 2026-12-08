@@ -41,8 +41,8 @@ caricamento. Fumetto e mucca SHALL restare interamente dentro lo stage.
 ### Requirement: Pannello laterale su desktop
 
 Su viewport desktop il sistema SHALL mostrare il pannello di controllo a destra
-dello stage, come lista piatta di controlli: titolo, fumetto, pensiero/parlato,
-mucca, copia link, export.
+dello stage, con i controlli raggruppati in schede e copia link ed export sempre
+visibili (vedi la capability `control-panel`).
 
 #### Scenario: Layout desktop
 

@@ -30,66 +30,86 @@
         <font-awesome-icon icon="times"></font-awesome-icon>
       </button>
 
-      <label for="title">Titolo</label>
-      <input id="title" class="form-control" v-model="title" placeholder="(nessun titolo)">
-
-      <label for="msg">Fumetto</label>
-      <textarea id="msg" class="form-control" rows="4" :maxlength="MAX_MSG" v-model="msg"></textarea>
-
-      <label for="textsize">Dimensione testo: {{ textsize }}%</label>
-      <div class="stepper">
-        <input id="textsize" type="range" min="50" max="200" step="10" v-model.number="textsize" @dblclick="textsize = 100">
-        <button type="button" class="btn" :disabled="textsize === 100" @click="textsize = 100">100%</button>
-      </div>
-
-      <button type="button" class="btn btn-primary" @click="is_thinking = !is_thinking">
-        <font-awesome-icon :icon="is_thinking?['fas','brain']:['far','comment']"></font-awesome-icon>
-        {{ is_thinking ? 'Pensato' : 'Parlato' }}
-      </button>
-
-      <span class="label" id="bg-label">Sfondo</span>
-      <div class="stepper" role="group" aria-labelledby="bg-label">
-        <button type="button" class="btn btn-primary" aria-label="Sfondo precedente" @click="bg = step(BACKGROUNDS, bg, -1)">
-          <font-awesome-icon icon="chevron-left"></font-awesome-icon>
-        </button>
-        <span class="stepper-value" aria-live="polite">{{ background.label }}</span>
-        <button type="button" class="btn btn-primary" aria-label="Sfondo successivo" @click="bg = step(BACKGROUNDS, bg, 1)">
-          <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+      <div class="tabs" role="tablist" aria-label="Sezioni del pannello">
+        <button v-for="t in TABS" :key="t.id" :id="'tab-' + t.id" type="button" class="tab" role="tab"
+                :aria-controls="'pane-' + t.id" :aria-selected="tab === t.id" :tabindex="tab === t.id ? 0 : -1"
+                :aria-label="t.label" :title="t.label" @click="tab = t.id"
+                @keydown.left.prevent="moveTab(-1)" @keydown.right.prevent="moveTab(1)">
+          <font-awesome-icon v-if="t.icon" :icon="t.icon"></font-awesome-icon>
+          <!-- testa di mucca: FontAwesome 5 non la ha -->
+          <svg v-else class="cow-icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path d="M10 7Q7 4 9 .5Q12 2.500 13 6ZM22 7Q25 4 23 .5Q20 2.5 19 6ZM8 11Q3 7 .5 10Q2 15 8.500 15.500ZM24 11Q29 7 31.500 10Q30 15 23.500 15.500Z"/>
+            <path fill-rule="evenodd" d="M16 6C21 6 24 8.500 24 12.500C24 17 22 19 22.500 21C26.500 26 23 31.500 16 31.500C9 31.500 5.500 26 9.500 21C10 19 8 17 8 12.500C8 8.500 11 6 16 6ZM10.300 13a2.200 2.600 0 1 0 4.400 0a2.200 2.600 0 1 0-4.400 0ZM17.300 13a2.200 2.600 0 1 0 4.400 0a2.200 2.600 0 1 0-4.400 0ZM9.800 25.500a6.200 3.800 0 1 0 12.400 0a6.200 3.800 0 1 0-12.400 0ZM12.300 25.500a1.400 1.400 0 1 0 2.800 0a1.400 1.400 0 1 0-2.800 0ZM16.900 25.500a1.400 1.400 0 1 0 2.800 0a1.400 1.400 0 1 0-2.800 0Z"/>
+          </svg>
         </button>
       </div>
 
-      <span class="label" id="head-label">Testa</span>
-      <div class="stepper" role="group" aria-labelledby="head-label">
-        <button type="button" class="btn btn-primary" aria-label="Testa precedente" @click="head = step(HEADS, head, -1)">
-          <font-awesome-icon icon="chevron-left"></font-awesome-icon>
-        </button>
-        <span class="stepper-value" aria-live="polite">{{ headLabel }}</span>
-        <button type="button" class="btn btn-primary" aria-label="Testa successiva" @click="head = step(HEADS, head, 1)">
-          <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+      <div id="pane-text" class="tabpanel" role="tabpanel" aria-labelledby="tab-text" v-show="tab === 'text'">
+        <label for="title">Titolo</label>
+        <input id="title" class="form-control" v-model="title" placeholder="(nessun titolo)">
+
+        <label for="msg">Fumetto</label>
+        <textarea id="msg" class="form-control" rows="4" :maxlength="MAX_MSG" v-model="msg"></textarea>
+
+        <label for="textsize">Dimensione testo: {{ textsize }}%</label>
+        <div class="stepper">
+          <input id="textsize" type="range" min="50" max="200" step="10" v-model.number="textsize" @dblclick="textsize = 100">
+          <button type="button" class="btn" :disabled="textsize === 100" @click="textsize = 100">100%</button>
+        </div>
+
+        <button type="button" class="btn btn-primary" @click="is_thinking = !is_thinking">
+          <font-awesome-icon :icon="is_thinking?['fas','brain']:['far','comment']"></font-awesome-icon>
+          {{ is_thinking ? 'Pensato' : 'Parlato' }}
         </button>
       </div>
 
-      <span class="label" id="eyes-label">Occhi</span>
-      <div class="stepper" role="group" aria-labelledby="eyes-label">
-        <button type="button" class="btn btn-primary" aria-label="Occhi precedenti" @click="eyes = step(EYES, eyes, -1)">
-          <font-awesome-icon icon="chevron-left"></font-awesome-icon>
-        </button>
-        <span class="stepper-value" aria-live="polite">{{ eyesLabel }}</span>
-        <button type="button" class="btn btn-primary" aria-label="Occhi successivi" @click="eyes = step(EYES, eyes, 1)">
-          <font-awesome-icon icon="chevron-right"></font-awesome-icon>
-        </button>
+      <div id="pane-cow" class="tabpanel" role="tabpanel" aria-labelledby="tab-cow" v-show="tab === 'cow'">
+        <span class="label" id="head-label">Testa</span>
+        <div class="stepper" role="group" aria-labelledby="head-label">
+          <button type="button" class="btn btn-primary" aria-label="Testa precedente" @click="head = step(HEADS, head, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ headLabel }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Testa successiva" @click="head = step(HEADS, head, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
+
+        <span class="label" id="eyes-label">Occhi</span>
+        <div class="stepper" role="group" aria-labelledby="eyes-label">
+          <button type="button" class="btn btn-primary" aria-label="Occhi precedenti" @click="eyes = step(EYES, eyes, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ eyesLabel }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Occhi successivi" @click="eyes = step(EYES, eyes, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
+
+        <label for="rot">Rotazione testa: {{ rot }}°</label>
+        <div class="stepper">
+          <input id="rot" type="range" min="-180" max="180" step="5" v-model.number="rot" @dblclick="rot = 0">
+          <button type="button" class="btn" :disabled="rot === 0" @click="rot = 0">0°</button>
+        </div>
+
+        <label for="size">Dimensione mucca: {{ size }}%</label>
+        <div class="stepper">
+          <input id="size" type="range" min="20" max="100" step="5" v-model.number="size" @dblclick="size = DEFAULT_SIZE">
+          <button type="button" class="btn" :disabled="size === DEFAULT_SIZE" @click="size = DEFAULT_SIZE">{{ DEFAULT_SIZE }}%</button>
+        </div>
       </div>
 
-      <label for="rot">Rotazione testa: {{ rot }}°</label>
-      <div class="stepper">
-        <input id="rot" type="range" min="-180" max="180" step="5" v-model.number="rot" @dblclick="rot = 0">
-        <button type="button" class="btn" :disabled="rot === 0" @click="rot = 0">0°</button>
-      </div>
-
-      <label for="size">Dimensione mucca: {{ size }}%</label>
-      <div class="stepper">
-        <input id="size" type="range" min="20" max="100" step="5" v-model.number="size" @dblclick="size = DEFAULT_SIZE">
-        <button type="button" class="btn" :disabled="size === DEFAULT_SIZE" @click="size = DEFAULT_SIZE">{{ DEFAULT_SIZE }}%</button>
+      <div id="pane-scene" class="tabpanel" role="tabpanel" aria-labelledby="tab-scene" v-show="tab === 'scene'">
+        <span class="label" id="bg-label">Sfondo</span>
+        <div class="stepper" role="group" aria-labelledby="bg-label">
+          <button type="button" class="btn btn-primary" aria-label="Sfondo precedente" @click="bg = step(BACKGROUNDS, bg, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ background.label }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Sfondo successivo" @click="bg = step(BACKGROUNDS, bg, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
       </div>
 
       <div class="actions">
@@ -115,6 +135,12 @@ import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, vali
 const STORAGE_KEY = 'becows'
 const MOTTO = "There's no why, only beCows."
 const MAX_MSG = 280
+// Schede del pannello: stato di sola interfaccia, non va né nel link né in localStorage
+const TABS = [
+  { id: 'text', label: 'Testo', icon: 'font' },
+  { id: 'cow', label: 'Mucca' },
+  { id: 'scene', label: 'Scenografia', icon: 'image' }
+]
 // Param che rendono l'URL la sorgente dello stato
 const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot', 'size', 'textsize', 'bg']
 
@@ -157,6 +183,8 @@ export default {
       copied: false,
       exporting: false,
       panelOpen: true,
+      TABS,
+      tab: TABS[0].id,
       scale: 1,
       exportHeight: 640
     }
@@ -230,10 +258,14 @@ export default {
       this.exportHeight = this.$refs.exportNode.offsetHeight
       this.scale = Math.min(1, v.clientWidth / 360, v.clientHeight / this.exportHeight)
     },
-    // scorrimento circolare di un catalogo (sfondi, teste, occhi)
+    // scorrimento circolare di un catalogo (sfondi, teste, occhi, schede)
     step: function (list, id, dir) {
       const i = list.findIndex(x => x.id === id)
       return list[(i + dir + list.length) % list.length].id
+    },
+    moveTab: function (dir) {
+      this.tab = this.step(TABS, this.tab, dir)
+      this.$nextTick(() => document.getElementById('tab-' + this.tab).focus())
     },
     closePanel: function () {
       this.panelOpen = false
@@ -374,16 +406,53 @@ body {
   filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.6));
 }
 
+/* tre fasce: schede, controlli (unica parte che scorre), azioni */
 .panel {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  overflow-y: auto;
+  min-height: 0;
 }
 
-/* il pannello scorre invece di schiacciare i controlli quando non c'è spazio */
-.panel > * {
+.panel > :not(.tabpanel),
+.tabpanel > * {
   flex-shrink: 0;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #007bff;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  color: #555;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: #007bff;
+  color: #fff;
+}
+
+.cow-icon {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+
+.tabpanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .panel label,
@@ -406,7 +475,8 @@ body {
   flex: 1;
 }
 
-.panel .btn {
+.panel .btn,
+.tabpanel .btn {
   align-self: flex-start;
   white-space: nowrap;
 }

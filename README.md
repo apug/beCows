@@ -34,7 +34,8 @@ npm test
 
 ## Features
 - Studio di composizione: scena 9:16 (360×640, scalata senza upscale) a sinistra,
-  pannello di controllo a destra; sotto i 768px il pannello è un drawer aperto di
+  pannello di controllo a destra, diviso in tre schede a icone (testo, mucca,
+  scenografia) con copia link ed export sempre visibili; sotto i 768px il pannello è un drawer aperto di
   default, chiudibile e riapribile col bottone flottante
 - Fumetto parlato o pensato, modificato dal pannello e aggiornato in tempo reale;
   massimo 280 caratteri
