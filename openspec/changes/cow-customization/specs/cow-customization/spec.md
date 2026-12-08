@@ -22,7 +22,7 @@ centro dello stage e SHALL apparire nitida a ogni fattore di scala dello stage.
 Il pannello SHALL offrire la scelta della testa tra: classica, originale (la testa
 della mucca precedente), lingua fuori, corna
 da alce, cappellino da baseball, elmo vichingo, hawaiana, cyborg (pelle strappata che
-mostra il metallo), tramite due frecce (precedente e
+mostra il metallo), criniera da leone, tramite due frecce (precedente e
 successiva) con il nome della testa corrente visibile tra le due. Lo scorrimento
 SHALL essere circolare. Ogni testa SHALL portare
 con sé i propri accessori. Una testa con una parte sul collo (la collana

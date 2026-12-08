@@ -13,7 +13,7 @@ dopo con più controlli nel pannello da riorganizzare.
   **BREAKING** (visivo): la mucca classica cambia aspetto rispetto al PNG.
 - Teste selezionabili: classica, lingua fuori, corna da alce, cappellino da
   baseball, elmo vichingo, hawaiana (collana di fiori e fiore all'orecchio),
-  cyborg (abrasioni che mostrano il metallo).
+  cyborg (abrasioni che mostrano il metallo), criniera da leone.
   Una testa può avere una parte "collo" (la collana) che resta ferma quando la
   testa ruota.
 - Otto tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a

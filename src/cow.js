@@ -82,6 +82,19 @@ const DAMAGE = torn('M168 34 L182 30 L196 38 L212 34 L222 48 L218 62 L226 76 L21
   torn('M94 36 L108 28 L122 34 L118 48 L102 50 Z') +
   `<path d="M106 122 L128 112 M110 132 L126 124" stroke="${PINK}" stroke-width="2.5" stroke-linecap="round"/>`
 
+// Criniera da leone: due corone di ciuffi attorno al centro della testa, disegnate prima del cranio
+const tufts = (n, radius, r, fill) => Array.from({ length: n }, (_, i) => {
+  const a = (i / n) * 2 * Math.PI
+  return `<circle cx="${(150 + radius * Math.cos(a)).toFixed(1)}" cy="${(104 + radius * 1.05 * Math.sin(a)).toFixed(1)}" r="${r}" fill="${fill}"/>`
+}).join('')
+// bordo esterno a punte (più leone che pecora), poi ciuffi tondi verso l'interno
+const spikes = (n, inner, outer, fill) => `<path d="${Array.from({ length: n * 2 }, (_, i) => {
+  const a = (i / (n * 2)) * 2 * Math.PI
+  const r = i % 2 ? inner : outer
+  return (i ? 'L' : 'M') + (150 + r * Math.cos(a)).toFixed(1) + ' ' + (104 + r * 1.05 * Math.sin(a)).toFixed(1)
+}).join(' ')} Z" fill="${fill}"/>`
+const MANE = spikes(16, 112, 150, '#a8561a') + tufts(20, 98, 26, '#c9741f') + tufts(18, 80, 24, '#e39a35') + tufts(14, 64, 20, '#f2bd5c')
+
 export const HEADS = [
   { id: 'classica', label: 'Classica', head: EARS + HORNS + SKULL + NOSE },
   { id: 'originale', label: 'Originale', head: ORIGINAL },
@@ -106,7 +119,8 @@ export const HEADS = [
       `<path d="M74 50 Q74 -10 150 -10 Q226 -10 226 50 Z" fill="#9aa3ad"/><rect x="70" y="42" width="160" height="14" rx="4" fill="#7b6a4e"/><rect x="145" y="-8" width="10" height="52" fill="#7b6a4e"/><path d="M80 34 Q40 22 36 -22 Q58 8 88 18 Z" fill="#f3ead2"/><path d="M220 34 Q260 22 264 -22 Q242 8 212 18 Z" fill="#f3ead2"/>`
   },
   { id: 'hawaii', label: 'Hawaiana', head: EARS + HORNS + SKULL + NOSE + flower(232, 40, '#ff4f9a'), neck: lei() },
-  { id: 'cyborg', label: 'Cyborg', head: EARS + HORNS + SKULL + NOSE + DAMAGE }
+  { id: 'cyborg', label: 'Cyborg', head: EARS + HORNS + SKULL + NOSE + DAMAGE },
+  { id: 'leone', label: 'Criniera da leone', head: MANE + EARS + HORNS + SKULL + NOSE }
 ]
 
 const EYE_WHITES = `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><ellipse cx="176" cy="82" rx="27" ry="33" fill="${WHITE}"/>`
