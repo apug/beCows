@@ -40,7 +40,7 @@ hawaiana) SHALL mostrare quella parte sul livello collo.
 ### Requirement: Occhi selezionabili con frecce
 
 Il pannello SHALL offrire la scelta degli occhi tra: classici, sorpresi, assonnati,
-strabici, arrabbiati, a cuore, tramite due frecce (precedente e successivo) con il
+strabici, arrabbiati, a cuore, occhiali da sole stile Matrix, tramite due frecce (precedente e successivo) con il
 nome degli occhi correnti visibile tra le due. Lo scorrimento SHALL essere
 circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
@@ -51,7 +51,7 @@ circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
 #### Scenario: Scorrimento circolare
 
-- **WHEN** gli occhi correnti sono "a cuore" (ultimi della lista) e l'utente preme la freccia successivo
+- **WHEN** gli occhi correnti sono "occhiali Matrix" (ultimi della lista) e l'utente preme la freccia successivo
 - **THEN** la mucca mostra gli occhi "classici" (primi della lista)
 
 #### Scenario: Occhi su ogni testa

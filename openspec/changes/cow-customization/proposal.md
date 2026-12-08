@@ -15,8 +15,8 @@ dopo con più controlli nel pannello da riorganizzare.
   baseball, elmo vichingo, hawaiana (collana di fiori e fiore all'orecchio).
   Una testa può avere una parte "collo" (la collana) che resta ferma quando la
   testa ruota.
-- Sei tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a
-  cuore), indipendenti dalla testa, scelti nel pannello con frecce ◀ ▶ che
+- Sette tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a
+  cuore, occhiali da sole stile Matrix), indipendenti dalla testa, scelti nel pannello con frecce ◀ ▶ che
   scorrono la lista in modo circolare.
 - Rotazione della testa da −180° a +180°: occhi e accessori ruotano con la
   testa, corpo e collo restano fermi.

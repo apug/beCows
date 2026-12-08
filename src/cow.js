@@ -102,13 +102,19 @@ export const HEADS = [
 const EYE_WHITES = `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><ellipse cx="176" cy="82" rx="27" ry="33" fill="${WHITE}"/>`
 const heart = (x, y) => `<path d="M${x} ${y + 24} L${x - 24} ${y - 2} Q${x - 28} ${y - 24} ${x - 11} ${y - 24} Q${x - 2} ${y - 24} ${x} ${y - 13} Q${x + 2} ${y - 24} ${x + 11} ${y - 24} Q${x + 28} ${y - 24} ${x + 24} ${y - 2} Z" fill="#e33"/>`
 
+// Occhiali da sole stile Matrix: lenti strette sopra il bianco degli occhi, montatura chiara per staccare dal nero
+const lens = x => `<path d="M${x} 71 Q${x + 24} 65 ${x + 48} 71 Q${x + 48} 97 ${x + 24} 99 Q${x} 97 ${x} 71 Z" fill="#050a06" stroke="#aab7bd" stroke-width="2.5"/>` +
+  `<path d="M${x + 9} 75 v7 M${x + 9} 86 v5 M${x + 18} 79 v12 M${x + 36} 74 v5 M${x + 36} 83 v8" stroke="#3dff72" stroke-width="2.5" stroke-dasharray="3 2" opacity="0.85"/>`
+const GLASSES = `<path d="M100 74 L72 64 M202 74 L230 64 M148 74 Q151 68 154 74" stroke="#aab7bd" stroke-width="3" fill="none" stroke-linecap="round"/>` + lens(100) + lens(154)
+
 export const EYES = [
   { id: 'classici', label: 'classici', svg: EYE_WHITES + `<circle cx="131" cy="83" r="5" fill="${INK}"/><circle cx="170" cy="83" r="5" fill="${INK}"/>` },
   { id: 'sorpresi', label: 'sorpresi', svg: EYE_WHITES + `<circle cx="126" cy="80" r="11" fill="${INK}"/><circle cx="176" cy="82" r="11" fill="${INK}"/><circle cx="130" cy="75" r="3.5" fill="${WHITE}"/><circle cx="180" cy="77" r="3.5" fill="${WHITE}"/>` },
   { id: 'assonnati', label: 'assonnati', svg: EYE_WHITES + `<path d="M97 80 Q126 42 155 80 Z" fill="${INK}"/><path d="M147 82 Q176 44 205 82 Z" fill="${INK}"/><circle cx="126" cy="94" r="5" fill="${INK}"/><circle cx="176" cy="96" r="5" fill="${INK}"/>` },
   { id: 'strabici', label: 'strabici', svg: EYE_WHITES + `<circle cx="144" cy="88" r="6" fill="${INK}"/><circle cx="158" cy="88" r="6" fill="${INK}"/>` },
   { id: 'arrabbiati', label: 'arrabbiati', svg: EYE_WHITES + `<circle cx="130" cy="88" r="6" fill="${INK}"/><circle cx="172" cy="90" r="6" fill="${INK}"/><path d="M94 50 L150 70 L150 58 L98 38 Z" fill="${INK}"/><path d="M208 52 L152 72 L152 60 L204 40 Z" fill="${INK}"/>` },
-  { id: 'cuori', label: 'a cuore', svg: heart(126, 82) + heart(176, 84) }
+  { id: 'cuori', label: 'a cuore', svg: heart(126, 82) + heart(176, 84) },
+  { id: 'matrix', label: 'occhiali Matrix', svg: EYE_WHITES + GLASSES }
 ]
 
 const byId = (list, id) => list.find(x => x.id === id) || list[0]
