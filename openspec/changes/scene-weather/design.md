@@ -27,14 +27,13 @@ absolute; inset: 0; pointer-events: none`, ognuno con un SVG `viewBox="0 0 360
 Alternativa scartata: un solo strato davanti a tutto; nuvole e saetta coprirebbero
 la mucca.
 
-**Modulo `src/weather.js`.** Cataloghi `SKIES`, `WEATHERS` e `BOLTS` (`{ id, label, back?,
-front?, dark? }`), più `weatherLayers({ sky, weather,
-bolt })` che restituisce `{ back, front }` come stringhe SVG, e i validatori. Stesso
+**Modulo `src/weather.js`.** Cataloghi `SKIES` e `WEATHERS` (`{ id, label, back?,
+front?, dark? }`), più `weatherLayers({ sky, weather })` che restituisce `{ back, front }` come stringhe SVG, e i validatori. Stesso
 stile di `backgrounds.js`: stringhe fidate costruite all'avvio, niente dati
 dall'utente dentro l'SVG.
 
 **Coprire invece di sostituire il cielo.** "Coperto" e "temporale" disegnano un
-banco di nuvole sovrapposte che copre y 0..~260 su tutta la larghezza, più un
+banco di nuvole sovrapposte che copre y 0..~330 su tutta la larghezza, più un
 velo scuro (`rect` nero a opacità 0.15 / 0.35) su tutta la scena nello strato
 dietro. Copre sole, luna e nuvole dello sfondo senza conoscerli. Alternativa
 scartata: dividere ogni sfondo in cielo e terra, che costa nove ridisegni per un
@@ -50,21 +49,21 @@ fissi con prefisso `wx-`: lo strato esiste una sola volta nella pagina, quindi
 niente collisioni. Alternativa scartata: `feGaussianBlur`, più costoso su mobile
 e meno prevedibile nell'export.
 
-**Lampo nello strato davanti.** Il velo chiaro del fulmine (bianco, opacità ~0.18)
-sta in `.weather-front`, quindi schiarisce anche la mucca, come un flash; la saetta
-sta in `.weather-back`.
+**Fulmini come oggetti, non come strato.** Saetta stilizzata e scarica realistica
+sono voci di `OBJECTS`: posizione, dimensione, rotazione, specchio e ordine
+rispetto alla mucca vengono gratis dal sistema degli oggetti, e "più fulmini" è
+solo aggiungerne altri. La scarica realistica è un tracciato fisso frastagliato
+con rami, disegnato tre volte a spessori e opacità decrescenti (azzurro largo,
+azzurro chiaro, bianco sottile) per l'alone, senza filtri né id. Alternativa
+scartata: una select di fulmini nella scheda Scenografia (prima versione), che li
+fissava in un punto. Il lampo su tutta la scena è tolto: statico schiarisce e basta;
+tornerà con le animazioni.
 
 **Alone automatico.** `this.halo ?? ((this.background.dark || sky.dark) ?
 HALO_AUTO_WIDTH : 0)`; solo `temporale` ha `dark: true`.
 
-**Fulmini realistici.** Un tracciato fisso frastagliato con rami, disegnato tre
-volte a spessori e opacità decrescenti (azzurro largo, azzurro chiaro, bianco
-sottile) per l'alone, senza filtri. `bolt=1` dei primi link resta valido come
-"singolo".
-
-**Controlli.** Due stepper come "Sfondo" e un `<select>` per i fulmini (richiesta
-dell'utente), nella scheda
-Scenografia; param `sky`, `weather`, `bolt` in `STATE_PARAMS`, omessi se default.
+**Controlli.** Due stepper come "Sfondo" nella scheda Scenografia; param `sky` e
+`weather` in `STATE_PARAMS`, omessi se default.
 
 ## Risks / Trade-offs
 

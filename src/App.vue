@@ -7,7 +7,7 @@
             <h1 v-if="title" class="title">{{ title }}</h1>
             <div class="stage" ref="stage" :style="{ '--k': scale }">
               <div class="background" :class="background.className" v-html="background.svg || ''"></div>
-              <!-- meteo: dietro gli oggetti nuvole e saetta, davanti pioggia, neve, nebbia e lampo; mai sopra il fumetto -->
+              <!-- meteo: dietro gli oggetti le nuvole, davanti pioggia, neve e nebbia; mai sopra il fumetto -->
               <div v-if="weatherSvg.back" class="weather" v-html="weatherSvg.back"></div>
               <!-- oggetti dal fondo al davanti; cornice e maniglia (.sel-ui) restano fuori dal PNG -->
               <div class="objects" @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp">
@@ -213,10 +213,6 @@
           </button>
         </div>
 
-        <label for="bolt">Fulmini</label>
-        <select id="bolt" class="form-control" v-model="bolt">
-          <option v-for="b in BOLTS" :key="b.id" :value="b.id">{{ b.label }}</option>
-        </select>
       </div>
 
       <div id="pane-objects" class="tabpanel" role="tabpanel" aria-labelledby="tab-objects" v-show="tab === 'objects'">
@@ -299,7 +295,7 @@
 <script>
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
-import { SKIES, WEATHERS, BOLTS, validSky, validWeather, validBolt, skyIsDark, weatherLayers } from './weather.js'
+import { SKIES, WEATHERS, validSky, validWeather, skyIsDark, weatherLayers } from './weather.js'
 import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt } from './objects.js'
 import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, validRot, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
@@ -316,7 +312,7 @@ const TABS = [
   { id: 'objects', label: 'Oggetti', icon: 'shapes' }
 ]
 // Param che rendono l'URL la sorgente dello stato
-const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bg', 'sky', 'weather', 'bolt', 'halo', 'halocolor', 'haloblur']
+const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bg', 'sky', 'weather', 'halo', 'halocolor', 'haloblur']
 
 // chiave di sola interfaccia per v-for e selezione: due stelle uguali restano distinte
 let nextKey = 1
@@ -361,7 +357,6 @@ function initialState() {
     bg: validBg(src.bg),
     sky: validSky(src.sky),
     weather: validWeather(src.weather),
-    bolt: validBolt(src.bolt),
     halo: validHaloWidth(src.halo),
     halocolor: validHaloColor(src.halocolor),
     haloblur: validHaloBlur(src.haloblur)
@@ -383,7 +378,6 @@ export default {
       BACKGROUNDS,
       SKIES,
       WEATHERS,
-      BOLTS,
       MAX_MSG,
       COW,
       MAX_OBJECTS,
@@ -414,7 +408,7 @@ export default {
     },
     // spessore automatico (null): alone solo sugli sfondi scuri, per staccare il nero della mucca
     weatherSvg: function () {
-      return weatherLayers({ sky: this.sky, weather: this.weather, bolt: this.bolt })
+      return weatherLayers({ sky: this.sky, weather: this.weather })
     },
     haloWidth: function () {
       return this.halo ?? ((this.background.dark || skyIsDark(this.sky)) ? HALO_AUTO_WIDTH : 0)
@@ -500,7 +494,6 @@ export default {
       if (this.bg !== BACKGROUNDS[0].id) q.set('bg', this.bg)
       if (this.sky !== SKIES[0].id) q.set('sky', this.sky)
       if (this.weather !== WEATHERS[0].id) q.set('weather', this.weather)
-      if (this.bolt !== BOLTS[0].id) q.set('bolt', this.bolt)
       if (this.halo !== null) q.set('halo', this.halo)
       if (this.halocolor !== '#ffffff') q.set('halocolor', this.halocolor)
       if (this.haloblur !== 3) q.set('haloblur', this.haloblur)
@@ -709,7 +702,6 @@ export default {
         bg: this.bg,
         sky: this.sky,
         weather: this.weather,
-        bolt: this.bolt,
         halo: this.halo,
         halocolor: this.halocolor,
         haloblur: this.haloblur

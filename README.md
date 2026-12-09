@@ -53,7 +53,7 @@ npm test
   - rotazione della testa da −180° a +180°
   - alone dall'ingranaggio ⚙: spessore (auto = solo sugli sfondi scuri), colore e sfocatura
 - Oggetti nella scena (scheda Oggetti): "Aggiungi oggetto" apre l'archivio con ricerca
-  (cibo, simboli, animali, spiaggia, armi, alieni, disco volante, Natale, cappelli, occhiali…);
+  (cibo, simboli, animali, spiaggia, armi, alieni, disco volante, Natale, fulmini, cappelli, occhiali…);
   gli oggetti, mucca compresa, si trascinano, ruotano e ridimensionano col mouse o col dito
   (maniglia d'angolo, pinch a due dita), si specchiano e si ordinano in profondità
   dall'elenco (in alto = davanti). La mucca non si elimina; il fumetto la segue e sta sempre sopra
@@ -62,11 +62,11 @@ npm test
   in montagna, Matrix, sott'acqua, baita con caminetto,
   neve (abeti e pupazzo di neve)
 - Cielo e meteo su qualunque sfondo (scheda Scenografia): cielo com'è, poche nuvole, nuvoloso,
-  coperto, temporale; pioggia leggera, acquazzone, neve, nebbia; fulmini singolo, multipli o realistici. Nuvole e saetta stanno
-  dietro la mucca, pioggia, neve, nebbia e lampo davanti; il fumetto resta sopra. Col temporale
+  coperto, temporale; pioggia leggera, acquazzone, neve, nebbia. Le nuvole stanno dietro la mucca,
+  pioggia, neve e nebbia davanti; il fumetto resta sopra. Col temporale
   l'alone automatico si accende
 - Nel fumetto ogni "cow"/"cows" è scritto in rosso
-- Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&rot=…&obj=…&textsize=…&bg=…&sky=…&weather=…&bolt=…`
+- Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&rot=…&obj=…&textsize=…&bg=…&sky=…&weather=…`
   (`obj` = oggetti dal fondo al davanti, `id.x.y.scala.rotazione.specchio` separati da `~`),
   copia con un bottone. I link vecchi restano validi (`size`, teste e occhi con accessori). Se l'URL ha almeno uno di questi param comanda solo l'URL (i param
   assenti prendono il default); senza param l'ultimo stato torna da localStorage

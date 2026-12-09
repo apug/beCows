@@ -17,6 +17,14 @@ const burst = (fill, text, color) => {
     `<text x="60" y="61" text-anchor="middle" style="font-family:Impact,'Arial Black',sans-serif" font-size="30" font-weight="900" fill="${color}" stroke="${INK}" stroke-width="2" transform="rotate(-8 60 50)">${text}</text>`
 }
 
+// Fulmini: saetta stilizzata e scarica realistica (canale frastagliato con rami, bianca con alone azzurro a più spessori)
+const ZIGZAG = 'M92 0 L62 96 L90 96 L56 212 L74 212 L40 320 L118 168 L92 168 L132 64 L104 64 L124 0 Z'
+const CHANNEL = 'M210 0 L202 28 L214 50 L198 82 L206 108 L188 144 L196 168 L180 202 L186 230 L170 266 L176 296 L164 330'
+const BRANCHES = 'M206 108 L224 130 L220 148 L238 174 L234 196 M196 168 L172 184 L160 212 L146 226 M186 230 L200 250 L198 270 ' +
+  'M214 50 L232 64 L244 60 M180 202 L162 214 M170 266 L156 284'
+const glow = (d, w) => `<path d="${d}" stroke="#7fbfff" stroke-width="${w * 6}" opacity="0.18"/>` +
+  `<path d="${d}" stroke="#b9dcff" stroke-width="${w * 2.5}" opacity="0.45"/><path d="${d}" stroke="#fff" stroke-width="${w}"/>`
+
 // Ombrellone: 6 spicchi dall'apice (60,20) all'orlo smerlato a y=50; i due esterni seguono la cupola
 // M4 50 Q60 -10 116 50, gli interni hanno cuciture leggermente curve che restano dentro la cupola.
 function umbrella () {
@@ -86,6 +94,15 @@ const DRAWN = [
   {
     id: 'ombrellone', label: 'Ombrellone', tags: 'spiaggia mare sole', w: 120, viewBox: '0 0 120 130',
     svg: umbrella()
+  },
+  {
+    id: 'fulmine', label: 'Fulmine', tags: 'saetta temporale tempesta meteo lampo', w: 60, viewBox: '30 -6 112 334',
+    svg: `<path d="${ZIGZAG}" fill="#fff6b8" stroke="#ffe14d" stroke-width="10" stroke-linejoin="round" opacity="0.5"/>` +
+      `<path d="${ZIGZAG}" fill="#fffbe0" stroke="#ffe680" stroke-width="3" stroke-linejoin="round"/>`
+  },
+  {
+    id: 'fulmine-realistico', label: 'Fulmine realistico', tags: 'saetta temporale tempesta meteo lampo scarica', w: 70, viewBox: '130 -10 128 352',
+    svg: '<g fill="none" stroke-linejoin="round" stroke-linecap="round">' + glow(BRANCHES, 1.4) + glow(CHANNEL, 2.6) + '</g>'
   },
   {
     id: 'pallone', label: 'Pallone da spiaggia', tags: 'palla gioco mare', w: 70, viewBox: '0 0 100 100',

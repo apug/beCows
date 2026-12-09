@@ -47,7 +47,7 @@ L'archivio SHALL contenere almeno: cappello da cowboy, corona, cappello da festa
 pizza, ciambella, boccale di birra, cuore, stella, scritta "POW!", scritta
 "BOOM!", pesce, pulcino, ombrellone, pallone da spiaggia, palma, occhiali da sole,
 fucile, carro armato, fungo atomico, disco volante, alieno verde, alieno grigio,
-albero di Natale, pacco regalo, candela, tazza di caffè; pupazzo di neve, pandoro,
+fulmine stilizzato, fulmine realistico, albero di Natale, pacco regalo, candela, tazza di caffè; pupazzo di neve, pandoro,
 panettone, calza della Befana, renna, pallina dell'albero, campanella, fiocco di
 neve; secchio del latte, bottiglia di latte, balla di fieno, trattore, formaggio,
 forchetta e coltello, hamburger; dado, carte da gioco, carrarmatino rosso,
@@ -58,7 +58,7 @@ auto da corsa, barca a vela, motoscafo, veliero, aereo di linea, biplano,
 elicottero, mongolfiera; più tutti i cappelli, gli occhiali, le corna e gli
 accessori al collo disponibili negli slot della mucca. Ogni oggetto SHALL
 appartenere a una categoria tra: Natale e inverno, Cibo, Fattoria, Animali e
-creature, Spiaggia, Veicoli, Guerra, Giochi e film, Simboli, Accessori. Gli oggetti
+creature, Spiaggia, Veicoli, Guerra, Giochi e film, Simboli, Meteo, Accessori. Gli oggetti
 SHALL essere disegni vettoriali nello stile a cartone della mucca, identici su ogni
 dispositivo e nel PNG; i veicoli SHALL NOT riprodurre modelli o marchi
 riconoscibili.

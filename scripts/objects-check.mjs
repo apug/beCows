@@ -12,7 +12,7 @@ for (const o of OBJECTS) {
 }
 const required = ['pizza', 'ciambella', 'birra', 'cuore', 'stella', 'pow', 'boom', 'pesce', 'pulcino', 'ombrellone', 'pallone', 'palma',
   'occhiali-sole', 'fucile', 'carro', 'fungo', 'ufo', 'alieno-verde', 'alieno-grigio', 'cappello-cowboy', 'cappello-corona', 'cappello-festa',
-  'cappello-natale', 'albero', 'regalo', 'candela', 'tazza']
+  'cappello-natale', 'albero', 'regalo', 'candela', 'tazza', 'fulmine', 'fulmine-realistico']
 for (const id of required) assert.ok(OBJECTS.some(o => o.id === id), `manca ${id}`)
 
 // ricerca su nome e sinonimi, senza maiuscole né accenti

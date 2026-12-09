@@ -7,14 +7,14 @@ cielo e il meteo su qualunque sfondo, dalla scheda Scenografia.
 
 ## What Changes
 
-- Nella scheda Scenografia, sotto "Sfondo", tre controlli nuovi:
+- Nella scheda Scenografia, sotto "Sfondo", due controlli nuovi:
   - **Cielo**: com'è (default), poche nuvole, nuvoloso, coperto, temporale;
-  - **Meteo**: nessuno (default), pioggia leggera, acquazzone, neve, nebbia;
-  - **Fulmini**: nessuno (default), singolo, multipli (saette di grandezze diverse),
-    realistici (scarica ramificata bianca e azzurra).
-- Strati: nuvole e saetta del fulmine stanno in cielo, dietro mucca e oggetti;
-  pioggia, neve, nebbia e il lampo che illumina la scena stanno davanti a mucca e
-  oggetti ma sotto il fumetto, che resta pulito.
+  - **Meteo**: nessuno (default), pioggia leggera, acquazzone, neve, nebbia.
+- **Fulmini come oggetti** dell'archivio: fulmine stilizzato e fulmine realistico
+  (scarica ramificata bianca e azzurra), da spostare, ruotare, ridimensionare e
+  mettere davanti o dietro la mucca; più fulmini = più oggetti.
+- Strati: le nuvole stanno in cielo, dietro mucca e oggetti; pioggia, neve e
+  nebbia stanno davanti a mucca e oggetti ma sotto il fumetto, che resta pulito.
 - "Coperto" e "temporale" coprono il cielo disegnato nello sfondo (sole e luna
   compresi) con un banco di nuvole e incupiscono la scena; l'acquazzone incupisce
   leggermente.
@@ -22,27 +22,28 @@ cielo e il meteo su qualunque sfondo, dalla scheda Scenografia.
   sfondi scuri.
 - Il meteo è permesso su tutti gli sfondi, anche al chiuso (baita, sott'acqua).
 - Tutto statico, con posizioni fisse: stesso link, stessa immagine, anche nel PNG.
-- Nuovi param URL `sky`, `weather`, `bolt`, omessi se di default.
+- Nuovi param URL `sky` e `weather`, omessi se di default.
 
-Fuori scope: animazioni (pioggia che cade, lampo che lampeggia), che arriveranno
-con un altro change; pioggia solo dietro la finestra della baita.
+Fuori scope: animazioni (pioggia che cade, lampo che lampeggia: idea `I-01`), e il
+lampo che illumina tutta la scena, che senza animazione toglie solo contrasto; pioggia solo dietro la finestra della baita.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `scene-weather`: cielo, meteo e fulmini sovrapposti allo sfondo, con i loro
-  strati, controlli, stato condivisibile ed export.
+- `scene-weather`: cielo e meteo sovrapposti allo sfondo, con i loro strati, controlli, stato condivisibile ed export.
 
 ### Modified Capabilities
 
 - `cow-customization`: l'alone automatico considera anche il cielo "temporale".
+- `scene-objects`: l'archivio include i due fulmini.
 
 ## Impact
 
 - Nuovo modulo `src/weather.js` (cataloghi e SVG di cielo e meteo).
 - `src/App.vue`: due strati nello stage, controlli nella scheda Scenografia, param
-  `sky`/`weather`/`bolt`, alone automatico.
+  `sky`/`weather`, alone automatico.
+- `src/objects.js`: fulmine e fulmine realistico.
 - Nuovo `scripts/weather-check.mjs` nel `npm test`.
 - README.
 - Nessuna dipendenza nuova.
