@@ -114,37 +114,66 @@
           </button>
         </div>
 
-        <span class="label" id="hat-label">Cappello</span>
-        <div class="stepper" role="group" aria-labelledby="hat-label">
-          <button type="button" class="btn btn-primary" aria-label="Cappello precedente" @click="hat = step(HATS, hat, -1)">
-            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
-          </button>
-          <span class="stepper-value" aria-live="polite">{{ hatLabel }}</span>
-          <button type="button" class="btn btn-primary" aria-label="Cappello successivo" @click="hat = step(HATS, hat, 1)">
-            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
-          </button>
-        </div>
+        <!-- accessori raccolti in un gruppo richiudibile; aperto/chiuso è solo interfaccia -->
+        <button type="button" class="btn group-toggle" aria-controls="acc-group" :aria-expanded="accOpen" @click="accOpen = !accOpen">
+          <span>Accessori: {{ accSummary }}</span>
+          <font-awesome-icon :icon="accOpen ? 'chevron-up' : 'chevron-down'"></font-awesome-icon>
+        </button>
+        <div v-show="accOpen" id="acc-group" class="acc-group">
+          <span class="label" id="hat-label">Cappello</span>
+          <div class="stepper" role="group" aria-labelledby="hat-label">
+            <button type="button" class="btn btn-primary" aria-label="Cappello precedente" @click="hat = step(HATS, hat, -1)">
+              <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+            </button>
+            <span class="stepper-value" aria-live="polite">{{ hatLabel }}</span>
+            <button type="button" class="btn btn-primary" aria-label="Cappello successivo" @click="hat = step(HATS, hat, 1)">
+              <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+            </button>
+          </div>
 
-        <span class="label" id="glasses-label">Occhiali</span>
-        <div class="gear-row">
-          <div class="stepper" role="group" aria-labelledby="glasses-label">
-          <button type="button" class="btn btn-primary" aria-label="Occhiali precedenti" @click="glasses = step(GLASSES, glasses, -1)">
-            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
-          </button>
-          <span class="stepper-value" aria-live="polite">{{ glassesLabel }}</span>
-          <button type="button" class="btn btn-primary" aria-label="Occhiali successivi" @click="glasses = step(GLASSES, glasses, 1)">
-            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
-          </button>
-        </div>
-          <button type="button" class="btn gear" aria-label="Configura le lenti" title="Configura le lenti" aria-controls="pop-lens"
-                  :aria-expanded="popover === 'lens'" :disabled="!hasLens" @click="togglePopover('lens', $event)">
-            <font-awesome-icon icon="cog"></font-awesome-icon>
-          </button>
-          <div v-if="popover === 'lens'" id="pop-lens" class="popover" role="group" aria-label="Lenti">
-            <label for="lenscolor">Colore lenti</label>
-            <input id="lenscolor" type="color" class="color-input" :value="lens.color" @input="lenscolor = $event.target.value">
-            <label for="lensalpha">Opacità lenti: {{ lens.alpha }}%</label>
-            <input id="lensalpha" type="range" min="0" max="100" step="5" :value="lens.alpha" @input="lensalpha = +$event.target.value">
+          <span class="label" id="glasses-label">Occhiali</span>
+          <div class="gear-row">
+            <div class="stepper" role="group" aria-labelledby="glasses-label">
+            <button type="button" class="btn btn-primary" aria-label="Occhiali precedenti" @click="glasses = step(GLASSES, glasses, -1)">
+              <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+            </button>
+            <span class="stepper-value" aria-live="polite">{{ glassesLabel }}</span>
+            <button type="button" class="btn btn-primary" aria-label="Occhiali successivi" @click="glasses = step(GLASSES, glasses, 1)">
+              <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+            </button>
+          </div>
+            <button type="button" class="btn gear" aria-label="Configura le lenti" title="Configura le lenti" aria-controls="pop-lens"
+                    :aria-expanded="popover === 'lens'" :disabled="!hasLens" @click="togglePopover('lens', $event)">
+              <font-awesome-icon icon="cog"></font-awesome-icon>
+            </button>
+            <div v-if="popover === 'lens'" id="pop-lens" class="popover" role="group" aria-label="Lenti">
+              <label for="lenscolor">Colore lenti</label>
+              <input id="lenscolor" type="color" class="color-input" :value="lens.color" @input="lenscolor = $event.target.value">
+              <label for="lensalpha">Opacità lenti: {{ lens.alpha }}%</label>
+              <input id="lensalpha" type="range" min="0" max="100" step="5" :value="lens.alpha" @input="lensalpha = +$event.target.value">
+            </div>
+          </div>
+
+          <span class="label" id="horns-label">Corna</span>
+          <div class="stepper" role="group" aria-labelledby="horns-label">
+            <button type="button" class="btn btn-primary" aria-label="Corna precedenti" @click="horns = step(HORNS, horns, -1)">
+              <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+            </button>
+            <span class="stepper-value" aria-live="polite">{{ labelOf(HORNS, horns) }}</span>
+            <button type="button" class="btn btn-primary" aria-label="Corna successive" @click="horns = step(HORNS, horns, 1)">
+              <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+            </button>
+          </div>
+
+          <span class="label" id="neck-label">Collo</span>
+          <div class="stepper" role="group" aria-labelledby="neck-label">
+            <button type="button" class="btn btn-primary" aria-label="Collo precedente" @click="neck = step(NECKS, neck, -1)">
+              <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+            </button>
+            <span class="stepper-value" aria-live="polite">{{ labelOf(NECKS, neck) }}</span>
+            <button type="button" class="btn btn-primary" aria-label="Collo successivo" @click="neck = step(NECKS, neck, 1)">
+              <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+            </button>
           </div>
         </div>
 
@@ -297,7 +326,7 @@ import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
 import { SKIES, WEATHERS, validSky, validWeather, skyIsDark, weatherLayers } from './weather.js'
 import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt } from './objects.js'
-import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, validRot, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
+import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, HORNS, NECKS, validRot, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
 const STORAGE_KEY = 'becows'
 // stessa condizione della media query del pannello in basso
@@ -312,7 +341,7 @@ const TABS = [
   { id: 'objects', label: 'Oggetti', icon: 'shapes' }
 ]
 // Param che rendono l'URL la sorgente dello stato
-const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bg', 'sky', 'weather', 'halo', 'halocolor', 'haloblur']
+const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'horns', 'neck', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bg', 'sky', 'weather', 'halo', 'halocolor', 'haloblur']
 
 // chiave di sola interfaccia per v-for e selezione: due stelle uguali restano distinte
 let nextKey = 1
@@ -373,6 +402,8 @@ export default {
       EYES,
       HATS,
       GLASSES,
+      HORNS,
+      NECKS,
       BUBBLES,
       BURST,
       BACKGROUNDS,
@@ -389,6 +420,8 @@ export default {
       panelOpen: true,
       // popover a ingranaggio aperto: null, 'lens' o 'halo' (uno alla volta)
       popover: null,
+      // gruppo Accessori della scheda Mucca, chiuso di default
+      accOpen: false,
       TABS,
       tab: TABS[0].id,
       scale: 1,
@@ -404,7 +437,7 @@ export default {
       return BACKGROUNDS.find(b => b.id === this.bg)
     },
     cowMarkup: function () {
-      return cowSvg({ body: this.body, head: this.head, eyes: this.eyes, hat: this.hat, glasses: this.glasses, lens: { color: this.lenscolor, alpha: this.lensalpha }, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
+      return cowSvg({ body: this.body, head: this.head, eyes: this.eyes, hat: this.hat, glasses: this.glasses, horns: this.horns, neck: this.neck, lens: { color: this.lenscolor, alpha: this.lensalpha }, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
     },
     // spessore automatico (null): alone solo sugli sfondi scuri, per staccare il nero della mucca
     weatherSvg: function () {
@@ -418,6 +451,12 @@ export default {
     },
     bodyLabel: function () {
       return BODIES.find(b => b.id === this.body).label
+    },
+    // accessori diversi dal default, per l'intestazione del gruppo chiuso
+    accSummary: function () {
+      const on = [[HATS, this.hat], [GLASSES, this.glasses], [HORNS, this.horns], [NECKS, this.neck]]
+        .filter(([list, id]) => id !== list[0].id).map(([list, id]) => this.labelOf(list, id))
+      return on.length ? on.join(', ') : 'nessuno'
     },
     hatLabel: function () {
       return HATS.find(h => h.id === this.hat).label
@@ -483,6 +522,8 @@ export default {
       if (this.eyes !== EYES[0].id) q.set('eyes', this.eyes)
       if (this.hat !== HATS[0].id) q.set('hat', this.hat)
       if (this.glasses !== GLASSES[0].id) q.set('glasses', this.glasses)
+      if (this.horns !== HORNS[0].id) q.set('horns', this.horns)
+      if (this.neck !== NECKS[0].id) q.set('neck', this.neck)
       // lenti omesse se uguali ai default dell'occhiale corrente
       const lensDefault = lensOf(this.glasses, null)
       if (this.lenscolor && this.lenscolor !== lensDefault.color) q.set('lenscolor', this.lenscolor)
@@ -507,6 +548,10 @@ export default {
       this.lenscolor = null
       this.lensalpha = null
       if (!this.hasLens && this.popover === 'lens') this.popover = null
+    },
+    // chiudere il gruppo Accessori chiude anche il popover delle lenti che sta dentro
+    accOpen: function (open) {
+      if (!open && this.popover === 'lens') this.popover = null
     },
     // durante un gesto si salva solo alla fine (onPointerUp)
     query: function () {
@@ -694,6 +739,8 @@ export default {
         eyes: this.eyes,
         hat: this.hat,
         glasses: this.glasses,
+        horns: this.horns,
+        neck: this.neck,
         lenscolor: this.lenscolor,
         lensalpha: this.lensalpha,
         rot: this.rot,
@@ -1006,6 +1053,32 @@ body {
 }
 
 /* riga con ingranaggio: il popover si apre sotto, dentro il pannello (che lo contiene e lo fa scorrere) */
+.group-toggle {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+
+.group-toggle span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acc-group {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  padding-left: 10px;
+  border-left: 3px solid #e3f0ff;
+}
+
 .gear-row {
   position: relative;
   display: flex;

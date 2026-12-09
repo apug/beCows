@@ -72,7 +72,7 @@ export const BODIES = [
 const EARS = `
 <ellipse cx="56" cy="50" rx="40" ry="18" transform="rotate(-16 56 50)" fill="${INK}"/>
 <ellipse cx="244" cy="50" rx="40" ry="18" transform="rotate(16 244 50)" fill="${INK}"/>`
-const HORNS = `
+const CLASSIC_HORNS = `
 <path d="M104 30 Q94 6 108 -6 Q115 12 122 26 Z" fill="${HORN}"/>
 <path d="M196 30 Q206 6 192 -6 Q185 12 178 26 Z" fill="${HORN}"/>`
 const SKULL = `<path d="M70 62 Q70 16 150 16 Q230 16 230 62 Q230 110 202 140 Q208 192 150 198 Q92 192 98 140 Q70 110 70 62 Z" fill="${INK}"/>`
@@ -81,13 +81,14 @@ const NOSE = `
 <ellipse cx="137" cy="163" rx="9" ry="7" fill="${PINK_DARK}"/>
 <ellipse cx="163" cy="163" rx="9" ry="7" fill="${PINK_DARK}"/>`
 
+const ORIGINAL_HORNS = `  <path fill="${HORN}" d="M332 36 C350 52 374 76 372 95 C370 112 352 120 337 112 C318 100 318 62 332 36 Z"/>
+  <path fill="${HORN}" d="M638 36 C620 52 590 76 590 94 C592 110 608 118 624 110 C646 98 650 62 638 36 Z"/>
+`
 // Testa della vecchia cow1.png, ricalcata sui pixel dell'immagine ingrandita 3x (gli occhi restano un livello a parte)
-const ORIGINAL = `
+const ORIGINAL = own => `
 <g transform="translate(150 81) scale(0.34) translate(-474 -222)">
   <path fill="${INK}" d="M310 95 C350 55 410 33 470 33 C540 33 610 55 655 90 C690 68 720 60 750 64 C785 70 802 85 800 98 C790 135 760 165 720 185 C700 196 685 202 670 205 C660 270 630 325 590 362 C585 400 615 430 615 470 C615 535 550 578 475 578 C400 578 338 535 338 465 C338 425 355 400 360 382 C360 355 330 340 310 300 C295 270 285 240 283 215 C240 205 200 180 175 145 C155 115 148 90 152 78 C165 58 215 62 250 74 C275 82 295 90 310 95 Z"/>
-  <path fill="${HORN}" d="M332 36 C350 52 374 76 372 95 C370 112 352 120 337 112 C318 100 318 62 332 36 Z"/>
-  <path fill="${HORN}" d="M638 36 C620 52 590 76 590 94 C592 110 608 118 624 110 C646 98 650 62 638 36 Z"/>
-  <path fill="#b05c80" d="M378 480 C385 462 410 462 432 464 C455 468 470 485 474 506 C480 480 498 468 522 468 C552 470 566 488 566 508 L548 548 L544 570 L532 556 C490 545 435 546 386 556 L388 532 Z"/>
+${own ? ORIGINAL_HORNS : ''}  <path fill="#b05c80" d="M378 480 C385 462 410 462 432 464 C455 468 470 485 474 506 C480 480 498 468 522 468 C552 470 566 488 566 508 L548 548 L544 570 L532 556 C490 545 435 546 386 556 L388 532 Z"/>
   <ellipse cx="425" cy="505" rx="32" ry="20" fill="${INK}"/>
   <ellipse cx="520" cy="511" rx="30" ry="20" fill="${INK}"/>
 </g>`
@@ -139,38 +140,161 @@ const MANE = spikes(16, 112, 150, '#a8561a') + tufts(20, 98, 26, '#c9741f') + tu
 const SKULL_PATH = 'M70 62 Q70 16 150 16 Q230 16 230 62 Q230 110 202 140 Q208 192 150 198 Q92 192 98 140 Q70 110 70 62 Z'
 
 // Teschio di mucca: osso chiaro, narici vuote, denti, una crepa; le orbite le danno gli occhi "scheletro"
-const BONE_SKULL = HORNS + `<path d="${SKULL_PATH}" fill="${BONE}" stroke="${BONE_EDGE}" stroke-width="4"/>` +
+const BONE_SKULL = horns => horns + `<path d="${SKULL_PATH}" fill="${BONE}" stroke="${BONE_EDGE}" stroke-width="4"/>` +
   `<path d="M140 150 Q130 168 140 176 Q146 166 140 150 Z M160 150 Q170 168 160 176 Q154 166 160 150 Z" fill="${INK}"/>` +
   `<path d="M120 186 H180" stroke="${BONE_EDGE}" stroke-width="3"/>` + [126, 138, 150, 162, 174].map(x => `<path d="M${x} 180 V192" stroke="${BONE_EDGE}" stroke-width="2.5"/>`).join('') +
   `<path d="M150 18 L144 34 L154 44 L148 58" stroke="${BONE_EDGE}" stroke-width="2.5" fill="none"/>`
 
 // Testa zombie: pelle verde marcia, orecchio morso, cuciture sulla fronte, muso spento
 const ZOMBIE_GREEN = '#6d8a58'
-const ZOMBIE_HEAD = `<ellipse cx="56" cy="50" rx="40" ry="18" transform="rotate(-16 56 50)" fill="#4d6a3c"/>` +
-  `<path d="M206 40 Q244 30 282 46 L270 52 L262 46 L256 58 L246 52 Q226 62 206 60 Z" fill="#4d6a3c"/>` + HORNS +
+const ZOMBIE_HEAD = horns => `<ellipse cx="56" cy="50" rx="40" ry="18" transform="rotate(-16 56 50)" fill="#4d6a3c"/>` +
+  `<path d="M206 40 Q244 30 282 46 L270 52 L262 46 L256 58 L246 52 Q226 62 206 60 Z" fill="#4d6a3c"/>` + horns +
   `<path d="${SKULL_PATH}" fill="${ZOMBIE_GREEN}"/>` +
   '<path d="M84 80 Q100 60 118 74 Q112 100 92 104 Z M190 130 Q214 120 210 144 Q196 150 190 130 Z" fill="#4d6a3c"/>' +
   '<path d="M112 40 L188 46" stroke="#2f2a2a" stroke-width="3"/>' + [118, 134, 150, 166, 182].map(x => `<path d="M${x} 34 l-2 16" stroke="#2f2a2a" stroke-width="2.5"/>`).join('') +
   `<ellipse cx="150" cy="166" rx="35" ry="21" fill="#a3868e"/><ellipse cx="137" cy="163" rx="9" ry="7" fill="#5e3f4b"/><ellipse cx="163" cy="163" rx="9" ry="7" fill="#5e3f4b"/>`
 
+// Teste: `head(horns)` riceve le corna da disegnare al loro posto (null = le corna proprie della testa).
+// Le corna dello slot stanno dove stanno le classiche: dietro il cranio, davanti alle orecchie.
+const std = extra => horns => EARS + (horns ?? CLASSIC_HORNS) + SKULL + NOSE + extra
 export const HEADS = [
-  { id: 'classica', label: 'Classica', head: EARS + HORNS + SKULL + NOSE },
-  { id: 'originale', label: 'Originale', head: ORIGINAL },
+  { id: 'classica', label: 'Classica', head: std('') },
+  // corna proprie dentro il disegno scalato; quelle dello slot vanno dietro tutta la testa
+  { id: 'originale', label: 'Originale', head: horns => (horns ?? '') + ORIGINAL(horns === null) },
   {
     id: 'lingua', label: 'Lingua fuori',
-    head: EARS + HORNS + SKULL + NOSE +
-      `<path d="M138 184 Q150 226 164 184 Z" fill="${TONGUE}"/><path d="M151 188 L151 208" stroke="${PINK_DARK}" stroke-width="2"/>`
+    head: std(`<path d="M138 184 Q150 226 164 184 Z" fill="${TONGUE}"/><path d="M151 188 L151 208" stroke="${PINK_DARK}" stroke-width="2"/>`)
+  },
+  { id: 'cyborg', label: 'Cyborg', head: std(DAMAGE) },
+  { id: 'leone', label: 'Criniera da leone', head: horns => MANE + std('')(horns) },
+  { id: 'scheletro', label: 'Teschio', head: horns => BONE_SKULL(horns ?? CLASSIC_HORNS) },
+  { id: 'zombie', label: 'Zombie', head: horns => ZOMBIE_HEAD(horns ?? CLASSIC_HORNS) }
+]
+
+// Corna: slot nelle coordinate della testa (ruotano con lei); il disegno è il corno sinistro, il destro è lo specchio
+const pair = left => left + `<g transform="translate(300 0) scale(-1 1)">${left}</g>`
+const WOOD = '#8a5a32'
+export const HORNS = [
+  { id: 'classiche', label: 'classiche', svg: null },
+  { id: 'nessuna', label: 'nessuna', svg: '' },
+  {
+    id: 'alce', label: 'corna da alce',
+    svg: pair('<path d="M106 28 Q64 18 42 -16 L54 -20 Q62 -2 72 2 L70 -22 L82 -22 L84 4 Q96 6 96 -10 L108 -10 Q108 14 120 22 Z" fill="#b07a3c"/>')
   },
   {
-    id: 'alce', label: 'Corna da alce',
-    head: EARS + SKULL + NOSE +
-      `<g fill="#b07a3c"><path d="M106 28 Q64 18 42 -16 L54 -20 Q62 -2 72 2 L70 -22 L82 -22 L84 4 Q96 6 96 -10 L108 -10 Q108 14 120 22 Z"/><path d="M194 28 Q236 18 258 -16 L246 -20 Q238 -2 228 2 L230 -22 L218 -22 L216 4 Q204 6 204 -10 L192 -10 Q192 14 180 22 Z"/></g>`
+    id: 'renna', label: 'corna da renna',
+    svg: pair(`<path d="M114 28 Q100 2 82 -34 M98 0 L74 -6 M90 -14 L100 -40 M84 -28 L62 -36 M76 -4 L66 -20" stroke="${WOOD}" stroke-width="7" stroke-linecap="round" fill="none"/>`)
   },
-  { id: 'hawaii', label: 'Hawaiana', head: EARS + HORNS + SKULL + NOSE + flower(232, 40, '#ff4f9a'), neck: lei() },
-  { id: 'cyborg', label: 'Cyborg', head: EARS + HORNS + SKULL + NOSE + DAMAGE },
-  { id: 'leone', label: 'Criniera da leone', head: MANE + EARS + HORNS + SKULL + NOSE },
-  { id: 'scheletro', label: 'Teschio', head: BONE_SKULL },
-  { id: 'zombie', label: 'Zombie', head: ZOMBIE_HEAD }
+  {
+    id: 'ariete', label: 'corna da ariete',
+    svg: pair('<path d="M112 30 Q78 0 56 26 Q40 52 62 68 Q84 80 92 60 Q96 44 80 42 Q70 44 72 54" stroke="#c9a86b" stroke-width="14" stroke-linecap="round" fill="none"/>' +
+      '<path d="M100 18 l-6 10 M80 10 l0 12 M62 20 l8 8 M52 40 l12 2" stroke="#a88a52" stroke-width="2.5"/>')
+  },
+  {
+    id: 'unicorno', label: 'corno da unicorno',
+    svg: '<path d="M150 -58 L138 24 L162 24 Z" fill="#ffe680" stroke="#d4a72c" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M141 6 L160 -2 M143 -12 L157 -18 M145 -30 L155 -34" stroke="#d4a72c" stroke-width="2.5"/>'
+  },
+  { id: 'diavolo', label: 'corna da diavolo', svg: pair('<path d="M106 30 Q86 4 100 -30 Q108 0 126 24 Z" fill="#d62828" stroke="#8e1414" stroke-width="2"/>') },
+  {
+    id: 'triceratopo', label: 'corna da triceratopo',
+    svg: pair('<path d="M104 30 L64 -52 L124 22 Z" fill="#efe6cf" stroke="#8a7d5c" stroke-width="2.5" stroke-linejoin="round"/>') +
+      '<path d="M140 18 L150 -18 L160 18 Z" fill="#efe6cf" stroke="#8a7d5c" stroke-width="2.5" stroke-linejoin="round"/>'
+  },
+  {
+    id: 'parabole', label: 'antenne paraboliche',
+    svg: pair('<path d="M114 28 L96 -10" stroke="#6e7882" stroke-width="5"/>' +
+      '<ellipse cx="88" cy="-24" rx="24" ry="11" transform="rotate(-30 88 -24)" fill="#e3e8ec" stroke="#6e7882" stroke-width="3"/>' +
+      '<path d="M88 -24 L72 -46" stroke="#6e7882" stroke-width="2.5"/><circle cx="72" cy="-46" r="4" fill="#d22"/>')
+  },
+  {
+    id: 'antenne-tv', label: 'antenne TV',
+    svg: '<path d="M150 12 L92 -56 M150 12 L208 -56" stroke="#b9c3ca" stroke-width="4" stroke-linecap="round"/>' +
+      `<circle cx="92" cy="-56" r="6" fill="${INK}"/><circle cx="208" cy="-56" r="6" fill="${INK}"/><path d="M128 20 Q150 -6 172 20 Z" fill="${INK}"/>`
+  },
+  {
+    id: 'insetto', label: 'antenne da insetto',
+    svg: pair(`<path d="M128 20 Q120 -16 92 -40" stroke="${INK}" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="90" cy="-42" r="7" fill="${INK}"/>`)
+  },
+  {
+    id: 'candeline', label: 'candeline',
+    svg: pair('<rect x="104" y="-22" width="14" height="50" rx="3" fill="#fff"/><path d="M104 -10 l14 -8 M104 6 l14 -8 M104 22 l14 -8" stroke="#e33" stroke-width="4"/>' +
+      '<path d="M111 -26 V-22" stroke="#1b1418" stroke-width="2"/><path d="M111 -46 Q119 -34 111 -26 Q103 -34 111 -46 Z" fill="#ff9a1f"/><path d="M111 -38 Q114 -32 111 -29 Q108 -32 111 -38 Z" fill="#ffe680"/>')
+  },
+  {
+    id: 'carote', label: 'carote',
+    svg: pair('<path d="M116 28 L90 -34 L112 -40 Z" fill="#ff8c2a" stroke="#c95f0f" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M100 -24 l8 -2 M104 -8 l8 -2 M108 8 l6 -2" stroke="#c95f0f" stroke-width="2"/>' +
+      '<path d="M100 -38 Q88 -58 92 -66 M102 -38 Q102 -60 110 -66 M104 -40 Q114 -56 122 -56" stroke="#2bb24c" stroke-width="5" stroke-linecap="round" fill="none"/>')
+  },
+  {
+    id: 'banane', label: 'banane',
+    svg: pair('<path d="M118 28 Q76 4 90 -46 Q96 -52 102 -46 Q90 -6 128 22 Z" fill="#ffd84a" stroke="#b8901f" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M90 -46 L94 -54 L100 -50" fill="#6b4a1c" stroke="#6b4a1c" stroke-width="3"/>')
+  },
+  {
+    id: 'forchette', label: 'forchette',
+    svg: pair('<path d="M116 30 L102 -8" stroke="#b9c3ca" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M90 -6 Q100 0 112 -10 L104 -26 L92 -22 Z" fill="#b9c3ca"/>' +
+      '<path d="M92 -22 L84 -46 M96 -24 L90 -48 M100 -25 L96 -50 M104 -26 L102 -50" stroke="#b9c3ca" stroke-width="4" stroke-linecap="round"/>')
+  },
+  {
+    id: 'lampadine', label: 'lampadine',
+    svg: pair('<path d="M116 28 L108 4" stroke="#6e7882" stroke-width="5"/><rect x="98" y="-8" width="16" height="14" rx="2" fill="#9aa3ad" transform="rotate(-18 106 0)"/>' +
+      '<circle cx="100" cy="-26" r="18" fill="#fff6b8" stroke="#d4a72c" stroke-width="3"/><path d="M96 -18 Q100 -30 104 -18" stroke="#d4a72c" stroke-width="2" fill="none"/>')
+  },
+  {
+    id: 'gelato', label: 'coni gelato',
+    svg: pair('<path d="M116 30 L94 -14 L122 -20 Z" fill="#e0a85a" stroke="#a8742f" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M100 -8 L118 -2 M98 -2 L120 4 M106 -16 L110 14" stroke="#a8742f" stroke-width="1.5"/>' +
+      '<circle cx="106" cy="-28" r="16" fill="#ff9ec4"/><circle cx="100" cy="-34" r="3" fill="#fff" opacity="0.7"/>')
+  }
+]
+
+// Collo: livello sotto la testa, non ruota; `head` è una parte opzionale disegnata sulla testa (ruota con lei)
+// Curva del collo: quadratica da (82,188) a (218,188) con controllo (150,250), la stessa della collana
+const NECK_CURVE = 'M82 188 Q150 250 218 188'
+const alongNeck = (n, fn) => Array.from({ length: n + 1 }, (_, i) => {
+  const t = i / n
+  return fn(+((1 - t) ** 2 * 82 + 2 * (1 - t) * t * 150 + t ** 2 * 218).toFixed(1), +((1 - t) ** 2 * 188 + 2 * (1 - t) * t * 250 + t ** 2 * 188).toFixed(1), i)
+}).join('')
+export const NECKS = [
+  { id: 'nessuno', label: 'nessuno', svg: '' },
+  { id: 'hawaii', label: 'collana hawaiana', svg: lei(), head: flower(232, 40, '#ff4f9a') },
+  {
+    id: 'sciarpa', label: 'sciarpa',
+    svg: '<path d="M182 214 L208 300 L180 306 L162 222 Z" fill="#d62828"/><path d="M186 270 L210 266 M190 286 L212 282" stroke="#fff" stroke-width="6"/>' +
+      '<path d="M182 304 l0 10 M190 302 l1 10 M198 301 l1 10 M206 299 l1 10" stroke="#d62828" stroke-width="3"/>' +
+      `<path d="${NECK_CURVE}" stroke="#d62828" stroke-width="30" stroke-linecap="round" fill="none"/>` +
+      `<path d="${NECK_CURVE}" stroke="#fff" stroke-width="6" stroke-dasharray="14 18" fill="none"/>`
+  },
+  {
+    id: 'campanaccio', label: 'campanaccio',
+    svg: `<path d="${NECK_CURVE}" stroke="#7a4a22" stroke-width="12" fill="none"/>` +
+      `<path d="M136 224 L164 224 L176 272 Q150 280 124 272 Z" fill="#d4a72c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<path d="M132 238 L168 238" stroke="#b8860b" stroke-width="3"/><circle cx="150" cy="280" r="6" fill="${INK}"/>`
+  },
+  {
+    id: 'papillon', label: 'papillon',
+    svg: `<path d="M150 226 L118 210 L118 246 Z M150 226 L182 210 L182 246 Z" fill="#d62828" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<rect x="140" y="216" width="20" height="20" rx="4" fill="#a11" stroke="${INK}" stroke-width="3"/>`
+  },
+  {
+    id: 'cravatta', label: 'cravatta',
+    svg: `<path d="M138 214 L162 214 L156 232 L144 232 Z" fill="#2a5fd4" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<path d="M144 232 L156 232 L170 308 L150 326 L130 308 Z" fill="#2a5fd4" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      '<path d="M142 250 L162 262 M138 274 L166 290 M136 298 L168 314" stroke="#ffd84a" stroke-width="4"/>'
+  },
+  {
+    id: 'collare', label: 'collare con borchie',
+    svg: `<path d="${NECK_CURVE}" stroke="${INK}" stroke-width="18" fill="none"/>` +
+      alongNeck(8, (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#d6dde3" stroke="#8f9aa4" stroke-width="1.5"/>`)
+  },
+  {
+    id: 'catena', label: "catena d'oro",
+    svg: alongNeck(14, (x, y) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="none" stroke="#e0b52c" stroke-width="4"/>`) +
+      '<circle cx="150" cy="240" r="16" fill="#f2c230" stroke="#b8860b" stroke-width="3"/><text x="150" y="247" text-anchor="middle" font-size="20" font-weight="bold" fill="#b8860b">$</text>'
+  }
 ]
 
 // Cappelli: slot sopra testa e occhi, nelle coordinate della testa (ruotano con lei); coprono le corna dove serve
@@ -299,15 +423,16 @@ const haloFilter = ({ width, color, blur }) => '<defs><filter id="cow-halo" filt
 
 // halo: { width, color, blur } già validati (validHaloWidth/validHaloColor/validHaloBlur); width 0 = senza alone
 // lens: { color, alpha } con null = default dell'occhiale (validLensColor/validLensAlpha)
-export function cowSvg({ body, head, eyes, hat, glasses, lens, rot, halo }) {
+export function cowSvg({ body, head, eyes, hat, glasses, horns, neck, lens, rot, halo }) {
   const b = byId(BODIES, body)
   const h = byId(HEADS, head)
   const e = byId(EYES, eyes)
   const g = byId(GLASSES, glasses)
+  const n = byId(NECKS, neck)
   const l = lensOf(g.id, lens)
   const on = halo && halo.width > 0
-  return `<svg viewBox="${VIEWBOX}" xmlns="http://www.w3.org/2000/svg">${on ? haloFilter(halo) : ''}<g${on ? ' filter="url(#cow-halo)"' : ''}>${b.svg}${h.neck || ''}` +
-    `<g transform="rotate(${Number(rot) || 0} ${PIVOT})">${h.head}${e.svg}${g.svg(l.color, l.alpha)}${byId(HATS, hat).svg}</g></g></svg>`
+  return `<svg viewBox="${VIEWBOX}" xmlns="http://www.w3.org/2000/svg">${on ? haloFilter(halo) : ''}<g${on ? ' filter="url(#cow-halo)"' : ''}>${b.svg}${n.svg}` +
+    `<g transform="rotate(${Number(rot) || 0} ${PIVOT})">${h.head(byId(HORNS, horns).svg)}${n.head || ''}${e.svg}${g.svg(l.color, l.alpha)}${byId(HATS, hat).svg}</g></g></svg>`
 }
 
 // Lenti effettive: valori scelti o default dell'occhiale; occhiali senza lenti → valori neutri inutilizzati
@@ -322,9 +447,13 @@ export const validHead = id => byId(HEADS, id).id
 export const validEyes = id => byId(EYES, id).id
 export const validHat = id => byId(HATS, id).id
 export const validGlasses = id => byId(GLASSES, id).id
+export const validHorns = id => byId(HORNS, id).id
+export const validNeck = id => byId(NECKS, id).id
 
 // Link precedenti: teste e occhi che contenevano un accessorio diventano base + cappello/occhiali
 const HEAD_ALIASES = { baseball: 'baseball', vichingo: 'vichingo', pirata: 'tricorno' }
+const HORNS_ALIASES = { alce: 'alce' }
+const NECK_ALIASES = { hawaii: 'hawaii' }
 const EYES_ALIASES = { matrix: 'matrix', sole: 'sole', aviatore: 'aviatore', vampiro: 'vampiro', pirata: 'benda' }
 // src: param grezzi; hat/glasses espliciti (anche non validi) prevalgono sull'alias
 export function validCowParts(src) {
@@ -332,7 +461,9 @@ export function validCowParts(src) {
     head: validHead(src.head),
     eyes: validEyes(src.eyes),
     hat: validHat(src.hat ?? HEAD_ALIASES[src.head]),
-    glasses: validGlasses(src.glasses ?? EYES_ALIASES[src.eyes])
+    glasses: validGlasses(src.glasses ?? EYES_ALIASES[src.eyes]),
+    horns: validHorns(src.horns ?? HORNS_ALIASES[src.head]),
+    neck: validNeck(src.neck ?? NECK_ALIASES[src.head])
   }
 }
 // Lenti: null = default dell'occhiale; colore solo #rrggbb perché finisce nell'SVG
