@@ -194,7 +194,7 @@ export const HATS = [
   },
   {
     id: 'cowboy', label: 'cappello da cowboy',
-    svg: '<path d="M86 46 Q80 -10 112 -20 Q130 -8 150 -14 Q170 -8 188 -20 Q220 -10 214 46 Z" fill="#a0692f"/>' +
+    svg: '<path d="M86 56 Q80 -10 112 -20 Q130 -8 150 -14 Q170 -8 188 -20 Q220 -10 214 56 Z" fill="#a0692f"/>' +
       '<path d="M88 30 Q150 40 212 30 L213 42 Q150 52 87 42 Z" fill="#5a3a1c"/>' +
       '<path d="M24 28 Q60 54 150 50 Q240 54 276 28 Q268 62 150 66 Q32 62 24 28 Z" fill="#8b5a2b"/>'
   },
