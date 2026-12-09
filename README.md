@@ -41,6 +41,10 @@ npm test
 - Balloon parlato, pensato o urlato (scelto con le frecce), modificato dal pannello e aggiornato in tempo reale;
   massimo 280 caratteri; nel tab Testo, blocco "Fumetto": spessore e colore del bordo (su tutti gli stili e sulla
   coda), larghezza e altezza minima (il fumetto cresce se il testo non ci sta)
+- Fumetto spostabile: si trascina col dito o col mouse, resta dentro la scena e segue la mucca quando la si
+  sposta. La freccia punta sempre alla bocca (anche con mucca specchiata, ruotata o testa girata) e sparisce
+  se la bocca è sotto il fumetto; parlato con freccia curva, pensato con bollicine, urlato con punta dritta.
+  Nel blocco "Fumetto", "Freccia": automatica, dritta, curva a sinistra o a destra
 - Titolo sopra la scena, modificabile; vuoto = nascosto, default il motto
 - Mucca SVG a livelli (corpo, collo, corna, testa, occhi, occhiali, cappello), personalizzabile dal pannello:
   - corpo: classico, scheletro, zombie, pirata (gamba di legno)
@@ -77,7 +81,7 @@ npm test
   pioggia, neve e nebbia davanti; il fumetto resta sopra. Col temporale
   l'alone automatico si accende
 - Nel fumetto ogni "cow"/"cows" è scritto in rosso
-- Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&horns=…&neck=…&rot=…&obj=…&textsize=…&bordercolor=…&borderwidth=…&bubblewidth=…&bubbleheight=…&bg=…&sky=…&weather=…`
+- Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&horns=…&neck=…&rot=…&obj=…&textsize=…&bordercolor=…&borderwidth=…&bubblewidth=…&bubbleheight=…&bg=…&sky=…&weather=…&bubble=…&tail=…`
   (`obj` = oggetti dal fondo al davanti, `id.x.y.scala.rotazione.specchio` separati da `~`),
   copia con un bottone. I link vecchi restano validi (`size`, teste e occhi con accessori,
   `head=alce` = testa classica con corna da alce, `head=hawaii` = testa classica con collo

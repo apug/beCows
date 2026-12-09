@@ -10,6 +10,9 @@ const HORN = '#d8de62'
 const TONGUE = '#e0587a'
 
 const PIVOT = '150 110'
+// perno della testa e bocca (sotto il muso) nel viewBox: servono alla freccia del fumetto
+export const HEAD_PIVOT = { x: 150, y: 110 }
+export const MOUTH = { x: 150, y: 190 }
 export const VIEWBOX = '0 -26 300 358'
 
 // Corpo della vecchia cow1.png, ricalcato sui pixel dell'immagine ingrandita 2x e centrato su x=150

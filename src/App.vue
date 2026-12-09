@@ -21,9 +21,22 @@
                 </div>
               </div>
               <div v-if="weatherSvg.front" class="weather" v-html="weatherSvg.front"></div>
-              <div class="bubble-slot" :style="{ bottom: bubbleBottom + 'px', transform: 'translateX(' + bubbleDx + 'px)' }">
-                <div class="bubble" :class="style" :style="bubbleStyle"><svg v-if="style === 'shout'" class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon :points="BURST" fill="#fff" :stroke="bordercolor" :stroke-width="borderwidth" vector-effect="non-scaling-stroke"/></svg><span
+              <!-- fumetto: posizione libera relativa alla mucca; contorno del parlato, bollicine e coda in SVG
+                   (colori come attributi: l'export PNG non copia il CSS dentro l'SVG) -->
+              <div class="bubble-slot">
+                <svg class="bubble-art" viewBox="0 0 360 640" aria-hidden="true">
+                  <path v-if="style === 'speech' && bubbleSize.w" :d="speechD" fill="#fff" :stroke="bordercolor" :stroke-width="borderwidth" stroke-linejoin="round"/>
+                  <template v-if="style === 'thought' && tailGeo">
+                    <circle v-for="(d, i) in thoughtDots" :key="i" :cx="d.x" :cy="d.y" :r="d.r" fill="#fff" :stroke="bordercolor" :stroke-width="Math.max(2, borderwidth * 0.6)"/>
+                  </template>
+                  <polygon v-if="style === 'shout' && tailGeo" :points="shoutTail.back" fill="#fff" :stroke="bordercolor" :stroke-width="2 * borderwidth" stroke-linejoin="round"/>
+                </svg>
+                <div ref="bubble" class="bubble" :class="style" :style="bubbleStyle" title="Trascina per spostare il fumetto"
+                     @pointerdown="onBubbleDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp"><svg v-if="style === 'shout'" class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon :points="BURST" fill="#fff" :stroke="bordercolor" :stroke-width="borderwidth" vector-effect="non-scaling-stroke"/></svg><span
                   v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
+                <svg v-if="style === 'shout' && tailGeo" class="bubble-art" viewBox="0 0 360 640" aria-hidden="true">
+                  <polygon :points="shoutTail.front" fill="#fff"/>
+                </svg>
               </div>
             </div>
           </div>
@@ -87,6 +100,17 @@
           <input id="bubbleheight" type="range" min="80" max="400" step="10"
                  :value="bubbleheight === 'auto' ? 80 : bubbleheight" @input="bubbleheight = +$event.target.value" @dblclick="bubbleheight = 'auto'">
           <button type="button" class="btn" :disabled="bubbleheight === 'auto'" @click="bubbleheight = 'auto'">auto</button>
+        </div>
+
+        <span class="label" id="tail-label">Freccia</span>
+        <div class="stepper" role="group" aria-labelledby="tail-label">
+          <button type="button" class="btn btn-primary" aria-label="Freccia precedente" @click="tail = step(TAILS, tail, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ labelOf(TAILS, tail) }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Freccia successiva" @click="tail = step(TAILS, tail, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
         </div>
 
         <span class="label" id="style-label">Stile</span>
@@ -353,6 +377,7 @@
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
 import { SKIES, WEATHERS, validSky, validWeather, skyIsDark, weatherLayers } from './weather.js'
+import { mouthPoint, tailGeometry, clampRect, parseBubble, serializeBubble, speechPath, alongTail, TAILS, validTail } from './bubble.js'
 import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt, CATEGORIES } from './objects.js'
 import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, HORNS, NECKS, validRot, validTextSize, validBubbleColor, validBorderWidth, validBubbleWidth, validBubbleHeight, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
@@ -369,7 +394,7 @@ const TABS = [
   { id: 'objects', label: 'Oggetti', icon: 'shapes' }
 ]
 // Param che rendono l'URL la sorgente dello stato
-const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'horns', 'neck', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bordercolor', 'borderwidth', 'bubblewidth', 'bubbleheight', 'bg', 'sky', 'weather', 'halo', 'halocolor', 'haloblur']
+const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'horns', 'neck', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bordercolor', 'borderwidth', 'bubblewidth', 'bubbleheight', 'bg', 'sky', 'weather', 'halo', 'halocolor', 'haloblur', 'bubble', 'tail']
 
 // chiave di sola interfaccia per v-for e selezione: due stelle uguali restano distinte
 let nextKey = 1
@@ -417,7 +442,10 @@ function initialState() {
     weather: validWeather(src.weather),
     halo: validHaloWidth(src.halo),
     halocolor: validHaloColor(src.halocolor),
-    haloblur: validHaloBlur(src.haloblur)
+    haloblur: validHaloBlur(src.haloblur),
+    // scarto del fumetto dalla mucca; null = sopra la testa
+    bubble: parseBubble(src.bubble),
+    tail: validTail(src.tail)
   }
 }
 
@@ -435,6 +463,9 @@ export default {
       NECKS,
       BUBBLES,
       BURST,
+      TAILS,
+      // misure del fumetto (px dello stage), aggiornate da un ResizeObserver
+      bubbleSize: { w: 0, h: 0 },
       BACKGROUNDS,
       SKIES,
       WEATHERS,
@@ -525,38 +556,55 @@ export default {
     cow: function () {
       return this.objects.find(o => o.id === COW)
     },
-    // il fumetto segue la testa della mucca-oggetto: la testa inizia 26 unità sotto la cima del viewBox, più 45 px di coda
-    bubbleBottom: function () {
-      const w = cowWidthAt(this.cow.s)
-      const headTop = this.cow.y - cowHeightAt(this.cow.s) / 2 + 26 * w / 300
-      return Math.round(640 - headTop + 45)
+    // riquadro del fumetto: di default sopra la testa (come prima del fumetto libero), altrimenti scarto dalla mucca
+    bubbleRect: function () {
+      const { w, h } = this.bubbleSize
+      const c = this.cow
+      if (this.bubble) return clampRect({ x: c.x + this.bubble.dx - w / 2, y: c.y + this.bubble.dy - h / 2, w, h })
+      // la testa inizia 26 unità sotto la cima del viewBox; 45 px per la coda
+      const headTop = c.y - cowHeightAt(c.s) / 2 + 26 * cowWidthAt(c.s) / 300
+      return clampRect({ x: c.x - w / 2, y: Math.max(16, headTop - 45 - h), w, h })
     },
-    // il fumetto si sposta verso la mucca finché resta nello stage; il resto lo fa la coda
-    bubbleDx: function () {
-      // larghezza totale (larghezza + 2·padding + 2·bordo): limita lo spostamento orizzontale
-      const w = this.bubblewidth + 2 * 20 + 2 * this.borderwidth
-      const room = (360 - w) / 2
-      return Math.max(-room, Math.min(room, this.cow.x - 180))
+    // la coda si calcola sul tracciato del bordo (metà spessore dentro il riquadro)
+    tailRect: function () {
+      const r = this.bubbleRect
+      const i = this.borderwidth / 2
+      return { x: r.x + i, y: r.y + i, w: r.w - 2 * i, h: r.h - 2 * i }
+    },
+    tailGeo: function () {
+      if (!this.bubbleSize.w) return null
+      const radius = this.style === 'thought' ? this.tailRect.h / 2 : 30 - this.borderwidth / 2
+      return tailGeometry(this.tailRect, mouthPoint(this.cow, this.rot), this.style === 'shout' ? 'dritta' : this.tail, radius)
+    },
+    speechD: function () {
+      return speechPath(this.tailRect, 30 - this.borderwidth / 2, this.tailGeo)
+    },
+    thoughtDots: function () {
+      return [[0.3, 12], [0.65, 8], [0.95, 5]].map(([t, r]) => ({ ...alongTail(this.tailGeo, t), r }))
+    },
+    // urlato: dietro la burst il triangolo col bordo, davanti il solo riempimento che copre il bordo della burst alla base
+    shoutTail: function () {
+      const { b1, b2, tip } = this.tailGeo
+      const pts = ps => ps.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')
+      const len = Math.hypot(tip.x - (b1.x + b2.x) / 2, tip.y - (b1.y + b2.y) / 2)
+      const e = (this.borderwidth + 6) / len
+      const back = p => ({ x: p.x + (p.x - tip.x) * e, y: p.y + (p.y - tip.y) * e })
+      return { back: pts([b1, tip, b2]), front: pts([back(b1), tip, back(b2)]) }
     },
     bubbleStyle: function () {
       const n = this.msg.length
       const auto = n > 240 ? 0.75 : n > 120 ? 0.9 : 1
       // l'urlo corto è più grande; sui testi lunghi uscirebbe dallo stage
       const shout = this.style === 'shout' && n <= 60 ? 1.4 : 1
-      const tail = Math.max(-140, Math.min(120, this.cow.x - 180 - this.bubbleDx))
       return {
         fontSize: auto * shout * this.textsize / 100 + 'rem',
         // larghezza unica per i tre stili; altezza minima (cresce col testo)
         width: this.bubblewidth + 'px',
         minHeight: this.bubbleheight === 'auto' ? 'auto' : this.bubbleheight + 'px',
-        // urlato: niente bordo CSS (lo dà il poligono BURST con stroke inline)
-        border: this.style === 'shout' ? '0' : `${this.borderwidth}px solid ${this.bordercolor}`,
-        '--tail-dx': tail + 'px',
-        // coda: colore = bordo, contorno = spessore del bordo (triangoli scuro/bianco)
-        '--tail-color': this.bordercolor,
-        '--tail-bw': this.borderwidth + 'px',
-        '--tail-t1': (16 + this.borderwidth) + 'px',
-        '--tail-t2': '16px'
+        left: this.bubbleRect.x + 'px',
+        top: this.bubbleRect.y + 'px',
+        // urlato: niente bordo CSS (lo dà il poligono BURST); parlato: bordo trasparente, il contorno è il tracciato SVG
+        border: this.style === 'shout' ? '0' : `${this.borderwidth}px solid ${this.style === 'speech' ? 'transparent' : this.bordercolor}`
       }
     },
     query: function () {
@@ -589,6 +637,8 @@ export default {
       if (this.halo !== null) q.set('halo', this.halo)
       if (this.halocolor !== '#ffffff') q.set('halocolor', this.halocolor)
       if (this.haloblur !== 3) q.set('haloblur', this.haloblur)
+      if (this.bubble) q.set('bubble', serializeBubble(this.bubble))
+      if (this.tail !== TAILS[0].id) q.set('tail', this.tail)
       // URLSearchParams codifica ~ (separatore di `obj`): in chiaro il link resta leggibile ed è equivalente
       return q.toString().replace(/%7E/g, '~')
     }
@@ -614,6 +664,14 @@ export default {
     this.resizeObserver = new ResizeObserver(() => this.fit())
     this.resizeObserver.observe(this.$refs.viewport)
     this.resizeObserver.observe(this.$refs.exportNode)
+    // misure del fumetto in px di layout (offset* ignora lo scale dello stage)
+    const measure = () => {
+      const el = this.$refs.bubble
+      this.bubbleSize = { w: el.offsetWidth, h: el.offsetHeight }
+    }
+    this.bubbleObserver = new ResizeObserver(measure)
+    this.bubbleObserver.observe(this.$refs.bubble)
+    measure()
     this.onKeydown = (e) => {
       if ((e.key === 'Delete' || e.key === 'Backspace') && this.selectedObject && e.target.closest?.('.objects, .layers')) {
         e.preventDefault()
@@ -716,6 +774,8 @@ export default {
     onPointerDown: function (e) {
       if (e.button > 0) return
       const g = this.gesture
+      // il fumetto si sposta con un dito solo
+      if (g && g.mode === 'bubble') return
       if (g && g.pointers.size === 1) {
         g.pointers.set(e.pointerId, this.stagePoint(e))
         capture(e)
@@ -732,6 +792,14 @@ export default {
       capture(e)
       this.beginGesture(e.target.closest('.sel-handle') ? 'handle' : 'drag')
     },
+    // trascinamento del fumetto: si salva lo scarto dalla mucca del riquadro già limitato allo stage
+    onBubbleDown: function (e) {
+      if (e.button > 0 || this.gesture) return
+      const r = this.bubbleRect
+      this.gesture = { mode: 'bubble', pointers: new Map([[e.pointerId, this.stagePoint(e)]]), start: { x: r.x, y: r.y } }
+      this.gesture.p0 = [this.stagePoint(e)]
+      capture(e)
+    },
     beginGesture: function (mode) {
       const g = this.gesture
       g.mode = mode
@@ -742,6 +810,13 @@ export default {
       const g = this.gesture
       if (!g || !g.pointers.has(e.pointerId)) return
       g.pointers.set(e.pointerId, this.stagePoint(e))
+      if (g.mode === 'bubble') {
+        const p = g.pointers.get(e.pointerId)
+        const { w, h } = this.bubbleSize
+        const r = clampRect({ x: g.start.x + p.x - g.p0[0].x, y: g.start.y + p.y - g.p0[0].y, w, h })
+        this.bubble = { dx: Math.round(r.x + w / 2 - this.cow.x), dy: Math.round(r.y + h / 2 - this.cow.y) }
+        return
+      }
       const o = this.objects.find(x => x.key === g.key)
       const st = g.start
       const pts = [...g.pointers.values()]
@@ -807,7 +882,9 @@ export default {
         weather: this.weather,
         halo: this.halo,
         halocolor: this.halocolor,
-        haloblur: this.haloblur
+        haloblur: this.haloblur,
+        bubble: serializeBubble(this.bubble),
+        tail: this.tail
       }))
       // Safari lancia SecurityError oltre 100 replaceState in 10 s: l'URL segue in debounce
       clearTimeout(this.urlTimer)
@@ -1336,21 +1413,25 @@ body {
 /* fumetto appoggiato sul fondo dello slot; se non ci sta, "safe" lo ferma in alto e copre la mucca */
 .bubble-slot {
   position: absolute;
-  /* il fumetto non è interattivo: i gesti passano agli oggetti sotto */
+  inset: 0;
+  /* solo il riquadro del fumetto è interattivo: coda e resto dello slot lasciano passare i gesti */
   pointer-events: none;
-  top: 16px;
-  left: 0;
-  right: 0;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: safe flex-end;
+}
+
+.bubble-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 div.bubble {
-  position: relative;
-  flex-shrink: 0;
-  margin: 0 auto;
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
   width: 280px;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -1397,64 +1478,8 @@ div.shout {
   overflow: visible;
 }
 
-div.shout:before {
-  left: 50%;
-  bottom: calc(-1 * var(--tail-t1, 25px));
-  border: var(--tail-t1, 25px) solid;
-  border-color: var(--tail-color, #333) transparent transparent var(--tail-color, #333);
-}
-
-div.shout:after {
-  left: 50%;
-  bottom: calc(-1 * var(--tail-t2, 15px));
-  border: var(--tail-t2, 15px) solid;
-  border-color: #fff transparent transparent #fff;
-}
-
-div.bubble:before,
-div.bubble:after {
-  /* spostata verso la mucca quando il fumetto non può seguirla */
-  margin-left: var(--tail-dx, 0px);
-  content: ' ';
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-
-div.speech:before {
-  left: 50%;
-  bottom: calc(-1 * var(--tail-t1, 25px));
-  border: var(--tail-t1, 25px) solid;
-  border-color: var(--tail-color, #333) transparent transparent var(--tail-color, #333);
-}
-
-div.speech:after {
-  left: 50%;
-  bottom: calc(-1 * var(--tail-t2, 15px));
-  border: var(--tail-t2, 15px) solid;
-  border-color: #fff transparent transparent #fff;
-}
-
-div.thought:before,
-div.thought:after {
-  left: calc(50% - 20px);
-  bottom: -35px;
-  width: 40px;
-  height: 40px;
-  background-color: #fff;
-  border: var(--tail-bw, 8px) solid var(--tail-color, #333);
-  -webkit-border-radius: 28px;
-  -moz-border-radius: 28px;
-  border-radius: 28px;
-}
-
-div.thought:after {
-  width: 20px;
-  height: 20px;
-  left: calc(50% - 10px);
-  bottom: -50px;
-  -webkit-border-radius: 18px;
-  -moz-border-radius: 18px;
-  border-radius: 18px;
+/* parlato: contorno nel tracciato SVG, il riquadro resta trasparente */
+div.speech {
+  background: none;
 }
 </style>
