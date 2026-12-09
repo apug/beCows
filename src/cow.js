@@ -356,6 +356,15 @@ export const HATS = [
       '<path d="M120 -24 Q160 -38 200 -26" stroke="#b01e1e" stroke-width="4" fill="none"/>' +
       `<rect x="68" y="28" width="164" height="24" rx="12" fill="${WHITE}"/><circle cx="256" cy="6" r="14" fill="${WHITE}"/>` +
       '<path d="M82 36 h6 M110 44 h6 M150 36 h6 M190 44 h6 M214 36 h6" stroke="#dfe6ea" stroke-width="3" stroke-linecap="round"/>'
+  },
+  {
+    // cappello da mago: cono blu con fascia dorata, stella e luna; sul livello cappello
+    id: 'mago', label: 'cappello da mago',
+    svg: `<path d="M92 34 L150 -66 L208 34 Z" fill="#2a5fd4" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<ellipse cx="150" cy="34" rx="82" ry="13" fill="#2a5fd4" stroke="${INK}" stroke-width="3"/>` +
+      '<path d="M108 -8 Q150 -22 192 -8 L196 0 Q150 -14 104 0 Z" fill="#ffd531" stroke="#1b1418" stroke-width="1.5"/>' +
+      '<polygon points="129,-18 131,-13 136,-13 132,-10 133,-5 129,-8 125,-5 126,-10 122,-13 127,-13" fill="#ffd531" stroke="#1b1418" stroke-width="1.5"/>' +
+      '<path d="M168 -30 a9 9 0 1 0 9 11 a7 7 0 1 1 -9 -11 Z" fill="#ffd531"/>'
   }
 ]
 
@@ -392,7 +401,9 @@ export const EYES = [
     id: 'occhiolino', label: 'occhiolino',
     svg: `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="131" cy="83" r="5" fill="${INK}"/>` +
       `<ellipse cx="176" cy="82" rx="27" ry="33" fill="${WHITE}"/><path d="M149 84 Q176 98 203 84" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>`
-  }
+  },
+  // in fondo all'elenco: non disegna occhi, si vede la testa (maschera, orbite) com'è; il default resta "classici"
+  { id: 'nessuno', label: 'nessuno', svg: '' }
 ]
 
 // Occhiali: slot sopra gli occhi; `lens` sono i default delle lenti (null = senza lenti), svg(colore, opacità 0..100)

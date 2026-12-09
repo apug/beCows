@@ -1,0 +1,4 @@
+## 1. Catalogo e verifica
+
+- [x] 1.1 Aggiungi a `EYES` in `src/cow.js` la voce `nessuno` (svg vuoto, in fondo all'elenco così il default resta "classici"); verifica con `cow-check` che `validEyes('nessuno')` valga `'nessuno'`, che il disegno non contenga bianco dell'occhio né pupille e che `cowSvg({ head: 'vader', eyes: 'nessuno' })` mostri la maschera senza occhi sopra
+- [x] 1.2 Esegui `npm run lint`, `npm test`, `npm run build` e una verifica in Brave: `?head=vader&eyes=nessuno` mostra la maschera con le lenti, `?head=scheletro&eyes=nessuno` mostra il teschio senza orbite, e l'opzione "nessuno" è raggiungibile con le frecce nel pannello

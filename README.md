@@ -47,7 +47,8 @@ npm test
     criniera da leone, teschio, zombie, elmo e maschera di Darth Vader; ogni testa ha
     le sue corna "classiche" (la testa Vader non ne ha, elmo liscio)
   - occhi con le frecce ◀ ▶: classici, sorpresi, assonnati, strabici, arrabbiati,
-    a cuore, cyborg (un occhio a luce rossa), orbite vuote, zombie, chiusi, occhiolino
+    a cuore, cyborg (un occhio a luce rossa), orbite vuote, zombie, chiusi, occhiolino,
+    nessuno (non disegna occhi: utile con la maschera di Vader o le orbite del teschio)
   - gruppo Accessori richiudibile, chiuso di default, con riepilogo degli accessori attivi:
     - cappello: baseball, elmo vichingo, tricorno da pirata, cowboy, corona, festa, Babbo Natale
     - occhiali: Matrix, da sole neri, aviatore a specchio, occhialini da vampiro, benda da pirata;
@@ -69,7 +70,7 @@ npm test
 - Dimensione del testo del fumetto dal 50% al 200%
 - Sfondo con le frecce ◀ ▶: prato, notte stellata, spiaggia tropicale, surf (onde alte e tavola), tramonto
   in montagna, Matrix, sott'acqua, baita con caminetto,
-  neve (abeti e pupazzo di neve)
+  neve (abeti e pupazzo di neve), città, villaggio di campagna
 - Cielo e meteo su qualunque sfondo (scheda Scenografia): cielo com'è, poche nuvole, nuvoloso,
   coperto, temporale; pioggia leggera, acquazzone, neve, nebbia. Le nuvole stanno dietro la mucca,
   pioggia, neve e nebbia davanti; il fumetto resta sopra. Col temporale

@@ -114,6 +114,47 @@ const baita = svg(
   '<path d="M14 432 Q14 392 28 408 Q32 366 46 400 Q60 384 66 432 Z" fill="#ff8c2a"/><path d="M26 432 Q28 404 38 416 Q46 394 54 432 Z" fill="#ffd23f"/>' +
   '<path d="M12 436 L68 426 M12 426 L68 436" stroke="#5a3a22" stroke-width="7" stroke-linecap="round"/>')
 
+// Città: palazzi ai lati con finestre, strada al centro; la mucca resta nel gap centrale
+const tower = (x, w, h, fill) => {
+  const top = 430 - h
+  let win = ''
+  for (let row = 0; row < Math.floor(h / 26); row++) {
+    for (let col = 0; col < Math.floor((w - 10) / 14); col++) {
+      win += `<rect x="${x + 7 + col * 14}" y="${top + 12 + row * 26}" width="8" height="12" fill="${row % 2 ? '#cfe6f5' : '#b8d8ec'}"/>`
+    }
+  }
+  return `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${fill}" stroke="#1b1418" stroke-width="3"/>` + win
+}
+const citta = svg(sky('bg-city', [[0, '#8ec7ef'], [1, '#e8f6ff']]) +
+  '<circle cx="62" cy="78" r="34" fill="#ffd84a"/>' + cloud(240, 96, 0.8) + cloud(318, 180, 0.55) +
+  // palazzi a sinistra (dal fondo al davanti) e a destra, gap centrale per la mucca
+  tower(0, 84, 230, '#aab4bd') + tower(66, 60, 158, '#8f9aa4') + tower(10, 50, 116, '#b9c3ca') +
+  tower(276, 84, 248, '#9aa3ad') + tower(232, 60, 170, '#8f9aa4') + tower(300, 60, 128, '#b9c3ca') +
+  // strada con marciapiede e tratteggio centrale
+  '<path d="M0 430 H360 V640 H0 Z" fill="#6b7280"/><rect y="430" width="360" height="14" fill="#9aa3ad" stroke="#1b1418" stroke-width="2"/>' +
+  '<path d="M180 452 V632" stroke="#ffd531" stroke-width="4" stroke-dasharray="24 18"/>' +
+  '<circle cx="48" cy="560" r="16" fill="#3a3f36" stroke="#1b1418" stroke-width="2.5"/><circle cx="316" cy="600" r="13" fill="#3a3f36" stroke="#1b1418" stroke-width="2.5"/>')
+
+// Villaggio di campagna: colline, casette col tetto rosso, chiesa con campanile, albero e recinto
+const house = (x, y, roof) => `<g transform="translate(${x} ${y})"><rect x="-24" y="-14" width="48" height="20" fill="#f3ead2" stroke="#1b1418" stroke-width="2.5"/>` +
+  `<path d="M-26 -14 L0 -32 L26 -14 Z" fill="${roof}" stroke="#1b1418" stroke-width="2.5" stroke-linejoin="round"/>` +
+  '<rect x="-16" y="-10" width="10" height="10" fill="#a8e4ff" stroke="#1b1418" stroke-width="1.5"/><rect x="9" y="-8" width="10" height="14" fill="#6b4a2a" stroke="#1b1418" stroke-width="1.5"/></g>'
+const church = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-16 -2 L0 -26 L16 -2 Z" fill="#8a5a32" stroke="#1b1418" stroke-width="2.5"/>` +
+  '<rect x="-4" y="-58" width="8" height="34" fill="#d9dde3" stroke="#1b1418" stroke-width="2.5"/><path d="M0 -58 L-8 -74 L8 -74 Z" fill="#d62828" stroke="#1b1418" stroke-width="2"/>' +
+  '<circle cx="0" cy="-79" r="4" fill="#ffd531" stroke="#1b1418" stroke-width="1.5"/>' +
+  `<rect x="-20" y="-2" width="40" height="18" fill="#f3ead2" stroke="#1b1418" stroke-width="2.5"/><rect x="-11" y="-16" width="22" height="14" fill="#d62828" stroke="#1b1418" stroke-width="2"/></g>`
+const tree = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-5" y="-44" width="10" height="44" fill="#6b4a2a" stroke="#1b1418" stroke-width="2"/>` +
+  '<circle cx="0" cy="-60" r="26" fill="#2e8b3a" stroke="#1b1418" stroke-width="2.5"/><circle cx="-15" cy="-48" r="12" fill="#3aa96b" stroke="#1b1418" stroke-width="2"/><circle cx="15" cy="-48" r="12" fill="#3aa96b" stroke="#1b1418" stroke-width="2"/></g>'
+const fence = (x, y, n) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * 34}" y="${y}" width="5" height="18" fill="#a8703c" stroke="#1b1418" stroke-width="1.5"/>`).join('') +
+  `<path d="M${x} ${y + 5} H${x + (n - 1) * 34} M${x} ${y + 12} H${x + (n - 1) * 34}" stroke="#a8703c" stroke-width="4" stroke-linecap="round"/>`
+const villaggio = svg(sky('bg-village', [[0, '#8ec7ef'], [1, '#eef8e6']]) +
+  '<circle cx="296" cy="70" r="32" fill="#ffe680"/>' + cloud(96, 84, 0.8) + cloud(40, 190, 0.55) +
+  '<path d="M0 320 Q90 262 200 318 T360 306 L360 640 H0 Z" fill="#a9d490"/>' +
+  '<path d="M0 400 Q120 348 250 402 T360 392 L360 640 H0 Z" fill="#8cbe68"/>' +
+  '<path d="M0 429 H360 V640 H0 Z" fill="#6aa34a"/>' +
+  tree(44, 640) + house(96, 512, '#d62828') + house(150, 532, '#e08a2a') + house(306, 512, '#c2503a') +
+  church(244, 480) + fence(20, 596, 9) + fence(252, 620, 3))
+
 export const BACKGROUNDS = [
   // strip originale del prato: lo sfondo ripetuto sta nella classe CSS
   { id: 'prato', label: 'Prato', className: 'bg-prato', svg: prato },
@@ -124,7 +165,9 @@ export const BACKGROUNDS = [
   { id: 'matrix', label: 'Matrix', dark: true, svg: matrix },
   { id: 'acqua', label: "Sott'acqua", svg: acqua },
   { id: 'baita', label: 'Baita', svg: baita },
-  { id: 'neve', label: 'Neve', svg: neve }
+  { id: 'neve', label: 'Neve', svg: neve },
+  { id: 'citta', label: 'Città', svg: citta },
+  { id: 'villaggio', label: 'Villaggio di campagna', svg: villaggio }
 ]
 
 // Validazione al confine: id sconosciuto o assente → prato

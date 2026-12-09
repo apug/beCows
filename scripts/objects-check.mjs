@@ -16,7 +16,8 @@ for (const o of OBJECTS) {
 }
 const required = ['pizza', 'ciambella', 'birra', 'cuore', 'stella', 'pow', 'boom', 'pesce', 'pulcino', 'ombrellone', 'pallone', 'palma',
   'occhiali-sole', 'fucile', 'carro', 'fungo', 'ufo', 'alieno-verde', 'alieno-grigio', 'cappello-cowboy', 'cappello-corona', 'cappello-festa',
-  'cappello-natale', 'albero', 'regalo', 'candela', 'tazza', 'fulmine', 'fulmine-realistico',
+  'cappello-natale', 'naso-clown',
+  'albero', 'regalo', 'candela', 'tazza', 'fulmine', 'fulmine-realistico',
   'pupazzo', 'pandoro', 'panettone', 'calza', 'renna', 'pallina', 'campanella', 'fiocco',
   'secchio', 'bottiglia', 'balla', 'trattore', 'formaggio', 'posate', 'hamburger',
   'dado', 'carte', 'carrarmatino-rosso', 'carrarmatino-blu', 'spada-laser', 'casco', 'bacchetta', 'cappello-mago', 'pillola-rossa', 'pillola-blu',
@@ -41,14 +42,14 @@ for (const c of ['natale', 'cibo', 'fattoria', 'animali', 'spiaggia', 'veicoli',
 }
 // ricerca e categoria insieme: nella chip Accessori, "cappello" trova solo i cappelli
 const hats = searchObjects('cappello', 'accessori')
-assert.equal(hats.length, 7)
+assert.equal(hats.length, 8)
 assert.ok(hats.every(o => o.cat === 'accessori' && o.id.startsWith('cappello-')))
 assert.equal(searchObjects('pizza', 'veicoli').length, 0)
 // scenario della spec: chip Veicoli + ricerca "barca" → solo le barche
 assert.deepEqual(searchObjects('barca', 'veicoli').map(o => o.id).sort(), ['barca-vela', 'motoscafo', 'veliero'])
 // corna e colli degli slot nell'archivio, senza classiche/nessuno
 const acc = searchObjects('', 'accessori').map(o => o.id)
-for (const id of ['corna-parabole', 'corna-gelato', 'collo-campanaccio', 'collo-catena', 'cappello-cowboy', 'occhiali-aviatore']) {
+for (const id of ['corna-parabole', 'corna-gelato', 'collo-campanaccio', 'collo-catena', 'cappello-cowboy', 'occhiali-aviatore', 'naso-clown']) {
   assert.ok(acc.includes(id), `manca ${id} tra gli accessori`)
 }
 assert.ok(!acc.includes('corna-classiche') && !acc.includes('corna-nessuna') && !acc.includes('collo-nessuno'))

@@ -352,6 +352,12 @@ const DRAWN = [
       `<path d="M12 34 Q12 8 55 8 Q98 8 98 34 Z" fill="#e8b04b" stroke="${INK}" stroke-width="3"/>` +
       '<circle cx="35" cy="20" r="2.5" fill="#fff8ec"/><circle cx="55" cy="16" r="2.5" fill="#fff8ec"/><circle cx="75" cy="20" r="2.5" fill="#fff8ec"/>'
   },
+  // naso da clown: oggetto normale, posizionabile a mano nella scena
+  {
+    id: 'naso-clown', label: 'Naso da clown', tags: 'naso clown festa', cat: 'accessori', w: 50, viewBox: '0 0 60 60',
+    svg: '<circle cx="30" cy="30" r="22" fill="#e33" stroke="#1b1418" stroke-width="3"/>' +
+      '<circle cx="23" cy="23" r="6" fill="#ff8f8f"/><path d="M18 34 Q30 44 42 34" stroke="#a11" stroke-width="2.5" fill="none"/>'
+  },
   // giochi/film e simboli (more-objects)
   {
     id: 'dado', label: 'Dado', tags: 'gioco dado dadi', cat: 'giochi', w: 70, viewBox: '0 0 100 100',
@@ -389,13 +395,7 @@ const DRAWN = [
       star(56, 20, 14, '#ffd531') +
       '<path d="M20 24 v12 M14 30 h12 M68 44 v12 M62 50 h12 M24 66 v10 M19 71 h10" stroke="#ffd531" stroke-width="3" stroke-linecap="round"/>'
   },
-  {
-    id: 'cappello-mago', label: 'Cappello da mago', tags: 'gioco film mago cappello stregone', cat: 'giochi', w: 90, viewBox: '0 0 110 110',
-    svg: `<path d="M32 78 Q48 40 50 18 Q52 6 66 8 Q60 14 62 24 Q70 48 78 78 Z" fill="#2a5fd4" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
-      '<path d="M56 34 a8 8 0 1 0 8 10 a6 6 0 1 1 -8 -10 Z" fill="#ffd531"/>' +
-      star(48, 56, 7, '#ffd531') + star(64, 66, 6, '#ffd531') +
-      `<ellipse cx="55" cy="80" rx="44" ry="12" fill="#2a5fd4" stroke="${INK}" stroke-width="3"/>`
-  },
+  
   { id: 'pillola-rossa', label: 'Pillola rossa', tags: 'gioco film matrix pillola rossa', cat: 'giochi', w: 60, viewBox: '0 0 90 50', svg: pill('#d62828') },
   { id: 'pillola-blu', label: 'Pillola blu', tags: 'gioco film matrix pillola blu', cat: 'giochi', w: 60, viewBox: '0 0 90 50', svg: pill('#2a7fd4') },
   {
@@ -538,7 +538,7 @@ const DRAWN = [
 ]
 
 // Cappelli e occhiali degli slot della mucca, ritagliati attorno al disegno (coordinate della testa, ~1 px per unità)
-const HAT_BOX = { natale: '62 -52 212 110', baseball: '70 -14 222 80', vichingo: '30 -28 240 90', tricorno: '14 -34 248 106', cowboy: '20 -24 260 94', corona: '96 -38 108 70', festa: '108 -72 84 108' }
+const HAT_BOX = { natale: '62 -52 212 110', baseball: '70 -14 222 80', vichingo: '30 -28 240 90', tricorno: '14 -34 248 106', cowboy: '20 -24 260 94', corona: '96 -38 108 70', festa: '108 -72 84 108', mago: '64 -72 176 124' }
 const GLASSES_BOX = { matrix: '66 58 170 48', sole: '66 54 170 54', aviatore: '66 54 170 58', vampiro: '66 70 170 56', benda: '68 34 170 90' }
 // Corna e colli: ritaglio nelle coordinate della testa (corna) e del corpo (colli)
 const HORNS_BOX = { alce: '36 -28 228 62', renna: '54 -46 192 80', ariete: '28 -12 244 104', unicorno: '132 -64 36 94', diavolo: '80 -36 140 72', triceratopo: '58 -58 184 94', parabole: '56 -54 188 90', 'antenne-tv': '80 -66 140 92', insetto: '76 -54 148 80', candeline: '98 -52 104 86', carote: '82 -72 136 106', banane: '70 -60 160 94', forchette: '76 -56 148 92', lampadine: '76 -50 148 84', gelato: '84 -50 132 86' }
