@@ -10,7 +10,8 @@ scegliere con le frecce, condivisibile via link e incluso nel PNG esportato.
 ### Requirement: Catalogo degli sfondi
 
 Il sistema SHALL offrire, in quest'ordine, gli sfondi: prato, notte stellata,
-spiaggia tropicale con palma, tramonto con montagne innevate, Matrix, sott'acqua
+spiaggia tropicale con palma, surf (mare con onde alte e tavola da surf
+al fianco della mucca), tramonto con montagne innevate, Matrix, sott'acqua
 tra i pesci, interno di baita con caminetto acceso. Ogni sfondo SHALL riempire
 tutto lo stage ed essere statico. Il default SHALL essere il prato.
 

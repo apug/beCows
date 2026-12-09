@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { BACKGROUNDS, validBg } from '../src/backgrounds.js'
 
-assert.deepEqual(BACKGROUNDS.map(b => b.id), ['prato', 'notte', 'spiaggia', 'tramonto', 'matrix', 'acqua', 'baita'])
+assert.deepEqual(BACKGROUNDS.map(b => b.id), ['prato', 'notte', 'spiaggia', 'surf', 'tramonto', 'matrix', 'acqua', 'baita'])
 for (const b of BACKGROUNDS) {
   assert.ok(b.label, `${b.id} senza nome`)
   assert.ok(b.svg || b.className, `${b.id} senza disegno`)

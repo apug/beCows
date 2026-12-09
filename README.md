@@ -51,7 +51,7 @@ npm test
   - dimensione della mucca dal 20% al 100% (default 80%)
   - alone: spessore (auto = solo sugli sfondi scuri), colore e sfocatura
 - Dimensione del testo del fumetto dal 50% al 200%
-- Sfondo con le frecce ◀ ▶: prato, notte stellata, spiaggia tropicale, tramonto
+- Sfondo con le frecce ◀ ▶: prato, notte stellata, spiaggia tropicale, surf (onde alte e tavola), tramonto
   in montagna, Matrix, sott'acqua, baita con caminetto
 - Nel fumetto ogni "cow"/"cows" è scritto in rosso
 - Link condivisibile: stato in `?msg=…&style=thought&title=…&head=…&eyes=…&rot=…&size=…&textsize=…&bg=…`,

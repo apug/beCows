@@ -9,7 +9,7 @@ stesse frecce già usate per testa e occhi.
 ## What Changes
 
 - Un solo controllo "Sfondo" con frecce ◀ ▶ a scorrimento circolare, con sette
-  sfondi completi: prato (default), notte stellata, spiaggia tropicale con palma,
+  sfondi completi: prato (default), notte stellata, spiaggia tropicale con palma, surf (onde alte e tavola),
   tramonto con montagne innevate, Matrix, sott'acqua tra i pesci, interno di
   baita con caminetto acceso.
 - **BREAKING**: rimossi slot, preset e i cinque menu della sezione "Scena",

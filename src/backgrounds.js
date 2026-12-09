@@ -31,6 +31,27 @@ const spiaggia = svg(sky('bg-beach', [[0, '#4fb7ec'], [0.7, '#c9efff']]) +
   [[24, 500], [60, 596], [320, 560], [338, 610], [290, 624], [20, 560]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#dcba78"/>`).join('') +
   '<path d="M32 604 l5 12 13 1 -10 8 3 13 -11 -7 -11 7 3 -13 -10 -8 13 -1 Z" fill="#f07a4a"/>' + palm)
 
+// Surf: mare alto sopra l'orizzonte con un'onda grande che si arriccia a sinistra, tavola piantata nella sabbia a destra
+const surfboard = '<g transform="translate(326 470) rotate(10)"><path d="M0 -170 Q26 -100 24 0 Q22 90 0 120 Q-22 90 -24 0 Q-26 -100 0 -170 Z" fill="#ff7a3d" stroke="#fff3e0" stroke-width="3"/>' +
+  '<path d="M0 -164 V114" stroke="#fff3e0" stroke-width="5"/><path d="M-22 -30 H22 M-22 -18 H22" stroke="#2a7fd4" stroke-width="5"/></g>' +
+  '<ellipse cx="342" cy="590" rx="30" ry="7" fill="#d8b878"/>'
+const surf = svg(sky('bg-surf', [[0, '#6ec6f0'], [0.5, '#d4f1ff']]) +
+  '<circle cx="290" cy="70" r="30" fill="#fff2a8"/>' + cloud(90, 90, 0.7) +
+  // mare di fondo e onda alta che si arriccia verso destra
+  '<rect y="250" width="360" height="190" fill="#0f6e9c"/>' +
+  '<path d="M0 440 V250 Q60 150 150 142 Q214 138 226 196 Q206 172 182 182 Q166 200 190 236 Q240 290 360 270 V440 Z" fill="#1688bd"/>' +
+  '<path d="M0 250 Q60 150 150 142 Q214 138 226 196 Q206 172 182 182" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+  '<path d="M150 150 q20 -10 40 2 M176 152 q14 -4 26 6 M120 158 q16 -10 30 -4" stroke="#e8fbff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+  '<path d="M20 300 q40 -50 70 -40 M60 330 q40 -30 80 -24 M240 300 q30 -20 70 -16" stroke="#7fd3f2" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+  // seconda fila di onde più vicina, con schiuma
+  '<path d="M0 440 V376 q30 -40 60 -10 t60 0 t60 0 t60 0 t60 0 t60 0 V440 Z" fill="#22a2d6"/>' +
+  '<path d="M0 376 q30 -40 60 -10 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#fff" stroke-width="5" fill="none"/>' +
+  // sabbia con battigia bagnata
+  '<path d="M0 432 Q90 420 190 434 T360 428 L360 640 L0 640 Z" fill="#f3d9a0"/>' +
+  '<path d="M0 432 Q90 420 190 434 T360 428" stroke="#fff" stroke-width="4" fill="none" opacity="0.8"/>' +
+  [[24, 500], [60, 596], [300, 520], [20, 560], [110, 620]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#dcba78"/>`).join('') +
+  surfboard)
+
 const mountain = (x, y, half, color) => `<path d="M${x - half} 430 L${x} ${y} L${x + half} 430 Z" fill="${color}"/>` +
   `<path d="M${x} ${y} L${x + half * 0.28} ${y + (430 - y) * 0.28} L${x + half * 0.12} ${y + (430 - y) * 0.22} L${x} ${y + (430 - y) * 0.32} L${x - half * 0.12} ${y + (430 - y) * 0.22} L${x - half * 0.28} ${y + (430 - y) * 0.28} Z" fill="#fff"/>`
 
@@ -86,6 +107,7 @@ export const BACKGROUNDS = [
   { id: 'prato', label: 'Prato', className: 'bg-prato', svg: prato },
   { id: 'notte', label: 'Notte stellata', dark: true, svg: notte },
   { id: 'spiaggia', label: 'Spiaggia tropicale', svg: spiaggia },
+  { id: 'surf', label: 'Surf', svg: surf },
   { id: 'tramonto', label: 'Tramonto in montagna', svg: tramonto },
   { id: 'matrix', label: 'Matrix', dark: true, svg: matrix },
   { id: 'acqua', label: "Sott'acqua", svg: acqua },
