@@ -17,6 +17,22 @@ const burst = (fill, text, color) => {
     `<text x="60" y="61" text-anchor="middle" style="font-family:Impact,'Arial Black',sans-serif" font-size="30" font-weight="900" fill="${color}" stroke="${INK}" stroke-width="2" transform="rotate(-8 60 50)">${text}</text>`
 }
 
+// Ombrellone: 6 spicchi dall'apice (60,20) all'orlo smerlato a y=50; i due esterni seguono la cupola
+// M4 50 Q60 -10 116 50, gli interni hanno cuciture leggermente curve che restano dentro la cupola.
+function umbrella () {
+  const xs = [4, 22.67, 41.33, 60, 78.67, 97.33, 116]
+  const seam = (x) => x === 4 ? 'Q32 20 4 50' : x === 116 ? 'Q88 20 116 50' : `Q${(60 + (x - 60) * 0.75).toFixed(2)} 24 ${x} 50`
+  const seamBack = (x) => x === 4 ? 'Q32 20 60 20' : x === 116 ? 'Q88 20 60 20' : `Q${(60 + (x - 60) * 0.75).toFixed(2)} 24 60 20`
+  const panels = xs.slice(0, -1).map((x, i) => {
+    const x2 = xs[i + 1]
+    return `<path d="M60 20 ${seam(x)} Q${((x + x2) / 2).toFixed(2)} 58 ${x2} 50 ${seamBack(x2)} Z" fill="${i % 2 ? '#fff' : '#e33'}"/>`
+  }).join('')
+  const rim = xs.slice(0, -1).map((x, i) => `Q${((x + xs[i + 1]) / 2).toFixed(2)} 58 ${xs[i + 1]} 50`).join(' ')
+  return '<path d="M60 40 V126" stroke="#8a5a32" stroke-width="5"/>' + panels +
+    `<path d="M4 50 Q60 -10 116 50 M4 50 ${rim}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<circle cx="60" cy="18" r="4" fill="#e33" stroke="${INK}" stroke-width="2"/>`
+}
+
 const DRAWN = [
   {
     id: 'pizza', label: 'Pizza', tags: 'cibo fetta', w: 90, viewBox: '0 0 100 100',
@@ -69,10 +85,7 @@ const DRAWN = [
   },
   {
     id: 'ombrellone', label: 'Ombrellone', tags: 'spiaggia mare sole', w: 120, viewBox: '0 0 120 130',
-    svg: '<path d="M60 40 V126" stroke="#8a5a32" stroke-width="5"/>' +
-      `<path d="M4 50 Q60 -10 116 50 Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
-      '<path d="M4 50 Q20 14 42 8 Q34 30 32 50 Z M60 4 Q74 26 76 50 L88 50 Q92 22 78 8 Z" fill="#e33"/>' +
-      '<path d="M4 50 Q14 58 25 50 Q36 58 46 50 Q57 58 67 50 Q78 58 88 50 Q99 58 116 50" stroke="#e33" stroke-width="3" fill="none"/>'
+    svg: umbrella()
   },
   {
     id: 'pallone', label: 'Pallone da spiaggia', tags: 'palla gioco mare', w: 70, viewBox: '0 0 100 100',
