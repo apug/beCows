@@ -17,12 +17,32 @@ centro dello stage e SHALL apparire nitida a ogni fattore di scala dello stage.
 - **WHEN** l'utente apre l'app senza param di stato né stato salvato
 - **THEN** lo stage mostra la mucca con testa classica, occhi classici, rotazione 0°, ancorata in basso al centro
 
+### Requirement: Corpi selezionabili con frecce
+
+Il pannello SHALL offrire, sopra la testa, la scelta del corpo tra: classico,
+scheletro (colonna, costole, bacino e zampe in osso), zombie (pelle verdastra,
+cuciture e una ferita con le costole), pirata (zampa destra sostituita da una
+gamba di legno), tramite due frecce con il nome del corpo corrente visibile tra
+le due. Lo scorrimento SHALL essere circolare. Il corpo SHALL essere indipendente
+da testa e occhi.
+
+#### Scenario: Mucca pirata completa
+
+- **WHEN** l'utente sceglie corpo pirata, testa pirata e occhi "benda da pirata"
+- **THEN** la mucca ha la gamba di legno, il tricorno e la benda su un occhio
+
+#### Scenario: Corpo indipendente
+
+- **WHEN** l'utente sceglie il corpo scheletro e poi cambia testa
+- **THEN** il corpo resta lo scheletro
+
 ### Requirement: Teste selezionabili con frecce
 
 Il pannello SHALL offrire la scelta della testa tra: classica, originale (la testa
 della mucca precedente), lingua fuori, corna
 da alce, cappellino da baseball, elmo vichingo, hawaiana, cyborg (pelle strappata che
-mostra il metallo), criniera da leone, tramite due frecce (precedente e
+mostra il metallo), criniera da leone, teschio, zombie, pirata (tricorno e
+orecchino), tramite due frecce (precedente e
 successiva) con il nome della testa corrente visibile tra le due. Lo scorrimento
 SHALL essere circolare. Ogni testa SHALL portare
 con sé i propri accessori. Una testa con una parte sul collo (la collana
@@ -48,7 +68,8 @@ hawaiana) SHALL mostrare quella parte sul livello collo.
 Il pannello SHALL offrire la scelta degli occhi tra: classici, sorpresi, assonnati,
 strabici, arrabbiati, a cuore, occhiali da sole stile Matrix, cyborg (un occhio
 normale e l'altro una luce rossa in un'orbita metallica), occhiali da sole neri,
-occhiali da aviatore a specchio, occhialini tondi da vampiro con lenti blu, tramite due frecce (precedente e successivo) con il
+occhiali da aviatore a specchio, occhialini tondi da vampiro con lenti blu, orbite vuote, zombie, benda da pirata,
+tramite due frecce (precedente e successivo) con il
 nome degli occhi correnti visibile tra le due. Lo scorrimento SHALL essere
 circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
@@ -59,7 +80,7 @@ circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
 #### Scenario: Scorrimento circolare
 
-- **WHEN** gli occhi correnti sono "occhialini da vampiro" (ultimi della lista) e l'utente preme la freccia successivo
+- **WHEN** gli occhi correnti sono "benda da pirata" (ultimi della lista) e l'utente preme la freccia successivo
 - **THEN** la mucca mostra gli occhi "classici" (primi della lista)
 
 #### Scenario: Occhi su ogni testa
@@ -178,11 +199,11 @@ sconosciuto SHALL valere come parlato.
 
 ### Requirement: Stato della mucca condivisibile e retrocompatibile
 
-Testa, occhi e rotazione SHALL viaggiare nei param URL `head`, `eyes` e `rot` e in
+Corpo, testa, occhi e rotazione SHALL viaggiare nei param URL `body`, `head`, `eyes` e `rot` e in
 localStorage, come param di stato della regola di sorgente unica. Il param `cow`
 (ex colore) SHALL essere ignorato. Un param assente, un id sconosciuto o una
-rotazione non numerica SHALL valere come default (testa classica, occhi classici,
-0°); una rotazione fuori intervallo SHALL essere limitata a −180°..+180°. I valori
+rotazione non numerica SHALL valere come default (corpo classico, testa classica,
+occhi classici, 0°); una rotazione fuori intervallo SHALL essere limitata a −180°..+180°. I valori
 di default SHALL NOT comparire nell'URL.
 
 #### Scenario: Link con mucca personalizzata

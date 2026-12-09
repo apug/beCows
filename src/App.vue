@@ -68,6 +68,17 @@
       </div>
 
       <div id="pane-cow" class="tabpanel" role="tabpanel" aria-labelledby="tab-cow" v-show="tab === 'cow'">
+        <span class="label" id="body-label">Corpo</span>
+        <div class="stepper" role="group" aria-labelledby="body-label">
+          <button type="button" class="btn btn-primary" aria-label="Corpo precedente" @click="body = step(BODIES, body, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ bodyLabel }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Corpo successivo" @click="body = step(BODIES, body, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
+
         <span class="label" id="head-label">Testa</span>
         <div class="stepper" role="group" aria-labelledby="head-label">
           <button type="button" class="btn btn-primary" aria-label="Testa precedente" @click="head = step(HEADS, head, -1)">
@@ -149,7 +160,7 @@
 <script>
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
-import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
+import { BODIES, HEADS, EYES, cowSvg, validBody, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
 const STORAGE_KEY = 'becows'
 // stessa condizione della media query del pannello in basso
@@ -163,7 +174,7 @@ const TABS = [
   { id: 'scene', label: 'Scenografia', icon: 'image' }
 ]
 // Param che rendono l'URL la sorgente dello stato
-const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot', 'size', 'textsize', 'bg', 'halo', 'halocolor', 'haloblur']
+const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'rot', 'size', 'textsize', 'bg', 'halo', 'halocolor', 'haloblur']
 
 // Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
@@ -182,6 +193,7 @@ function initialState() {
     msg: String(src.msg ?? '').slice(0, MAX_MSG),
     style: validStyle(src.style),
     title: String(src.title ?? MOTTO),
+    body: validBody(src.body),
     head: validHead(src.head),
     eyes: validEyes(src.eyes),
     rot: validRot(src.rot),
@@ -199,6 +211,7 @@ export default {
   data: function () {
     return {
       ...initialState(),
+      BODIES,
       HEADS,
       EYES,
       BUBBLES,
@@ -224,7 +237,7 @@ export default {
       return BACKGROUNDS.find(b => b.id === this.bg)
     },
     cowMarkup: function () {
-      return cowSvg({ head: this.head, eyes: this.eyes, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
+      return cowSvg({ body: this.body, head: this.head, eyes: this.eyes, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
     },
     // spessore automatico (null): alone solo sugli sfondi scuri, per staccare il nero della mucca
     haloWidth: function () {
@@ -232,6 +245,9 @@ export default {
     },
     bubbleType: function () {
       return BUBBLES.find(b => b.id === this.style)
+    },
+    bodyLabel: function () {
+      return BODIES.find(b => b.id === this.body).label
     },
     headLabel: function () {
       return HEADS.find(h => h.id === this.head).label
@@ -258,6 +274,7 @@ export default {
       if (this.msg) q.set('msg', this.msg)
       if (this.style !== BUBBLES[0].id) q.set('style', this.style)
       if (this.title !== MOTTO) q.set('title', this.title)
+      if (this.body !== BODIES[0].id) q.set('body', this.body)
       if (this.head !== HEADS[0].id) q.set('head', this.head)
       if (this.eyes !== EYES[0].id) q.set('eyes', this.eyes)
       if (this.rot !== 0) q.set('rot', this.rot)
@@ -310,6 +327,7 @@ export default {
         msg: this.msg,
         style: this.style,
         title: this.title,
+        body: this.body,
         head: this.head,
         eyes: this.eyes,
         rot: this.rot,

@@ -13,12 +13,16 @@ dopo con più controlli nel pannello da riorganizzare.
   **BREAKING** (visivo): la mucca classica cambia aspetto rispetto al PNG.
 - Teste selezionabili: classica, lingua fuori, corna da alce, cappellino da
   baseball, elmo vichingo, hawaiana (collana di fiori e fiore all'orecchio),
-  cyborg (abrasioni che mostrano il metallo), criniera da leone.
+  cyborg (abrasioni che mostrano il metallo), criniera da leone, teschio,
+  zombie, pirata (tricorno e orecchino).
+- Corpi selezionabili: classico, scheletro, zombie, pirata con gamba di legno;
+  param URL `body`.
   Una testa può avere una parte "collo" (la collana) che resta ferma quando la
   testa ruota.
-- Undici tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a
+- Quattordici tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a
   cuore, occhiali da sole stile Matrix, cyborg con un occhio a luce rossa,
-  occhiali da sole neri, aviatore a specchio, occhialini da vampiro), indipendenti dalla testa, scelti nel pannello con frecce ◀ ▶ che
+  occhiali da sole neri, aviatore a specchio, occhialini da vampiro, orbite
+  vuote, zombie, benda da pirata), indipendenti dalla testa, scelti nel pannello con frecce ◀ ▶ che
   scorrono la lista in modo circolare.
 - Alone attorno alla mucca con spessore (automatico: solo sugli sfondi scuri),
   colore e sfocatura regolabili, incluso nel PNG.

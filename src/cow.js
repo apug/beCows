@@ -14,19 +14,60 @@ export const VIEWBOX = '0 -26 300 358'
 
 // Corpo della vecchia cow1.png, ricalcato sui pixel dell'immagine ingrandita 2x e centrato su x=150
 const SILHOUETTE = 'M322 20 C375 22 440 55 470 100 C485 125 492 150 500 175 C522 225 538 275 538 325 C538 355 532 372 522 386 C512 410 500 432 489 448 L482 637 L394 635 L397 505 C365 520 335 527 300 527 C260 527 225 520 193 505 L182 635 L102 628 L117 442 C108 420 94 365 94 320 C94 260 112 200 136 160 C150 125 165 95 190 70 C225 35 275 19 322 20 Z'
-const BODY = `
-<defs><clipPath id="cow-body"><path d="${SILHOUETTE}"/></clipPath></defs>
-<g fill="${INK}" transform="translate(-7 2.2) scale(0.5)">
-  <path fill="${PINK}" d="M255 515 L331 515 C330 545 322 575 316 594 C308 602 302 590 297 562 C294 545 288 545 286 560 C283 580 278 592 271 584 C262 565 256 540 255 515 Z"/>
-  <path fill="${WHITE}" d="${SILHOUETTE}"/>
+// Corpo parametrico nelle coordinate del PNG (gruppo scalato 0.5): pelle, macchie, mammella, sagoma; under/over = dettagli sotto/sopra
+const cowBody = ({ skin = WHITE, patch = INK, udder = PINK, outline = SILHOUETTE, under = '', over = '' } = {}) => `
+<defs><clipPath id="cow-body"><path d="${outline}"/></clipPath></defs>
+<g fill="${patch}" transform="translate(-7 2.2) scale(0.5)">${under}
+  <path fill="${udder}" d="M255 515 L331 515 C330 545 322 575 316 594 C308 602 302 590 297 562 C294 545 288 545 286 560 C283 580 278 592 271 584 C262 565 256 540 255 515 Z"/>
+  <path fill="${skin}" d="${outline}"/>
   <g clip-path="url(#cow-body)">
     <path d="M139 155 L143 258 L120 305 L130 382 L90 392 L80 290 L105 200 Z"/>
     <path d="M470 172 L495 150 L550 260 L550 370 L524 383 L478 362 L462 278 Z"/>
     <path d="M150 401 L208 420 L255 420 L304 476 L397 499 L397 508 C365 522 335 528 305 527 C240 524 172 492 130 448 Z"/>
     <path d="M100 594 L190 602 L188 645 L98 638 Z M390 599 L490 601 L490 645 L390 645 Z"/>
   </g>
-  <path fill="none" stroke="${EDGE}" stroke-width="3" d="${SILHOUETTE}"/>
+  <path fill="none" stroke="${EDGE}" stroke-width="3" d="${outline}"/>${over}
 </g>`
+
+// Ossa: tratto chiaro con bordo scuro, in coordinate finali
+const BONE = '#efe6cf'
+const BONE_EDGE = '#6f6656'
+const bone = (d, w) => `<path d="${d}" stroke="${BONE_EDGE}" stroke-width="${w + 4}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${BONE}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`
+const knob = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="${BONE}" stroke="${BONE_EDGE}" stroke-width="2"/>`
+
+// Scheletro visto di fronte: colonna, costole sotto la testa, bacino, due zampe con zoccoli
+const SKELETON_BODY = bone('M150 120 V262', 10) +
+  Array.from({ length: 6 }, (_, i) => {
+    const y = 150 + i * 18
+    const w = 96 - i * 9
+    return bone(`M150 ${y} Q${150 - w} ${y - 8} ${158 - w} ${y + 24} M150 ${y} Q${150 + w} ${y - 8} ${142 + w} ${y + 24}`, 6)
+  }).join('') +
+  bone('M104 250 Q150 232 196 250 Q190 272 150 266 Q110 272 104 250 Z', 6) +
+  [66, 214].map(x => bone(`M${x} 228 V312`, 10) + knob(x - 4, 228) + knob(x + 4, 228) + knob(x - 4, 270) + knob(x + 4, 270) +
+    `<rect x="${x - 20}" y="310" width="40" height="13" rx="4" fill="${INK}"/>`).join('')
+
+// Zombie: pelle verdastra, macchie marce, cuciture e una ferita sulla pancia con le costole
+const ZOMBIE_BODY = cowBody({
+  skin: '#b7c99b',
+  patch: '#4d6a3c',
+  udder: '#a3868e',
+  // sotto y≈400 (coordinate PNG): più in alto li coprirebbe la testa
+  over: '<path d="M150 440 L250 470" stroke="#2f2a2a" stroke-width="5" fill="none"/>' +
+    [0, 1, 2, 3, 4].map(i => `<path d="M${158 + i * 22} ${432 + i * 6.6} l6 18" stroke="#2f2a2a" stroke-width="4"/>`).join('') +
+    '<ellipse cx="420" cy="440" rx="42" ry="30" fill="#7a2730"/><path d="M392 430 Q420 422 448 430 M390 444 Q420 436 450 444 M394 458 Q420 450 446 458" stroke="#efe6cf" stroke-width="6" fill="none"/>'
+})
+
+// Pirata: zampa destra sostituita da una gamba di legno sotto il corpo
+const PEG = '<path d="M412 470 L468 470 L452 640 L432 640 Z" fill="#9a6331" stroke="#5a3a1c" stroke-width="6"/>' +
+  '<path d="M418 520 L462 520 M424 580 L456 580" stroke="#5a3a1c" stroke-width="6"/><rect x="426" y="628" width="32" height="14" rx="4" fill="#5a3a1c"/>'
+const PIRATE_BODY = cowBody({ outline: SILHOUETTE.replace('L482 637 L394 635 L397 505', 'L470 505 L397 505'), under: PEG })
+
+export const BODIES = [
+  { id: 'classico', label: 'Classico', svg: cowBody() },
+  { id: 'scheletro', label: 'Scheletro', svg: SKELETON_BODY },
+  { id: 'zombie', label: 'Zombie', svg: ZOMBIE_BODY },
+  { id: 'pirata', label: 'Pirata (gamba di legno)', svg: PIRATE_BODY }
+]
 
 const EARS = `
 <ellipse cx="56" cy="50" rx="40" ry="18" transform="rotate(-16 56 50)" fill="${INK}"/>
@@ -95,6 +136,31 @@ const spikes = (n, inner, outer, fill) => `<path d="${Array.from({ length: n * 2
 }).join(' ')} Z" fill="${fill}"/>`
 const MANE = spikes(16, 112, 150, '#a8561a') + tufts(20, 98, 26, '#c9741f') + tufts(18, 80, 24, '#e39a35') + tufts(14, 64, 20, '#f2bd5c')
 
+const SKULL_PATH = 'M70 62 Q70 16 150 16 Q230 16 230 62 Q230 110 202 140 Q208 192 150 198 Q92 192 98 140 Q70 110 70 62 Z'
+
+// Teschio di mucca: osso chiaro, narici vuote, denti, una crepa; le orbite le danno gli occhi "scheletro"
+const BONE_SKULL = HORNS + `<path d="${SKULL_PATH}" fill="${BONE}" stroke="${BONE_EDGE}" stroke-width="4"/>` +
+  `<path d="M140 150 Q130 168 140 176 Q146 166 140 150 Z M160 150 Q170 168 160 176 Q154 166 160 150 Z" fill="${INK}"/>` +
+  `<path d="M120 186 H180" stroke="${BONE_EDGE}" stroke-width="3"/>` + [126, 138, 150, 162, 174].map(x => `<path d="M${x} 180 V192" stroke="${BONE_EDGE}" stroke-width="2.5"/>`).join('') +
+  `<path d="M150 18 L144 34 L154 44 L148 58" stroke="${BONE_EDGE}" stroke-width="2.5" fill="none"/>`
+
+// Testa zombie: pelle verde marcia, orecchio morso, cuciture sulla fronte, muso spento
+const ZOMBIE_GREEN = '#6d8a58'
+const ZOMBIE_HEAD = `<ellipse cx="56" cy="50" rx="40" ry="18" transform="rotate(-16 56 50)" fill="#4d6a3c"/>` +
+  `<path d="M206 40 Q244 30 282 46 L270 52 L262 46 L256 58 L246 52 Q226 62 206 60 Z" fill="#4d6a3c"/>` + HORNS +
+  `<path d="${SKULL_PATH}" fill="${ZOMBIE_GREEN}"/>` +
+  '<path d="M84 80 Q100 60 118 74 Q112 100 92 104 Z M190 130 Q214 120 210 144 Q196 150 190 130 Z" fill="#4d6a3c"/>' +
+  '<path d="M112 40 L188 46" stroke="#2f2a2a" stroke-width="3"/>' + [118, 134, 150, 166, 182].map(x => `<path d="M${x} 34 l-2 16" stroke="#2f2a2a" stroke-width="2.5"/>`).join('') +
+  `<ellipse cx="150" cy="166" rx="35" ry="21" fill="#a3868e"/><ellipse cx="137" cy="163" rx="9" ry="7" fill="#5e3f4b"/><ellipse cx="163" cy="163" rx="9" ry="7" fill="#5e3f4b"/>`
+
+// Testa pirata: tricorno nero bordato d'oro con teschio e tibie, orecchino d'oro
+const GOLD = '#d4a72c'
+const PIRATE_HEAD = EARS + SKULL + NOSE +
+  `<circle cx="24" cy="64" r="7" fill="none" stroke="${GOLD}" stroke-width="3"/>` +
+  `<path d="M44 40 Q150 -2 256 40 Q246 4 204 -8 Q150 -40 96 -8 Q54 4 44 40 Z" fill="#1d1a1f" stroke="${GOLD}" stroke-width="3" stroke-linejoin="round"/>` +
+  `<path d="M138 0 L162 18 M162 0 L138 18" stroke="${WHITE}" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="2" r="8" fill="${WHITE}"/>` +
+  `<circle cx="147" cy="1" r="2" fill="#1d1a1f"/><circle cx="153" cy="1" r="2" fill="#1d1a1f"/>`
+
 export const HEADS = [
   { id: 'classica', label: 'Classica', head: EARS + HORNS + SKULL + NOSE },
   { id: 'originale', label: 'Originale', head: ORIGINAL },
@@ -120,7 +186,10 @@ export const HEADS = [
   },
   { id: 'hawaii', label: 'Hawaiana', head: EARS + HORNS + SKULL + NOSE + flower(232, 40, '#ff4f9a'), neck: lei() },
   { id: 'cyborg', label: 'Cyborg', head: EARS + HORNS + SKULL + NOSE + DAMAGE },
-  { id: 'leone', label: 'Criniera da leone', head: MANE + EARS + HORNS + SKULL + NOSE }
+  { id: 'leone', label: 'Criniera da leone', head: MANE + EARS + HORNS + SKULL + NOSE },
+  { id: 'scheletro', label: 'Teschio', head: BONE_SKULL },
+  { id: 'zombie', label: 'Zombie', head: ZOMBIE_HEAD },
+  { id: 'pirata', label: 'Pirata', head: PIRATE_HEAD }
 ]
 
 const EYE_WHITES = `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><ellipse cx="176" cy="82" rx="27" ry="33" fill="${WHITE}"/>`
@@ -159,6 +228,22 @@ export const EYES = [
   { id: 'sole', label: 'occhiali da sole', svg: SUNGLASSES },
   { id: 'aviatore', label: 'aviatore a specchio', svg: AVIATOR },
   { id: 'vampiro', label: 'occhialini da vampiro', svg: VAMPIRE },
+  // orbite vuote con una lucina in fondo
+  { id: 'scheletro', label: 'orbite vuote', svg: `<ellipse cx="126" cy="84" rx="26" ry="30" fill="${INK}"/><ellipse cx="176" cy="86" rx="26" ry="30" fill="${INK}"/><circle cx="128" cy="88" r="3.5" fill="#ff5a3c"/><circle cx="174" cy="90" r="3.5" fill="#ff5a3c"/>` },
+  // uno sbarrato con pupilla minuscola, l'altro giallastro a palpebra calata, occhiaie
+  {
+    id: 'zombie', label: 'zombie',
+    svg: '<ellipse cx="126" cy="86" rx="31" ry="37" fill="#3e4f33"/><ellipse cx="176" cy="88" rx="31" ry="37" fill="#3e4f33"/>' +
+      `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="118" cy="90" r="3" fill="${INK}"/>` +
+      `<ellipse cx="176" cy="82" rx="27" ry="33" fill="#e8e3a0"/><circle cx="178" cy="94" r="7" fill="#7a2a2a"/><path d="M146 84 Q176 50 206 84 L206 64 Q176 40 146 64 Z" fill="#4d6a3c"/>`
+  },
+  // un occhio normale, l'altro coperto dalla benda di cuoio con laccio
+  {
+    id: 'pirata', label: 'benda da pirata',
+    svg: `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="131" cy="83" r="5" fill="${INK}"/>` +
+      '<path d="M74 40 L232 112" stroke="#6b4423" stroke-width="5"/>' +
+      '<ellipse cx="176" cy="84" rx="28" ry="32" fill="#5a3a22" stroke="#3a2414" stroke-width="3"/><ellipse cx="176" cy="84" rx="21" ry="25" fill="none" stroke="#8a6040" stroke-width="2" stroke-dasharray="4 3"/>'
+  },
   // un occhio normale, l'altro un'orbita metallica con luce rossa (alone, luce, riflesso)
   {
     id: 'cyborg', label: 'cyborg',
@@ -177,15 +262,17 @@ const haloFilter = ({ width, color, blur }) => '<defs><filter id="cow-halo" filt
   `<feGaussianBlur stdDeviation="${blur}"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
 
 // halo: { width, color, blur } già validati (validHaloWidth/validHaloColor/validHaloBlur); width 0 = senza alone
-export function cowSvg({ head, eyes, rot, halo }) {
+export function cowSvg({ body, head, eyes, rot, halo }) {
+  const b = byId(BODIES, body)
   const h = byId(HEADS, head)
   const e = byId(EYES, eyes)
   const on = halo && halo.width > 0
-  return `<svg viewBox="${VIEWBOX}" xmlns="http://www.w3.org/2000/svg">${on ? haloFilter(halo) : ''}<g${on ? ' filter="url(#cow-halo)"' : ''}>${BODY}${h.neck || ''}` +
+  return `<svg viewBox="${VIEWBOX}" xmlns="http://www.w3.org/2000/svg">${on ? haloFilter(halo) : ''}<g${on ? ' filter="url(#cow-halo)"' : ''}>${b.svg}${h.neck || ''}` +
     `<g transform="rotate(${Number(rot) || 0} ${PIVOT})">${h.head}${e.svg}</g></g></svg>`
 }
 
 // Validazione al confine (URL/localStorage): id sconosciuto → primo del catalogo, rot limitato a ±180
+export const validBody = id => byId(BODIES, id).id
 export const validHead = id => byId(HEADS, id).id
 export const validEyes = id => byId(EYES, id).id
 export function validRot(v) {

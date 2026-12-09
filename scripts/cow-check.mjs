@@ -1,8 +1,8 @@
 // Self-check del catalogo mucca: `npm test`
 import assert from 'node:assert/strict'
-import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
+import { BODIES, HEADS, EYES, validBody, cowSvg, validHead, validEyes, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
 
-for (const list of [HEADS, EYES]) assert.equal(new Set(list.map(x => x.id)).size, list.length, 'id unici')
+for (const list of [BODIES, HEADS, EYES]) assert.equal(new Set(list.map(x => x.id)).size, list.length, 'id unici')
 for (const h of HEADS) {
   assert.ok(h.head, `testa ${h.id} senza parte head`)
   for (const e of EYES) {
@@ -47,4 +47,12 @@ assert.equal(validHaloBlur('-4'), 0)
 assert.equal(validHaloBlur(undefined), 3)
 assert.ok(cowSvg({ head: 'classica', eyes: 'classici', rot: 0, halo: { width: 2, color: '#ff0000', blur: 1 } }).includes('url(#cow-halo)'))
 assert.ok(!cowSvg({ head: 'classica', eyes: 'classici', rot: 0, halo: { width: 0, color: '#ff0000', blur: 1 } }).includes('cow-halo'))
+for (const b of BODIES) {
+  const svg = cowSvg({ body: b.id, head: 'classica', eyes: 'classici', rot: 0 })
+  assert.ok(!/undefined|NaN/.test(svg), `corpo ${b.id}`)
+}
+assert.equal(validBody('drago'), 'classico')
+assert.equal(validBody('pirata'), 'pirata')
+// la gamba di legno sostituisce la zampa destra: la sagoma del pirata non ha più lo zoccolo destro
+assert.ok(!BODIES.find(b => b.id === 'pirata').svg.includes('L482 637'))
 console.log('cow-check ok')
