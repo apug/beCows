@@ -1,6 +1,6 @@
 // Self-check del catalogo mucca: `npm test`
 import assert from 'node:assert/strict'
-import { BODIES, HEADS, EYES, HATS, GLASSES, HORNS, NECKS, validCowParts, validLensColor, validLensAlpha, lensOf, validBody, cowSvg, validHead, validEyes, validHat, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
+import { BODIES, HEADS, EYES, HATS, GLASSES, HORNS, NECKS, validCowParts, validLensColor, validLensAlpha, lensOf, validBody, cowSvg, validHead, validEyes, validHat, validRot, validSize, validTextSize, validBubbleColor, validBorderWidth, validBubbleWidth, validBubbleHeight, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
 
 for (const list of [BODIES, HEADS, EYES, HATS, GLASSES, HORNS, NECKS]) assert.equal(new Set(list.map(x => x.id)).size, list.length, 'id unici')
 for (const h of HEADS) {
@@ -45,6 +45,24 @@ assert.equal(validSize('45'), 45)
 assert.equal(validTextSize('999'), 200)
 assert.equal(validTextSize('1'), 50)
 assert.equal(validTextSize(null), 100)
+// fumetto: bordo e dimensioni al confine
+assert.equal(validBubbleColor('#FF0000'), '#ff0000')
+assert.equal(validBubbleColor('red"/><script>'), '#333')
+assert.equal(validBubbleColor(undefined), '#333')
+assert.equal(validBorderWidth('abc'), 8)
+assert.equal(validBorderWidth('1'), 2)
+assert.equal(validBorderWidth('99'), 20)
+assert.equal(validBorderWidth('14'), 14)
+assert.equal(validBubbleWidth('999'), 360)
+assert.equal(validBubbleWidth('1'), 120)
+assert.equal(validBubbleWidth('280'), 280)
+assert.equal(validBubbleHeight('auto'), 'auto')
+assert.equal(validBubbleHeight(''), 'auto')
+assert.equal(validBubbleHeight(undefined), 'auto')
+assert.equal(validBubbleHeight('200'), 200)
+assert.equal(validBubbleHeight('999'), 400)
+assert.equal(validBubbleHeight('10'), 80)
+assert.equal(validBubbleHeight('abc'), 'auto')
 assert.deepEqual(BUBBLES.map(b => b.id), ['speech', 'thought', 'shout'])
 assert.equal(validStyle('shout'), 'shout')
 assert.equal(validStyle('sussurrato'), 'speech')

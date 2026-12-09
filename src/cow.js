@@ -519,6 +519,14 @@ export const validSize = v => percent(v, DEFAULT_SIZE, 20, 100)
 // dimensione del testo nel fumetto, rispetto all'adattamento automatico
 export const validTextSize = v => percent(v, 100, 50, 200)
 
+// Fumetto: bordo (spessore e colore) e dimensioni (larghezza, altezza minima).
+// Il colore finisce nell'SVG/CSS: solo #rrggbb, come l'alone.
+export const validBubbleColor = v => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '#333'
+export const validBorderWidth = v => percent(v, 8, 2, 20)
+export const validBubbleWidth = v => percent(v, 280, 120, 360)
+// "auto" (default) = nessun minimo; un valore non valido o fuori limite ricade su auto o sui limiti
+export const validBubbleHeight = v => (v === 'auto' || v == null || v === '') ? 'auto' : percent(v, 'auto', 80, 400)
+
 // Alone: spessore assente = automatico (null: acceso solo sugli sfondi scuri), colore solo #rrggbb perché finisce nell'SVG
 export const HALO_AUTO_WIDTH = 3
 export const validHaloWidth = v => (v == null || v === '') ? null : percent(v, null, 0, 10)

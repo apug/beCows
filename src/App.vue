@@ -22,7 +22,7 @@
               </div>
               <div v-if="weatherSvg.front" class="weather" v-html="weatherSvg.front"></div>
               <div class="bubble-slot" :style="{ bottom: bubbleBottom + 'px', transform: 'translateX(' + bubbleDx + 'px)' }">
-                <div class="bubble" :class="style" :style="bubbleStyle"><svg v-if="style === 'shout'" class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon :points="BURST" fill="#fff" stroke="#333" stroke-width="6" vector-effect="non-scaling-stroke"/></svg><span
+                <div class="bubble" :class="style" :style="bubbleStyle"><svg v-if="style === 'shout'" class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon :points="BURST" fill="#fff" :stroke="bordercolor" :stroke-width="borderwidth" vector-effect="non-scaling-stroke"/></svg><span
                   v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
               </div>
             </div>
@@ -63,6 +63,30 @@
         <div class="stepper">
           <input id="textsize" type="range" min="50" max="200" step="10" v-model.number="textsize" @dblclick="textsize = 100">
           <button type="button" class="btn" :disabled="textsize === 100" @click="textsize = 100">100%</button>
+        </div>
+
+        <span class="label" id="bubble-label">Fumetto</span>
+
+        <label for="borderwidth">Spessore bordo: {{ borderwidth }}px</label>
+        <div class="stepper">
+          <input id="borderwidth" type="range" min="2" max="20" step="1" v-model.number="borderwidth" @dblclick="borderwidth = 8">
+          <button type="button" class="btn" :disabled="borderwidth === 8" @click="borderwidth = 8">8</button>
+        </div>
+
+        <label for="bordercolor">Colore bordo</label>
+        <input id="bordercolor" type="color" class="color-input" v-model="bordercolor">
+
+        <label for="bubblewidth">Larghezza: {{ bubblewidth }}px</label>
+        <div class="stepper">
+          <input id="bubblewidth" type="range" min="120" max="360" step="5" v-model.number="bubblewidth" @dblclick="bubblewidth = 280">
+          <button type="button" class="btn" :disabled="bubblewidth === 280" @click="bubblewidth = 280">280</button>
+        </div>
+
+        <label for="bubbleheight">Altezza minima: {{ bubbleheight === 'auto' ? 'auto' : bubbleheight + 'px' }}</label>
+        <div class="stepper">
+          <input id="bubbleheight" type="range" min="80" max="400" step="10"
+                 :value="bubbleheight === 'auto' ? 80 : bubbleheight" @input="bubbleheight = +$event.target.value" @dblclick="bubbleheight = 'auto'">
+          <button type="button" class="btn" :disabled="bubbleheight === 'auto'" @click="bubbleheight = 'auto'">auto</button>
         </div>
 
         <span class="label" id="style-label">Stile</span>
@@ -330,7 +354,7 @@ import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
 import { SKIES, WEATHERS, validSky, validWeather, skyIsDark, weatherLayers } from './weather.js'
 import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt, CATEGORIES } from './objects.js'
-import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, HORNS, NECKS, validRot, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
+import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, HORNS, NECKS, validRot, validTextSize, validBubbleColor, validBorderWidth, validBubbleWidth, validBubbleHeight, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
 const STORAGE_KEY = 'becows'
 // stessa condizione della media query del pannello in basso
@@ -345,7 +369,7 @@ const TABS = [
   { id: 'objects', label: 'Oggetti', icon: 'shapes' }
 ]
 // Param che rendono l'URL la sorgente dello stato
-const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'horns', 'neck', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bg', 'sky', 'weather', 'halo', 'halocolor', 'haloblur']
+const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'horns', 'neck', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bordercolor', 'borderwidth', 'bubblewidth', 'bubbleheight', 'bg', 'sky', 'weather', 'halo', 'halocolor', 'haloblur']
 
 // chiave di sola interfaccia per v-for e selezione: due stelle uguali restano distinte
 let nextKey = 1
@@ -359,9 +383,6 @@ function capture(e) {
     // nessuna cattura: restano i pointermove sul livello oggetti
   }
 }
-// larghezza totale del fumetto (280 + padding + bordo): limita quanto può spostarsi in orizzontale
-const BUBBLE_WIDTH = 336
-
 // Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
   const q = new URLSearchParams(location.search)
@@ -387,6 +408,10 @@ function initialState() {
     // `size` dei link precedenti vale solo senza `obj`
     objects: parseObjects(src.obj, src.size).map(withKey),
     textsize: validTextSize(src.textsize),
+    bordercolor: validBubbleColor(src.bordercolor),
+    borderwidth: validBorderWidth(src.borderwidth),
+    bubblewidth: validBubbleWidth(src.bubblewidth),
+    bubbleheight: validBubbleHeight(src.bubbleheight),
     bg: validBg(src.bg),
     sky: validSky(src.sky),
     weather: validWeather(src.weather),
@@ -508,7 +533,9 @@ export default {
     },
     // il fumetto si sposta verso la mucca finché resta nello stage; il resto lo fa la coda
     bubbleDx: function () {
-      const room = (360 - BUBBLE_WIDTH) / 2
+      // larghezza totale (larghezza + 2·padding + 2·bordo): limita lo spostamento orizzontale
+      const w = this.bubblewidth + 2 * 20 + 2 * this.borderwidth
+      const room = (360 - w) / 2
       return Math.max(-room, Math.min(room, this.cow.x - 180))
     },
     bubbleStyle: function () {
@@ -517,7 +544,20 @@ export default {
       // l'urlo corto è più grande; sui testi lunghi uscirebbe dallo stage
       const shout = this.style === 'shout' && n <= 60 ? 1.4 : 1
       const tail = Math.max(-140, Math.min(120, this.cow.x - 180 - this.bubbleDx))
-      return { fontSize: auto * shout * this.textsize / 100 + 'rem', '--tail-dx': tail + 'px' }
+      return {
+        fontSize: auto * shout * this.textsize / 100 + 'rem',
+        // larghezza unica per i tre stili; altezza minima (cresce col testo)
+        width: this.bubblewidth + 'px',
+        minHeight: this.bubbleheight === 'auto' ? 'auto' : this.bubbleheight + 'px',
+        // urlato: niente bordo CSS (lo dà il poligono BURST con stroke inline)
+        border: this.style === 'shout' ? '0' : `${this.borderwidth}px solid ${this.bordercolor}`,
+        '--tail-dx': tail + 'px',
+        // coda: colore = bordo, contorno = spessore del bordo (triangoli scuro/bianco)
+        '--tail-color': this.bordercolor,
+        '--tail-bw': this.borderwidth + 'px',
+        '--tail-t1': (16 + this.borderwidth) + 'px',
+        '--tail-t2': '16px'
+      }
     },
     query: function () {
       const q = new URLSearchParams()
@@ -539,6 +579,10 @@ export default {
       const obj = serializeObjects(this.objects)
       if (obj) q.set('obj', obj)
       if (this.textsize !== 100) q.set('textsize', this.textsize)
+      if (this.borderwidth !== 8) q.set('borderwidth', this.borderwidth)
+      if (this.bordercolor !== '#333') q.set('bordercolor', this.bordercolor)
+      if (this.bubblewidth !== 280) q.set('bubblewidth', this.bubblewidth)
+      if (this.bubbleheight !== 'auto') q.set('bubbleheight', this.bubbleheight)
       if (this.bg !== BACKGROUNDS[0].id) q.set('bg', this.bg)
       if (this.sky !== SKIES[0].id) q.set('sky', this.sky)
       if (this.weather !== WEATHERS[0].id) q.set('weather', this.weather)
@@ -754,6 +798,10 @@ export default {
         rot: this.rot,
         obj: serializeObjects(this.objects),
         textsize: this.textsize,
+        bordercolor: this.bordercolor,
+        borderwidth: this.borderwidth,
+        bubblewidth: this.bubblewidth,
+        bubbleheight: this.bubbleheight,
         bg: this.bg,
         sky: this.sky,
         weather: this.weather,
@@ -1350,16 +1398,16 @@ div.shout {
 }
 
 div.shout:before {
-  left: 165px;
-  bottom: -42px;
-  border: 25px solid;
-  border-color: #333 transparent transparent #333;
+  left: 50%;
+  bottom: calc(-1 * var(--tail-t1, 25px));
+  border: var(--tail-t1, 25px) solid;
+  border-color: var(--tail-color, #333) transparent transparent var(--tail-color, #333);
 }
 
 div.shout:after {
-  left: 173px;
-  bottom: -22px;
-  border: 15px solid;
+  left: 50%;
+  bottom: calc(-1 * var(--tail-t2, 15px));
+  border: var(--tail-t2, 15px) solid;
   border-color: #fff transparent transparent #fff;
 }
 
@@ -1374,27 +1422,27 @@ div.bubble:after {
 }
 
 div.speech:before {
-  left: 170px;
-  bottom: -50px;
-  border: 25px solid;
-  border-color: #333 transparent transparent #333;
+  left: 50%;
+  bottom: calc(-1 * var(--tail-t1, 25px));
+  border: var(--tail-t1, 25px) solid;
+  border-color: var(--tail-color, #333) transparent transparent var(--tail-color, #333);
 }
 
 div.speech:after {
-  left: 178px;
-  bottom: -30px;
-  border: 15px solid;
+  left: 50%;
+  bottom: calc(-1 * var(--tail-t2, 15px));
+  border: var(--tail-t2, 15px) solid;
   border-color: #fff transparent transparent #fff;
 }
 
 div.thought:before,
 div.thought:after {
-  left: 120px;
+  left: calc(50% - 20px);
   bottom: -35px;
   width: 40px;
   height: 40px;
   background-color: #fff;
-  border: 8px solid #333;
+  border: var(--tail-bw, 8px) solid var(--tail-color, #333);
   -webkit-border-radius: 28px;
   -moz-border-radius: 28px;
   border-radius: 28px;
@@ -1403,7 +1451,7 @@ div.thought:after {
 div.thought:after {
   width: 20px;
   height: 20px;
-  left: 120px;
+  left: calc(50% - 10px);
   bottom: -50px;
   -webkit-border-radius: 18px;
   -moz-border-radius: 18px;
