@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { SKIES, WEATHERS, validSky, validWeather, skyIsDark, weatherLayers } from '../src/weather.js'
 
-assert.deepEqual(SKIES.map(s => s.id), ['come', 'poche', 'nuvoloso', 'coperto', 'temporale'])
-assert.deepEqual(WEATHERS.map(w => w.id), ['nessuno', 'pioggia', 'acquazzone', 'neve', 'nebbia'])
+assert.deepEqual(SKIES.map(s => s.id), ['come', 'poche', 'nuvoloso', 'coperto', 'temporale', 'temporale-animato'])
+assert.deepEqual(WEATHERS.map(w => w.id), ['nessuno', 'pioggia', 'acquazzone', 'neve', 'nebbia', 'pioggia-animata', 'acquazzone-animato', 'neve-animata'])
 
 // default = nessuno strato: la scena resta identica allo sfondo
 assert.deepEqual(weatherLayers({ sky: 'come', weather: 'nessuno' }), { back: '', front: '' })
@@ -28,7 +28,7 @@ assert.equal(validSky('temporale'), 'temporale')
 assert.equal(validSky('tornado'), 'come')
 assert.equal(validWeather('grandine'), 'nessuno')
 assert.equal(validWeather(undefined), 'nessuno')
-assert.deepEqual(SKIES.filter(s => skyIsDark(s.id)).map(s => s.id), ['temporale'])
+assert.deepEqual(SKIES.filter(s => skyIsDark(s.id)).map(s => s.id), ['temporale', 'temporale-animato'])
 
 assert.ok(!readFileSync(new URL('../src/weather.js', import.meta.url), 'utf8').includes('Math.random('), 'posizioni casuali')
 console.log('weather-check ok')

@@ -8,13 +8,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",
-    "test": "node scripts/cow-check.mjs && node scripts/backgrounds-check.mjs && node scripts/objects-check.mjs && node scripts/weather-check.mjs && node scripts/bubble-check.mjs"
+    "test": "node scripts/cow-check.mjs && node scripts/backgrounds-check.mjs && node scripts/objects-check.mjs && node scripts/weather-check.mjs && node scripts/bubble-check.mjs && node scripts/anim-check.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^1.2.36",
     "@fortawesome/free-regular-svg-icons": "^5.15.4",
     "@fortawesome/free-solid-svg-icons": "^5.15.4",
     "@fortawesome/vue-fontawesome": "^3.0.8",
+    "gifenc": "^1.0.3",
     "html-to-image": "^1.11.13",
     "vue": "^3.5.13"
   },

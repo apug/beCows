@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { BACKGROUNDS, validBg } from '../src/backgrounds.js'
 
-assert.deepEqual(BACKGROUNDS.map(b => b.id), ['prato', 'notte', 'spiaggia', 'surf', 'tramonto', 'matrix', 'acqua', 'baita', 'neve', 'citta', 'villaggio'])
+assert.deepEqual(BACKGROUNDS.map(b => b.id), ['prato', 'notte', 'spiaggia', 'surf', 'tramonto', 'matrix', 'acqua', 'baita', 'neve', 'citta', 'villaggio', 'matrix-animato'])
 for (const b of BACKGROUNDS) {
   assert.ok(b.label, `${b.id} senza nome`)
   assert.ok(b.svg || b.className, `${b.id} senza disegno`)
@@ -13,7 +13,7 @@ for (const b of BACKGROUNDS) {
     assert.ok(!/&(?!amp;|lt;|gt;)/.test(b.svg), `${b.id} con & non codificata`)
   }
 }
-assert.deepEqual(BACKGROUNDS.filter(b => b.dark).map(b => b.id), ['notte', 'matrix'])
+assert.deepEqual(BACKGROUNDS.filter(b => b.dark).map(b => b.id), ['notte', 'matrix', 'matrix-animato'])
 assert.equal(validBg('matrix'), 'matrix')
 assert.equal(validBg('citta'), 'citta')
 assert.equal(validBg('villaggio'), 'villaggio')

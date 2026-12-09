@@ -27,7 +27,8 @@ export const SKIES = [
       .map(([x, y, s], i) => cloud(x, y, s, i % 2 ? '#e8edf2' : '#fff')).join('')
   },
   { id: 'coperto', label: 'coperto', back: veil('#2a3038', 0.15) + bank('#9aa4ad', '#b8c0c8') },
-  { id: 'temporale', label: 'temporale', dark: true, back: veil('#0c1018', 0.35) + bank('#3e4653', '#545d6b') }
+  { id: 'temporale', label: 'temporale', dark: true, back: veil('#0c1018', 0.35) + bank('#3e4653', '#545d6b') },
+  { id: 'temporale-animato', label: 'temporale animato', dark: true, back: veil('#0c1018', 0.35) + bank('#3e4653', '#545d6b'), tracks: [{ layer: 'front', flash: true }] }
 ]
 
 // Gocce: trattini inclinati verso sinistra, posizioni dalla stessa formula modulare delle stelle
@@ -55,18 +56,37 @@ const fog = '<defs><linearGradient id="wx-fog" x1="0" y1="0" x2="0" y2="1"><stop
   veil('#fff', 0.06) +
   [[180, 160], [300, 200], [400, 180], [480, 200]].map(([y, h]) => `<rect y="${y}" width="${W}" height="${h}" fill="url(#wx-fog)" opacity="0.5"/>`).join('')
 
+// Tessere periodiche per le voci animate (src/anim.js): posizioni modulo la tessera, così le copie combaciano
+const dropTile = (n, len, width, color, opacity) => `<g stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}">` +
+  Array.from({ length: n }, (_, i) => `<path d="M${(i * 89) % W} ${(i * 53) % H} l${-len * 0.28} ${len}"/>`).join('') + '</g>'
+const flakeTile = (n, r, seed) => '<g fill="#fff" opacity="0.9">' +
+  Array.from({ length: n }, (_, i) => `<circle cx="${(i * 71 + seed) % W}" cy="${(i * 113 + seed) % 320}" r="${r}"/>`).join('') + '</g>'
+
 export const WEATHERS = [
   { id: 'nessuno', label: 'nessuno', back: '', front: '' },
   { id: 'pioggia', label: 'pioggia leggera', back: '', front: drops(70, 16, 2, '#eef5ff', 0.85) },
   { id: 'acquazzone', label: 'acquazzone', back: veil('#1a2230', 0.12), front: drops(140, 26, 2, '#b9d3f0', 0.55) + splashes },
   { id: 'neve', label: 'neve', back: '', front: flakes },
-  { id: 'nebbia', label: 'nebbia', back: '', front: fog }
+  { id: 'nebbia', label: 'nebbia', back: '', front: fog },
+  // gocce in diagonale: dx = -W per ciclo con dy = 2H (pendenza ~0.28 come il disegno)
+  { id: 'pioggia-animata', label: 'pioggia leggera animata', back: '', front: '', tracks: [{ layer: 'front', tile: dropTile(70, 16, 2, '#eef5ff', 0.85), w: W, h: H, dx: -W, dy: 2 * H }] },
+  { id: 'acquazzone-animato', label: 'acquazzone animato', back: veil('#1a2230', 0.12), front: splashes, tracks: [{ layer: 'front', tile: dropTile(140, 26, 2, '#b9d3f0', 0.55), w: W, h: H, dx: -W, dy: 3 * H }] },
+  // fiocchi grandi più veloci di quelli piccoli: tessere alte 320
+  {
+    id: 'neve-animata', label: 'neve animata', back: '', front: '', tracks: [
+      { layer: 'front', tile: flakeTile(30, 1.5, 0), w: W, h: 320, dx: 0, dy: 320 },
+      { layer: 'front', tile: flakeTile(16, 4, 37), w: W, h: 320, dx: 0, dy: 640 }
+    ]
+  }
 ]
 
 const byId = (list, id) => list.find(x => x.id === id) || list[0]
 
 export const validSky = v => byId(SKIES, v).id
 export const validWeather = v => byId(WEATHERS, v).id
+
+// Tracce animate di cielo e meteo; vuoto per le voci statiche
+export const weatherTracks = ({ sky, weather }) => [...(byId(SKIES, sky).tracks || []), ...(byId(WEATHERS, weather).tracks || [])]
 
 export const skyIsDark = sky => !!byId(SKIES, sky).dark
 

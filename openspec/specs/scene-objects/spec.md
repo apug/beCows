@@ -265,9 +265,9 @@ malformato SHALL NOT causare errori visibili.
 
 La scheda Scenografia SHALL offrire la scelta dello sfondo tra: prato, notte
 stellata, spiaggia tropicale, surf, tramonto in montagna, Matrix, sott'acqua, baita,
-neve, città, villaggio di campagna, tramite due frecce a scorrimento circolare con
+neve, città, villaggio di campagna, Matrix animato, tramite due frecce a scorrimento circolare con
 il nome dello sfondo corrente visibile tra le due. Ogni sfondo SHALL essere un
-disegno vettoriale statico che riempie lo stage 360×640, identico a ogni render e
+disegno vettoriale, statico salvo Matrix animato (capability `scene-animations`), che riempie lo stage 360×640, identico a ogni render e
 nel PNG esportato; i soggetti SHALL stare ai lati o in alto, lasciando visibile la
 mucca al centro. Un id sconosciuto o assente SHALL valere come prato (default).
 

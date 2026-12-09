@@ -7,8 +7,11 @@
             <h1 v-if="title" class="title">{{ title }}</h1>
             <div class="stage" ref="stage" :style="{ '--k': scale }">
               <div class="background" :class="background.className" v-html="background.svg || ''"></div>
+              <!-- tracce animate (src/anim.js): stile inline per istante, così la GIF è uguale alla vista -->
+              <div v-for="tr in tracksOf('bg')" :key="tr.key" class="weather anim" :style="trackStyle(tr, t)" v-html="tr.svg"></div>
               <!-- meteo: dietro gli oggetti le nuvole, davanti pioggia, neve e nebbia; mai sopra il fumetto -->
               <div v-if="weatherSvg.back" class="weather" v-html="weatherSvg.back"></div>
+              <div v-for="tr in tracksOf('back')" :key="tr.key" class="weather anim" :style="trackStyle(tr, t)" v-html="tr.svg"></div>
               <!-- oggetti dal fondo al davanti; cornice e maniglia (.sel-ui) restano fuori dal PNG -->
               <div class="objects" @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp">
                 <div v-for="o in objects" :key="o.key" class="obj" :data-key="o.key" :style="objStyle(o)"
@@ -21,6 +24,7 @@
                 </div>
               </div>
               <div v-if="weatherSvg.front" class="weather" v-html="weatherSvg.front"></div>
+              <div v-for="tr in tracksOf('front')" :key="tr.key" class="weather anim" :style="trackStyle(tr, t)" v-html="tr.svg"></div>
               <!-- fumetto: posizione libera relativa alla mucca; contorno del parlato, bollicine e coda in SVG
                    (colori come attributi: l'export PNG non copia il CSS dentro l'SVG) -->
               <div class="bubble-slot">
@@ -344,6 +348,11 @@
           <font-awesome-icon icon="download"></font-awesome-icon>
           Scarica PNG
         </button>
+
+        <button v-if="tracks.length" type="button" class="btn btn-primary" @click="exportGif()" :disabled="exporting">
+          <font-awesome-icon icon="download"></font-awesome-icon>
+          {{ gifProgress === null ? 'Scarica GIF' : 'GIF ' + gifProgress + '%' }}
+        </button>
       </div>
     </aside>
 
@@ -374,9 +383,11 @@
 </template>
 
 <script>
-import { toPng } from 'html-to-image'
+import { toPng, toCanvas, getFontEmbedCSS } from 'html-to-image'
+import { GIFEncoder, quantize, applyPalette } from 'gifenc'
+import { LOOP, FRAMES, FPS, trackSvg, trackStyle } from './anim.js'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
-import { SKIES, WEATHERS, validSky, validWeather, skyIsDark, weatherLayers } from './weather.js'
+import { SKIES, WEATHERS, validSky, validWeather, skyIsDark, weatherLayers, weatherTracks } from './weather.js'
 import { mouthPoint, tailGeometry, clampRect, parseBubble, serializeBubble, speechPath, alongTail, TAILS, validTail } from './bubble.js'
 import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt, CATEGORIES } from './objects.js'
 import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, HORNS, NECKS, validRot, validTextSize, validBubbleColor, validBorderWidth, validBubbleWidth, validBubbleHeight, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
@@ -464,6 +475,9 @@ export default {
       BUBBLES,
       BURST,
       TAILS,
+      // istante del ciclo delle animazioni (ms); avanza solo se ci sono tracce e il movimento non è ridotto
+      t: 0,
+      gifProgress: null,
       // misure del fumetto (px dello stage), aggiornate da un ResizeObserver
       bubbleSize: { w: 0, h: 0 },
       BACKGROUNDS,
@@ -503,6 +517,11 @@ export default {
       return cowSvg({ body: this.body, head: this.head, eyes: this.eyes, hat: this.hat, glasses: this.glasses, horns: this.horns, neck: this.neck, lens: { color: this.lenscolor, alpha: this.lensalpha }, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
     },
     // spessore automatico (null): alone solo sugli sfondi scuri, per staccare il nero della mucca
+    // tracce animate di sfondo, cielo e meteo, con l'SVG delle tessere già costruito
+    tracks: function () {
+      return [...(this.background.tracks || []), ...weatherTracks({ sky: this.sky, weather: this.weather })]
+        .map((tr, i) => ({ ...tr, key: i, svg: trackSvg(tr) }))
+    },
     weatherSvg: function () {
       return weatherLayers({ sky: this.sky, weather: this.weather })
     },
@@ -654,6 +673,9 @@ export default {
     accOpen: function (open) {
       if (!open && this.popover === 'lens') this.popover = null
     },
+    tracks: function () {
+      this.syncClock()
+    },
     // durante un gesto si salva solo alla fine (onPointerUp)
     query: function () {
       if (!this.gesture) this.persist()
@@ -672,6 +694,8 @@ export default {
     this.bubbleObserver = new ResizeObserver(measure)
     this.bubbleObserver.observe(this.$refs.bubble)
     measure()
+    this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    this.syncClock()
     this.onKeydown = (e) => {
       if ((e.key === 'Delete' || e.key === 'Backspace') && this.selectedObject && e.target.closest?.('.objects, .layers')) {
         e.preventDefault()
@@ -692,11 +716,31 @@ export default {
   },
   beforeUnmount: function () {
     this.resizeObserver.disconnect()
+    cancelAnimationFrame(this.raf)
     document.removeEventListener('keydown', this.onKeydown)
     document.removeEventListener('pointerdown', this.onPointerdown)
     this.writeUrl()
   },
   methods: {
+    trackStyle,
+    tracksOf: function (layer) {
+      return this.tracks.filter(tr => tr.layer === layer)
+    },
+    // orologio delle animazioni: gira solo con tracce, movimento non ridotto e nessun export in corso
+    syncClock: function () {
+      cancelAnimationFrame(this.raf)
+      this.raf = null
+      if (!this.tracks.length || this.reducedMotion?.matches || this.gifProgress !== null) {
+        this.t = 0
+        return
+      }
+      const t0 = performance.now() - this.t
+      const tick = now => {
+        this.t = (now - t0) % LOOP
+        this.raf = requestAnimationFrame(tick)
+      }
+      this.raf = requestAnimationFrame(tick)
+    },
     fit: function () {
       const v = this.$refs.viewport
       this.exportHeight = this.$refs.exportNode.offsetHeight
@@ -902,8 +946,44 @@ export default {
         setTimeout(() => { this.copied = false }, 1500)
       })
     },
+    // GIF di un ciclo: un render di html-to-image per fotogramma, palette a 256 colori per fotogramma
+    exportGif: async function () {
+      this.exporting = true
+      this.gifProgress = 0
+      this.syncClock()
+      const node = this.$refs.exportNode
+      const filter = n => !n.classList?.contains('sel-ui')
+      try {
+        const fontEmbedCSS = await getFontEmbedCSS(node)
+        const gif = GIFEncoder()
+        for (let i = 0; i < FRAMES; i++) {
+          this.t = i * LOOP / FRAMES
+          await this.$nextTick()
+          const canvas = await toCanvas(node, { pixelRatio: 1, filter, fontEmbedCSS })
+          const { data, width, height } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
+          const palette = quantize(data, 256)
+          gif.writeFrame(applyPalette(data, palette), width, height, { palette, delay: 1000 / FPS, repeat: 0 })
+          this.gifProgress = Math.round((i + 1) * 100 / FRAMES)
+        }
+        gif.finish()
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(new Blob([gif.bytes()], { type: 'image/gif' }))
+        a.download = 'cow.gif'
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      } finally {
+        this.exporting = false
+        this.gifProgress = null
+        this.t = 0
+        this.syncClock()
+      }
+    },
     exportPng: async function () {
       this.exporting = true
+      // il PNG è il primo fotogramma delle animazioni
+      cancelAnimationFrame(this.raf)
+      this.t = 0
+      await this.$nextTick()
       try {
         const a = document.createElement('a')
         a.href = await toPng(this.$refs.exportNode, { pixelRatio: 2, filter: n => !n.classList?.contains('sel-ui') })
@@ -911,6 +991,7 @@ export default {
         a.click()
       } finally {
         this.exporting = false
+        this.syncClock()
       }
     }
   }
@@ -992,6 +1073,11 @@ body {
 
 .weather svg {
   display: block;
+}
+
+/* tracce animate: il div scorre e le copie della tessera fuori dal suo box devono restare visibili (taglia lo stage) */
+.weather.anim {
+  overflow: visible;
 }
 
 

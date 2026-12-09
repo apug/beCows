@@ -62,16 +62,25 @@ const tramonto = svg(sky('bg-sunset', [[0, '#4b2a6e'], [0.35, '#d9536b'], [0.65,
 
 // Colonne di caratteri ASCII; lo style batte la regola globale sul font
 const GLYPHS = '01<>[]{}#$%&*+=?/\\ABCDEFXYZ9753'
-const matrix = svg('<rect width="360" height="640" fill="#020a04"/>' +
+// wrap: y modulo 640 per la tessera animata; cols: quali colonne disegnare
+const matrixGlyphs = (wrap = false, cols = () => true) =>
   Array.from({ length: 20 }, (_, c) => {
+    if (!cols(c)) return ''
     const start = (c * 137) % 260 - 60
     const length = 14 + (c * 7) % 22
     return Array.from({ length }, (_, r) => {
       const glyph = GLYPHS[(c * 31 + r * 17) % GLYPHS.length].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
       const head = r === length - 1
-      return `<text x="${c * 18 + 4}" y="${start + r * 18 + (c % 3) * 120}" style="font-family:monospace" font-size="15" fill="${head ? '#d8ffe0' : '#27e05a'}" opacity="${head ? 1 : ((r + 1) / length).toFixed(2)}">${glyph}</text>`
+      return `<text x="${c * 18 + 4}" y="${wrap ? ((start + r * 18 + (c % 3) * 120) % 640 + 640) % 640 : start + r * 18 + (c % 3) * 120}" style="font-family:monospace" font-size="15" fill="${head ? '#d8ffe0' : '#27e05a'}" opacity="${head ? 1 : ((r + 1) / length).toFixed(2)}">${glyph}</text>`
     }).join('')
-  }).join(''))
+  }).join('')
+const MATRIX_BG = '<rect width="360" height="640" fill="#020a04"/>'
+const matrix = svg(MATRIX_BG + matrixGlyphs())
+// colonne pari lente, dispari veloci (tessere 360×640, src/anim.js)
+const matrixTracks = [
+  { layer: 'bg', tile: matrixGlyphs(true, c => c % 2 === 0), w: 360, h: 640, dx: 0, dy: 640 },
+  { layer: 'bg', tile: matrixGlyphs(true, c => c % 2 === 1), w: 360, h: 640, dx: 0, dy: 1280 }
+]
 
 const fish = (x, y, s, color, dir = 1) => `<g transform="translate(${x} ${y}) scale(${s * dir} ${s})"><path d="M-18 0 L-34 -13 L-34 13 Z" fill="${color}"/><ellipse rx="22" ry="14" fill="${color}"/><circle cx="10" cy="-3" r="4" fill="#fff"/><circle cx="11" cy="-3" r="2" fill="#1b1418"/></g>`
 const weed = (x, h, color) => `<path d="M${x} 640 q-18 ${-h / 4} 0 ${-h / 2} t0 ${-h / 2}" stroke="${color}" stroke-width="10" fill="none" stroke-linecap="round"/>`
@@ -167,7 +176,8 @@ export const BACKGROUNDS = [
   { id: 'baita', label: 'Baita', svg: baita },
   { id: 'neve', label: 'Neve', svg: neve },
   { id: 'citta', label: 'Città', svg: citta },
-  { id: 'villaggio', label: 'Villaggio di campagna', svg: villaggio }
+  { id: 'villaggio', label: 'Villaggio di campagna', svg: villaggio },
+  { id: 'matrix-animato', label: 'Matrix animato', dark: true, svg: svg(MATRIX_BG), tracks: matrixTracks }
 ]
 
 // Validazione al confine: id sconosciuto o assente → prato

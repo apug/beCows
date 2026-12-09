@@ -75,11 +75,15 @@ npm test
 - Dimensione del testo del fumetto dal 50% al 200%
 - Sfondo con le frecce ◀ ▶: prato, notte stellata, spiaggia tropicale, surf (onde alte e tavola), tramonto
   in montagna, Matrix, sott'acqua, baita con caminetto,
-  neve (abeti e pupazzo di neve), città, villaggio di campagna
+  neve (abeti e pupazzo di neve), città, villaggio di campagna, Matrix animato
 - Cielo e meteo su qualunque sfondo (scheda Scenografia): cielo com'è, poche nuvole, nuvoloso,
   coperto, temporale; pioggia leggera, acquazzone, neve, nebbia. Le nuvole stanno dietro la mucca,
   pioggia, neve e nebbia davanti; il fumetto resta sopra. Col temporale
   l'alone automatico si accende
+- Voci animate, accanto alle statiche: temporale animato (lampi), pioggia leggera animata, acquazzone
+  animato, neve animata, Matrix animato. Ciclo di 4 secondi; ferme se il sistema chiede movimento ridotto.
+  Con almeno una voce animata compare "Scarica GIF" (un ciclo, 10 fotogrammi al secondo, in loop);
+  il PNG mostra il primo fotogramma
 - Nel fumetto ogni "cow"/"cows" è scritto in rosso
 - Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&horns=…&neck=…&rot=…&obj=…&textsize=…&bordercolor=…&borderwidth=…&bubblewidth=…&bubbleheight=…&bg=…&sky=…&weather=…&bubble=…&tail=…`
   (`obj` = oggetti dal fondo al davanti, `id.x.y.scala.rotazione.specchio` separati da `~`),

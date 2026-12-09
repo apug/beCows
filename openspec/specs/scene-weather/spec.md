@@ -11,8 +11,12 @@ sono oggetti dell'archivio (vedi la capability `scene-objects`).
 ### Requirement: Scelta di cielo e meteo
 
 La scheda Scenografia SHALL offrire, sotto la scelta dello sfondo:
-- il **cielo** tra: com'è, poche nuvole, nuvoloso, coperto, temporale;
-- il **meteo** tra: nessuno, pioggia leggera, acquazzone, neve, nebbia.
+- il **cielo** tra: com'è, poche nuvole, nuvoloso, coperto, temporale, temporale animato;
+- il **meteo** tra: nessuno, pioggia leggera, acquazzone, neve, nebbia, pioggia leggera
+  animata, acquazzone animato, neve animata.
+
+Le voci animate SHALL essere varianti distinte da quelle statiche, che restano
+invariate (vedi la capability `scene-animations`).
 
 Cielo e meteo SHALL usare due frecce a scorrimento circolare con il nome corrente
 visibile. I default SHALL essere "com'è" e "nessuno", che lasciano la scena
