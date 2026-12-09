@@ -74,8 +74,35 @@ const fog = '<defs><linearGradient id="wx-fog" x1="0" y1="0" x2="0" y2="1"><stop
   [[180, 160], [300, 200], [400, 180], [480, 200]].map(([y, h]) => `<rect y="${y}" width="${W}" height="${h}" fill="url(#wx-fog)" opacity="0.5"/>`).join('')
 
 // Tessere periodiche per le voci animate (src/anim.js): posizioni modulo la tessera, così le copie combaciano
-const dropTile = (n, len, width, color, opacity) => `<g stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}">` +
-  Array.from({ length: n }, (_, i) => `<path d="M${(i * 89) % W} ${(i * 53) % H} l${-len * 0.28} ${len}"/>`).join('') + '</g>'
+// Generatore pseudocasuale con seme fisso (mulberry32): gocce sparse senza reticoli, sempre uguali a ogni render
+const rng = seed => () => {
+  seed = (seed + 0x6D2B79F5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+// Gocce di uno strato di profondità: inclinate come il loro moto (dx/dy) più un piccolo scarto, lunghezze diverse
+const dropTile = ({ n, len, width, color, opacity, dx, dy, seed }) => {
+  const r = rng(seed)
+  const slope = dx / dy
+  return `<g stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}">` +
+    Array.from({ length: n }, () => {
+      const l = len * (0.6 + 0.8 * r())
+      const k = slope + (r() - 0.5) * 0.08
+      return `<path d="M${(r() * W).toFixed(1)} ${(r() * H).toFixed(1)} l${(k * l).toFixed(1)} ${l.toFixed(1)}"/>`
+    }).join('') + '</g>'
+}
+// Tre strati: lontano (lento, sottile, quasi verticale), medio, vicino (veloce, lungo, più inclinato)
+const rainTracks = (density, color, opacity, scale) => [
+  { n: 40, len: 10, width: 1, op: 0.6, dx: -W, dy: 4 * H, seed: 11 },
+  { n: 28, len: 16, width: 1.6, op: 0.85, dx: -W, dy: 3 * H, seed: 23 },
+  { n: 14, len: 24, width: 2.2, op: 1, dx: -W, dy: 2 * H, seed: 37 }
+].map(d => {
+  const dx = d.dx
+  // acquazzone più veloce di un ciclo intero: dy resta multiplo di H
+  const dy = d.dy + (scale > 1 ? H : 0)
+  return { layer: 'front', tile: dropTile({ n: Math.round(d.n * density), len: d.len * scale, width: d.width, color, opacity: (d.op * opacity).toFixed(2), dx, dy, seed: d.seed }), w: W, h: H, dx, dy }
+})
 const flakeTile = (n, r, seed) => '<g fill="#fff" opacity="0.9">' +
   Array.from({ length: n }, (_, i) => `<circle cx="${(i * 71 + seed) % W}" cy="${(i * 113 + seed) % 320}" r="${r}"/>`).join('') + '</g>'
 
@@ -86,8 +113,8 @@ export const WEATHERS = [
   { id: 'neve', label: 'neve', back: '', front: flakes },
   { id: 'nebbia', label: 'nebbia', back: '', front: fog },
   // gocce in diagonale: dx = -W per ciclo con dy = 2H (pendenza ~0.28 come il disegno)
-  { id: 'pioggia-animata', label: 'pioggia leggera animata', back: '', front: '', tracks: [{ layer: 'front', tile: dropTile(70, 16, 2, '#eef5ff', 0.85), w: W, h: H, dx: -W, dy: 2 * H }] },
-  { id: 'acquazzone-animato', label: 'acquazzone animato', back: veil('#1a2230', 0.12), front: splashes, tracks: [{ layer: 'front', tile: dropTile(140, 26, 2, '#b9d3f0', 0.55), w: W, h: H, dx: -W, dy: 3 * H }] },
+  { id: 'pioggia-animata', label: 'pioggia leggera animata', back: '', front: '', tracks: rainTracks(1, '#eef5ff', 0.85, 1) },
+  { id: 'acquazzone-animato', label: 'acquazzone animato', back: veil('#1a2230', 0.12), front: splashes, tracks: rainTracks(2, '#b9d3f0', 0.6, 1.5) },
   // fiocchi grandi più veloci di quelli piccoli: tessere alte 320
   {
     id: 'neve-animata', label: 'neve animata', back: '', front: '', tracks: [
