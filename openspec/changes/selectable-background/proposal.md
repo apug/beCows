@@ -16,7 +16,7 @@ stesse frecce già usate per testa e occhi.
   compresi "Notte di Natale", "Natale in casa", slitta, calze e lampada.
 - **BREAKING**: i param URL `far`, `mid`, `near`, `props` e `scene` sono ignorati.
   Il nuovo param è `bg`.
-- Sugli sfondi scuri la mucca ha un contorno chiaro che la stacca dal fondo.
+- Sugli sfondi scuri la mucca ha un alone chiaro che la stacca dal fondo (spessore, colore e sfocatura configurabili in `cow-customization`).
 - Non-goal: animazioni, immagini caricate dall'utente, composizione a livelli,
   decorazioni stagionali.
 

@@ -16,9 +16,12 @@ dopo con più controlli nel pannello da riorganizzare.
   cyborg (abrasioni che mostrano il metallo), criniera da leone.
   Una testa può avere una parte "collo" (la collana) che resta ferma quando la
   testa ruota.
-- Otto tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a
-  cuore, occhiali da sole stile Matrix, cyborg con un occhio a luce rossa), indipendenti dalla testa, scelti nel pannello con frecce ◀ ▶ che
+- Undici tipi di occhi (classici, sorpresi, assonnati, strabici, arrabbiati, a
+  cuore, occhiali da sole stile Matrix, cyborg con un occhio a luce rossa,
+  occhiali da sole neri, aviatore a specchio, occhialini da vampiro), indipendenti dalla testa, scelti nel pannello con frecce ◀ ▶ che
   scorrono la lista in modo circolare.
+- Alone attorno alla mucca con spessore (automatico: solo sugli sfondi scuri),
+  colore e sfocatura regolabili, incluso nel PNG.
 - Rotazione della testa da −180° a +180°: occhi e accessori ruotano con la
   testa, corpo e collo restano fermi.
 - La scelta del colore (Classica, Bruna, Rosa) viene rimossa. **BREAKING**: il

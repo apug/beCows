@@ -11,7 +11,7 @@
                 <div class="bubble" :class="style" :style="bubbleStyle"><svg v-if="style === 'shout'" class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon :points="BURST" fill="#fff" stroke="#333" stroke-width="6" vector-effect="non-scaling-stroke"/></svg><span
                   v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
               </div>
-              <div class="cow" :class="{ 'on-dark': background.dark }" :style="{ '--cow-width': cowWidth + 'px' }" v-html="cowMarkup"></div>
+              <div class="cow" :style="{ '--cow-width': cowWidth + 'px' }" v-html="cowMarkup"></div>
             </div>
           </div>
         </div>
@@ -101,6 +101,21 @@
           <input id="size" type="range" min="20" max="100" step="5" v-model.number="size" @dblclick="size = DEFAULT_SIZE">
           <button type="button" class="btn" :disabled="size === DEFAULT_SIZE" @click="size = DEFAULT_SIZE">{{ DEFAULT_SIZE }}%</button>
         </div>
+
+        <label for="halo">Spessore alone: {{ halo === null ? 'auto (' + haloWidth + ')' : halo }}</label>
+        <div class="stepper">
+          <input id="halo" type="range" min="0" max="10" step="1" :value="haloWidth" @input="halo = +$event.target.value" @dblclick="halo = null">
+          <button type="button" class="btn" :disabled="halo === null" title="Alone solo sugli sfondi scuri" @click="halo = null">auto</button>
+        </div>
+
+        <label for="halocolor">Colore alone</label>
+        <input id="halocolor" type="color" class="halo-color" v-model="halocolor">
+
+        <label for="haloblur">Sfocatura alone: {{ haloblur }}</label>
+        <div class="stepper">
+          <input id="haloblur" type="range" min="0" max="10" step="1" v-model.number="haloblur" @dblclick="haloblur = 3">
+          <button type="button" class="btn" :disabled="haloblur === 3" @click="haloblur = 3">3</button>
+        </div>
       </div>
 
       <div id="pane-scene" class="tabpanel" role="tabpanel" aria-labelledby="tab-scene" v-show="tab === 'scene'">
@@ -134,7 +149,7 @@
 <script>
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
-import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize, BUBBLES, validStyle, BURST } from './cow.js'
+import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
 const STORAGE_KEY = 'becows'
 // stessa condizione della media query del pannello in basso
@@ -148,7 +163,7 @@ const TABS = [
   { id: 'scene', label: 'Scenografia', icon: 'image' }
 ]
 // Param che rendono l'URL la sorgente dello stato
-const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot', 'size', 'textsize', 'bg']
+const STATE_PARAMS = ['msg', 'style', 'title', 'head', 'eyes', 'rot', 'size', 'textsize', 'bg', 'halo', 'halocolor', 'haloblur']
 
 // Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
@@ -172,7 +187,10 @@ function initialState() {
     rot: validRot(src.rot),
     size: validSize(src.size),
     textsize: validTextSize(src.textsize),
-    bg: validBg(src.bg)
+    bg: validBg(src.bg),
+    halo: validHaloWidth(src.halo),
+    halocolor: validHaloColor(src.halocolor),
+    haloblur: validHaloBlur(src.haloblur)
   }
 }
 
@@ -206,7 +224,11 @@ export default {
       return BACKGROUNDS.find(b => b.id === this.bg)
     },
     cowMarkup: function () {
-      return cowSvg({ head: this.head, eyes: this.eyes, rot: this.rot })
+      return cowSvg({ head: this.head, eyes: this.eyes, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
+    },
+    // spessore automatico (null): alone solo sugli sfondi scuri, per staccare il nero della mucca
+    haloWidth: function () {
+      return this.halo ?? (this.background.dark ? HALO_AUTO_WIDTH : 0)
     },
     bubbleType: function () {
       return BUBBLES.find(b => b.id === this.style)
@@ -242,6 +264,9 @@ export default {
       if (this.size !== DEFAULT_SIZE) q.set('size', this.size)
       if (this.textsize !== 100) q.set('textsize', this.textsize)
       if (this.bg !== BACKGROUNDS[0].id) q.set('bg', this.bg)
+      if (this.halo !== null) q.set('halo', this.halo)
+      if (this.halocolor !== '#ffffff') q.set('halocolor', this.halocolor)
+      if (this.haloblur !== 3) q.set('haloblur', this.haloblur)
       return q.toString()
     }
   },
@@ -290,7 +315,10 @@ export default {
         rot: this.rot,
         size: this.size,
         textsize: this.textsize,
-        bg: this.bg
+        bg: this.bg,
+        halo: this.halo,
+        halocolor: this.halocolor,
+        haloblur: this.haloblur
       }))
       // Safari lancia SecurityError oltre 100 replaceState in 10 s: l'URL segue in debounce
       clearTimeout(this.urlTimer)
@@ -410,9 +438,13 @@ body {
   overflow: visible;
 }
 
-/* sfondi scuri: contorno chiaro per staccare il nero della mucca dal fondo */
-.cow.on-dark {
-  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.6));
+.halo-color {
+  width: 64px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
 }
 
 /* tre fasce: schede, controlli (unica parte che scorre), azioni */

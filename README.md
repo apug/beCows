@@ -45,9 +45,11 @@ npm test
   - testa: classica, originale, lingua fuori, corna da alce, cappellino da baseball, elmo
     vichingo, hawaiana (collana di fiori), cyborg (pelle strappata sul metallo), criniera da leone
   - occhi con le frecce ◀ ▶: classici, sorpresi, assonnati, strabici, arrabbiati,
-    a cuore, occhiali da sole stile Matrix, cyborg (un occhio a luce rossa)
+    a cuore, occhiali da sole stile Matrix, cyborg (un occhio a luce rossa), occhiali da
+    sole neri, aviatore a specchio, occhialini da vampiro
   - rotazione della testa da −180° a +180°
   - dimensione della mucca dal 20% al 100% (default 80%)
+  - alone: spessore (auto = solo sugli sfondi scuri), colore e sfocatura
 - Dimensione del testo del fumetto dal 50% al 200%
 - Sfondo con le frecce ◀ ▶: prato, notte stellata, spiaggia tropicale, tramonto
   in montagna, Matrix, sott'acqua, baita con caminetto

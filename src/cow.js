@@ -131,6 +131,23 @@ const lens = x => `<path d="M${x} 71 Q${x + 24} 65 ${x + 48} 71 Q${x + 48} 97 ${
   `<path d="M${x + 9} 75 v7 M${x + 9} 86 v5 M${x + 18} 79 v12 M${x + 36} 74 v5 M${x + 36} 83 v8" stroke="#3dff72" stroke-width="2.5" stroke-dasharray="3 2" opacity="0.85"/>`
 const GLASSES = `<path d="M100 74 L72 64 M202 74 L230 64 M148 74 Q151 68 154 74" stroke="#aab7bd" stroke-width="3" fill="none" stroke-linecap="round"/>` + lens(100) + lens(154)
 
+// Occhiali da sole neri: lenti grandi, bordo grigio e riflesso bianco per staccare dalla testa nera
+const blackLens = x => `<path d="M${x} 64 L${x + 50} 64 Q${x + 50} 100 ${x + 25} 102 Q${x} 100 ${x} 64 Z" fill="#0b0b0b" stroke="#6b6b6b" stroke-width="3" stroke-linejoin="round"/>` +
+  `<path d="M${x + 8} 72 L${x + 18} 72 M${x + 8} 78 L${x + 13} 78" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`
+const SUNGLASSES = `<path d="M100 68 L72 60 M202 68 L230 60 M150 68 L152 68" stroke="#6b6b6b" stroke-width="5" stroke-linecap="round"/>` + blackLens(100) + blackLens(152)
+
+// Aviatore a specchio: lenti a goccia sfumate, montatura sottile dorata con doppio ponte
+const aviatorLens = x => `<path d="M${x} 66 Q${x + 26} 58 ${x + 52} 66 Q${x + 54} 92 ${x + 34} 104 Q${x + 4} 108 ${x} 66 Z" fill="url(#mirror)" stroke="#d9b44a" stroke-width="2.5"/>` +
+  `<path d="M${x + 12} 74 L${x + 30} 70" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`
+const AVIATOR = '<defs><linearGradient id="mirror" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#3b6fd6"/><stop offset="0.5" stop-color="#9fd3f0"/><stop offset="1" stop-color="#f2a33a"/></linearGradient></defs>' +
+  `<path d="M100 68 L72 60 M204 68 L230 60 M150 66 Q153 62 154 66 M148 74 L156 74" stroke="#d9b44a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` + aviatorLens(98) + aviatorLens(152)
+
+// Occhialini tondi da vampiro: lenti piccole blu sopra gli occhi, filo dorato
+const VAMPIRE = EYE_WHITES + `<circle cx="128" cy="83" r="5" fill="${INK}"/><circle cx="172" cy="84" r="5" fill="${INK}"/>` +
+  `<path d="M110 80 L72 66 M192 80 L230 66 M142 82 Q150 76 158 82" stroke="#c9a64a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` +
+  `<circle cx="127" cy="83" r="16" fill="#2f6fd0" fill-opacity="0.7" stroke="#c9a64a" stroke-width="2.5"/><circle cx="173" cy="84" r="16" fill="#2f6fd0" fill-opacity="0.7" stroke="#c9a64a" stroke-width="2.5"/>` +
+  `<path d="M119 78 Q122 73 128 73 M165 79 Q168 74 174 74" stroke="${WHITE}" stroke-width="2" fill="none" opacity="0.7"/>`
+
 export const EYES = [
   { id: 'classici', label: 'classici', svg: EYE_WHITES + `<circle cx="131" cy="83" r="5" fill="${INK}"/><circle cx="170" cy="83" r="5" fill="${INK}"/>` },
   { id: 'sorpresi', label: 'sorpresi', svg: EYE_WHITES + `<circle cx="126" cy="80" r="11" fill="${INK}"/><circle cx="176" cy="82" r="11" fill="${INK}"/><circle cx="130" cy="75" r="3.5" fill="${WHITE}"/><circle cx="180" cy="77" r="3.5" fill="${WHITE}"/>` },
@@ -139,6 +156,9 @@ export const EYES = [
   { id: 'arrabbiati', label: 'arrabbiati', svg: EYE_WHITES + `<circle cx="130" cy="88" r="6" fill="${INK}"/><circle cx="172" cy="90" r="6" fill="${INK}"/><path d="M94 50 L150 70 L150 58 L98 38 Z" fill="${INK}"/><path d="M208 52 L152 72 L152 60 L204 40 Z" fill="${INK}"/>` },
   { id: 'cuori', label: 'a cuore', svg: heart(126, 82) + heart(176, 84) },
   { id: 'matrix', label: 'occhiali Matrix', svg: EYE_WHITES + GLASSES },
+  { id: 'sole', label: 'occhiali da sole', svg: SUNGLASSES },
+  { id: 'aviatore', label: 'aviatore a specchio', svg: AVIATOR },
+  { id: 'vampiro', label: 'occhialini da vampiro', svg: VAMPIRE },
   // un occhio normale, l'altro un'orbita metallica con luce rossa (alone, luce, riflesso)
   {
     id: 'cyborg', label: 'cyborg',
@@ -151,11 +171,18 @@ export const EYES = [
 const byId = (list, id) => list.find(x => x.id === id) || list[0]
 
 // Gli argomenti arrivano già validati (id dal catalogo, rot numerico): nessun testo esterno entra nell'SVG
-export function cowSvg({ head, eyes, rot }) {
+// Alone attorno alla sagoma: dilata l'alfa di `width`, lo colora e lo sfoca; dentro l'SVG così finisce nell'export
+const haloFilter = ({ width, color, blur }) => '<defs><filter id="cow-halo" filterUnits="userSpaceOnUse" x="-150" y="-180" width="600" height="700" color-interpolation-filters="sRGB">' +
+  `<feMorphology in="SourceAlpha" operator="dilate" radius="${width}" result="d"/><feFlood flood-color="${color}"/><feComposite in2="d" operator="in"/>` +
+  `<feGaussianBlur stdDeviation="${blur}"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+
+// halo: { width, color, blur } già validati (validHaloWidth/validHaloColor/validHaloBlur); width 0 = senza alone
+export function cowSvg({ head, eyes, rot, halo }) {
   const h = byId(HEADS, head)
   const e = byId(EYES, eyes)
-  return `<svg viewBox="${VIEWBOX}" xmlns="http://www.w3.org/2000/svg">${BODY}${h.neck || ''}` +
-    `<g transform="rotate(${Number(rot) || 0} ${PIVOT})">${h.head}${e.svg}</g></svg>`
+  const on = halo && halo.width > 0
+  return `<svg viewBox="${VIEWBOX}" xmlns="http://www.w3.org/2000/svg">${on ? haloFilter(halo) : ''}<g${on ? ' filter="url(#cow-halo)"' : ''}>${BODY}${h.neck || ''}` +
+    `<g transform="rotate(${Number(rot) || 0} ${PIVOT})">${h.head}${e.svg}</g></g></svg>`
 }
 
 // Validazione al confine (URL/localStorage): id sconosciuto → primo del catalogo, rot limitato a ±180
@@ -175,6 +202,12 @@ const percent = (v, def, min, max) => {
 export const validSize = v => percent(v, DEFAULT_SIZE, 20, 100)
 // dimensione del testo nel fumetto, rispetto all'adattamento automatico
 export const validTextSize = v => percent(v, 100, 50, 200)
+
+// Alone: spessore assente = automatico (null: acceso solo sugli sfondi scuri), colore solo #rrggbb perché finisce nell'SVG
+export const HALO_AUTO_WIDTH = 3
+export const validHaloWidth = v => (v == null || v === '') ? null : percent(v, null, 0, 10)
+export const validHaloColor = v => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '#ffffff'
+export const validHaloBlur = v => percent(v, 3, 0, 10)
 
 // Tipi di balloon: id usato come param `style` e come classe CSS
 export const BUBBLES = [

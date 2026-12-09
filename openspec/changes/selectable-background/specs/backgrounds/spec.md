@@ -47,9 +47,10 @@ luna) SHALL restare riconoscibili con la mucca alla dimensione di default.
 
 ### Requirement: Mucca leggibile sugli sfondi scuri
 
-Sugli sfondi scuri la mucca SHALL avere un contorno chiaro che ne distingue il
-profilo dal fondo, nella vista e nel PNG. Sugli altri sfondi il contorno SHALL
-NOT comparire.
+Sugli sfondi scuri la mucca SHALL avere un alone chiaro che ne distingue il
+profilo dal fondo, nella vista e nel PNG. Sugli altri sfondi l'alone SHALL NOT
+comparire, salvo che l'utente ne abbia scelto lo spessore (vedi "Alone
+configurabile" in `cow-customization`).
 
 #### Scenario: Mucca su Matrix
 

@@ -1,6 +1,6 @@
 // Self-check del catalogo mucca: `npm test`
 import assert from 'node:assert/strict'
-import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST } from '../src/cow.js'
+import { HEADS, EYES, cowSvg, validHead, validEyes, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
 
 for (const list of [HEADS, EYES]) assert.equal(new Set(list.map(x => x.id)).size, list.length, 'id unici')
 for (const h of HEADS) {
@@ -36,4 +36,15 @@ assert.equal(validStyle('shout'), 'shout')
 assert.equal(validStyle('sussurrato'), 'speech')
 assert.equal(validStyle(undefined), 'speech')
 assert.ok(!/NaN|undefined/.test(BURST))
+assert.equal(validHaloWidth(undefined), null)
+assert.equal(validHaloWidth(''), null)
+assert.equal(validHaloWidth('99'), 10)
+assert.equal(validHaloWidth('0'), 0)
+assert.equal(validHaloWidth('abc'), null)
+assert.equal(validHaloColor('#FF0000'), '#ff0000')
+assert.equal(validHaloColor('red"/><script>'), '#ffffff')
+assert.equal(validHaloBlur('-4'), 0)
+assert.equal(validHaloBlur(undefined), 3)
+assert.ok(cowSvg({ head: 'classica', eyes: 'classici', rot: 0, halo: { width: 2, color: '#ff0000', blur: 1 } }).includes('url(#cow-halo)'))
+assert.ok(!cowSvg({ head: 'classica', eyes: 'classici', rot: 0, halo: { width: 0, color: '#ff0000', blur: 1 } }).includes('cow-halo'))
 console.log('cow-check ok')

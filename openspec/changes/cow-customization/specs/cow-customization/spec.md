@@ -47,7 +47,8 @@ hawaiana) SHALL mostrare quella parte sul livello collo.
 
 Il pannello SHALL offrire la scelta degli occhi tra: classici, sorpresi, assonnati,
 strabici, arrabbiati, a cuore, occhiali da sole stile Matrix, cyborg (un occhio
-normale e l'altro una luce rossa in un'orbita metallica), tramite due frecce (precedente e successivo) con il
+normale e l'altro una luce rossa in un'orbita metallica), occhiali da sole neri,
+occhiali da aviatore a specchio, occhialini tondi da vampiro con lenti blu, tramite due frecce (precedente e successivo) con il
 nome degli occhi correnti visibile tra le due. Lo scorrimento SHALL essere
 circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
@@ -58,7 +59,7 @@ circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
 #### Scenario: Scorrimento circolare
 
-- **WHEN** gli occhi correnti sono "cyborg" (ultimi della lista) e l'utente preme la freccia successivo
+- **WHEN** gli occhi correnti sono "occhialini da vampiro" (ultimi della lista) e l'utente preme la freccia successivo
 - **THEN** la mucca mostra gli occhi "classici" (primi della lista)
 
 #### Scenario: Occhi su ogni testa
@@ -135,6 +136,27 @@ limiti. Tutto il testo del fumetto SHALL essere in grassetto; le sottostringhe
 
 - **WHEN** il messaggio è "Holy cow, two Cows"
 - **THEN** tutto il testo è in grassetto e solo "cow" e "Cows" sono in rosso
+
+### Requirement: Alone configurabile
+
+La sezione mucca del pannello SHALL permettere di regolare l'alone attorno alla
+sagoma della mucca: spessore da 0 a 10 (0 = nessun alone), colore e sfocatura da
+0 a 10. Lo spessore SHALL essere automatico di default: alone acceso sugli sfondi
+scuri e spento sugli altri; un controllo SHALL riportarlo ad automatico. L'alone
+SHALL comparire anche nel PNG esportato. I valori SHALL viaggiare nei param URL
+`halo`, `halocolor` e `haloblur` (omessi se di default: automatico, bianco, 3) e
+in localStorage; valori non validi SHALL valere come default e il colore SHALL
+essere accettato solo nella forma `#rrggbb`.
+
+#### Scenario: Alone rosso sul prato
+
+- **WHEN** lo sfondo è il prato e l'utente sceglie spessore 6, colore rosso e sfocatura 0
+- **THEN** la mucca ha un contorno rosso netto, nella vista e nel PNG
+
+#### Scenario: Ritorno ad automatico
+
+- **WHEN** l'utente preme "auto" sullo spessore e lo sfondo è la notte stellata
+- **THEN** la mucca ha l'alone di default; passando al prato l'alone sparisce
 
 ### Requirement: Stile del balloon
 
