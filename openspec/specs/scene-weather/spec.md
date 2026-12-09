@@ -65,8 +65,7 @@ restano selezionabili e trascinabili sotto la pioggia o la nebbia.
 - **Temporale** SHALL coprire il cielo con nuvole scure e incupire la scena più del
   coperto.
 - **Pioggia leggera** SHALL mostrare gocce sottili, inclinate e rade;
-  **acquazzone** gocce più lunghe, dense e scure, con schizzi all'altezza
-  dell'orizzonte, e un leggero incupimento.
+  **acquazzone** gocce più lunghe, dense e scure, e un leggero incupimento.
 - **Neve** SHALL mostrare fiocchi di più grandezze.
 - **Nebbia** SHALL mostrare fasce bianche sfumate, più dense in basso, che velano in
   parte la mucca senza nasconderla.

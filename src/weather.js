@@ -56,14 +56,6 @@ const drops = (n, len, width, color, opacity) => `<g stroke="${color}" stroke-wi
     return `<path d="M${x} ${y} l${-len / 4} ${len}"/>`
   }).join('') + '</g>'
 
-// Schizzi all'orizzonte e sul terreno davanti
-const splashes = '<g stroke="#d6e6f7" stroke-width="1.5" fill="none" opacity="0.7">' +
-  Array.from({ length: 18 }, (_, i) => {
-    const x = (i * 67) % W
-    const y = 432 + (i * 37) % 200
-    return `<path d="M${x - 5} ${y} q5 -7 10 0"/>`
-  }).join('') + '</g>'
-
 const flakes = '<g fill="#fff" opacity="0.9">' +
   Array.from({ length: 80 }, (_, i) => `<circle cx="${(i * 71) % W}" cy="${(i * 113) % H}" r="${[1.5, 2.5, 4][i % 3]}"/>`).join('') + '</g>'
 
@@ -109,12 +101,12 @@ const flakeTile = (n, r, seed) => '<g fill="#fff" opacity="0.9">' +
 export const WEATHERS = [
   { id: 'nessuno', label: 'nessuno', back: '', front: '' },
   { id: 'pioggia', label: 'pioggia leggera', back: '', front: drops(70, 16, 2, '#eef5ff', 0.85) },
-  { id: 'acquazzone', label: 'acquazzone', back: veil('#1a2230', 0.12), front: drops(140, 26, 2, '#b9d3f0', 0.55) + splashes },
+  { id: 'acquazzone', label: 'acquazzone', back: veil('#1a2230', 0.12), front: drops(140, 26, 2, '#b9d3f0', 0.55) },
   { id: 'neve', label: 'neve', back: '', front: flakes },
   { id: 'nebbia', label: 'nebbia', back: '', front: fog },
   // gocce in diagonale: dx = -W per ciclo con dy = 2H (pendenza ~0.28 come il disegno)
   { id: 'pioggia-animata', label: 'pioggia leggera animata', back: '', front: '', tracks: rainTracks(1, '#eef5ff', 0.85, 1) },
-  { id: 'acquazzone-animato', label: 'acquazzone animato', back: veil('#1a2230', 0.12), front: splashes, tracks: rainTracks(2, '#b9d3f0', 0.6, 1.5) },
+  { id: 'acquazzone-animato', label: 'acquazzone animato', back: veil('#1a2230', 0.12), front: '', tracks: rainTracks(2, '#b9d3f0', 0.6, 1.5) },
   // fiocchi grandi più veloci di quelli piccoli: tessere alte 320
   {
     id: 'neve-animata', label: 'neve animata', back: '', front: '', tracks: [
