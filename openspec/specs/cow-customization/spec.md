@@ -9,14 +9,16 @@ condivisibili via link e inclusi nel PNG esportato.
 
 ### Requirement: Mucca composta a livelli
 
-Il sistema SHALL rendere la mucca come quattro livelli sovrapposti in quest'ordine,
-dal fondo: corpo, collo, testa, occhi. La mucca SHALL restare ancorata in basso al
-centro dello stage e SHALL apparire nitida a ogni fattore di scala dello stage.
+Il sistema SHALL rendere la mucca come livelli sovrapposti in quest'ordine, dal
+fondo: corpo, collo, testa, occhi, occhiali, cappello. La mucca SHALL essere un
+oggetto della scena (vedi la capability `scene-objects`): posizione, dimensione,
+rotazione, specchio e ordine di sovrapposizione SHALL venire dall'oggetto mucca. La
+mucca SHALL apparire nitida a ogni fattore di scala dello stage.
 
 #### Scenario: Mucca di default
 
 - **WHEN** l'utente apre l'app senza param di stato né stato salvato
-- **THEN** lo stage mostra la mucca con testa classica, occhi classici, rotazione 0°, ancorata in basso al centro
+- **THEN** lo stage mostra la mucca con corpo classico, testa classica, occhi classici, senza cappello né occhiali, rotazione della testa 0°, in basso al centro
 
 ### Requirement: Corpi selezionabili con frecce
 
@@ -25,11 +27,11 @@ scheletro (colonna, costole, bacino e zampe in osso), zombie (pelle verdastra,
 cuciture e una ferita con le costole), pirata (zampa destra sostituita da una
 gamba di legno), tramite due frecce con il nome del corpo corrente visibile tra
 le due. Lo scorrimento SHALL essere circolare. Il corpo SHALL essere indipendente
-da testa e occhi.
+da testa, occhi, cappello e occhiali.
 
 #### Scenario: Mucca pirata completa
 
-- **WHEN** l'utente sceglie corpo pirata, testa pirata e occhi "benda da pirata"
+- **WHEN** l'utente sceglie corpo pirata, cappello tricorno e occhiali "benda da pirata"
 - **THEN** la mucca ha la gamba di legno, il tricorno e la benda su un occhio
 
 #### Scenario: Corpo indipendente
@@ -40,19 +42,17 @@ da testa e occhi.
 ### Requirement: Teste selezionabili con frecce
 
 Il pannello SHALL offrire la scelta della testa tra: classica, originale (la testa
-della mucca precedente), lingua fuori, corna
-da alce, cappellino da baseball, elmo vichingo, hawaiana, cyborg (pelle strappata che
-mostra il metallo), criniera da leone, teschio, zombie, pirata (tricorno e
-orecchino), tramite due frecce (precedente e
-successiva) con il nome della testa corrente visibile tra le due. Lo scorrimento
-SHALL essere circolare. Ogni testa SHALL portare
-con sé i propri accessori. Una testa con una parte sul collo (la collana
-hawaiana) SHALL mostrare quella parte sul livello collo.
+della mucca precedente), lingua fuori, corna da alce, hawaiana, cyborg (pelle
+strappata che mostra il metallo), criniera da leone, teschio, zombie, tramite due
+frecce (precedente e successiva) con il nome della testa corrente visibile tra le
+due. Lo scorrimento SHALL essere circolare. Una testa con una parte sul collo (la
+collana hawaiana) SHALL mostrare quella parte sul livello collo. Cappelli e occhiali
+SHALL NOT far parte delle teste: si scelgono negli slot dedicati.
 
 #### Scenario: Cambio testa
 
-- **WHEN** l'utente scorre fino alla testa "elmo vichingo"
-- **THEN** la mucca mostra l'elmo vichingo al posto delle corna, e occhi e rotazione restano invariati
+- **WHEN** l'utente scorre fino alla testa "corna da alce"
+- **THEN** la mucca mostra le corna da alce, e occhi, cappello, occhiali e rotazione restano invariati
 
 #### Scenario: Testa e occhi cyborg
 
@@ -67,12 +67,11 @@ hawaiana) SHALL mostrare quella parte sul livello collo.
 ### Requirement: Occhi selezionabili con frecce
 
 Il pannello SHALL offrire la scelta degli occhi tra: classici, sorpresi, assonnati,
-strabici, arrabbiati, a cuore, occhiali da sole stile Matrix, cyborg (un occhio
-normale e l'altro una luce rossa in un'orbita metallica), occhiali da sole neri,
-occhiali da aviatore a specchio, occhialini tondi da vampiro con lenti blu, orbite vuote, zombie, benda da pirata,
-tramite due frecce (precedente e successivo) con il
-nome degli occhi correnti visibile tra le due. Lo scorrimento SHALL essere
-circolare. Gli occhi SHALL essere indipendenti dalla testa.
+strabici, arrabbiati, a cuore, cyborg (un occhio normale e l'altro una luce rossa
+in un'orbita metallica), orbite vuote, zombie, tramite due frecce (precedente e
+successivo) con il nome degli occhi correnti visibile tra le due. Lo scorrimento
+SHALL essere circolare. Gli occhi SHALL essere indipendenti dalla testa. Occhiali e
+benda SHALL NOT far parte degli occhi: si scelgono nello slot Occhiali.
 
 #### Scenario: Freccia successivo
 
@@ -81,7 +80,7 @@ circolare. Gli occhi SHALL essere indipendenti dalla testa.
 
 #### Scenario: Scorrimento circolare
 
-- **WHEN** gli occhi correnti sono "benda da pirata" (ultimi della lista) e l'utente preme la freccia successivo
+- **WHEN** gli occhi correnti sono "zombie" (ultimi della lista) e l'utente preme la freccia successivo
 - **THEN** la mucca mostra gli occhi "classici" (primi della lista)
 
 #### Scenario: Occhi su ogni testa
@@ -92,53 +91,38 @@ circolare. Gli occhi SHALL essere indipendenti dalla testa.
 ### Requirement: Rotazione della testa
 
 Il pannello SHALL offrire un controllo della rotazione della testa da −180° a
-+180°. La rotazione SHALL applicarsi a testa e occhi attorno al centro della
-testa; corpo e collo SHALL restare fermi.
++180°. La rotazione SHALL applicarsi a testa, occhi, occhiali e cappello attorno al
+centro della testa; corpo e collo SHALL restare fermi. Questa rotazione SHALL
+sommarsi a quella della mucca-oggetto.
 
 #### Scenario: Testa inclinata
 
 - **WHEN** l'utente imposta la rotazione a −30°
-- **THEN** testa, accessori della testa e occhi appaiono ruotati di 30° in senso antiorario, mentre corpo e collana restano fermi
+- **THEN** testa, cappello, occhiali e occhi appaiono ruotati di 30° in senso antiorario, mentre corpo e collana restano fermi
 
 #### Scenario: Testa capovolta
 
 - **WHEN** l'utente imposta la rotazione a 180°
-- **THEN** la testa appare capovolta e resta sopra il corpo, senza uscire dallo stage
+- **THEN** la testa appare capovolta e resta sopra il corpo
 
 ### Requirement: Dimensione della mucca
 
-Il pannello SHALL offrire un controllo della dimensione della mucca dal 20% al
-100%, con default 80% (la misura di design). La mucca SHALL restare ancorata in
-basso al centro dello stage a ogni dimensione. La dimensione SHALL viaggiare nel
-param URL `size` (omesso se di default) e in localStorage; un valore non numerico
-SHALL valere 80%, uno fuori intervallo SHALL essere limitato a 20..100.
+La dimensione della mucca SHALL essere la dimensione della mucca-oggetto, regolata
+con i gesti nella scena o con il controllo della dimensione nel tab Oggetti, dal
+20% al 150% con default 80% (la misura di design). La scheda Mucca SHALL NOT avere
+un controllo della dimensione. Il param URL `size` dei link precedenti SHALL valere
+come dimensione della mucca quando il param `obj` è assente; un valore non numerico
+SHALL valere 80%, uno fuori intervallo SHALL essere limitato a 20..150.
 
 #### Scenario: Mucca ingrandita
 
-- **WHEN** l'utente imposta la dimensione al 100%
-- **THEN** la mucca è 1,25 volte quella di default, centrata e appoggiata in basso, anche nel PNG esportato
+- **WHEN** l'utente seleziona la mucca e imposta la dimensione al 100%
+- **THEN** la mucca è 1,25 volte quella di default, anche nel PNG esportato
 
 #### Scenario: Valore non valido nel link
 
-- **WHEN** un utente apre un link con `?size=999`
-- **THEN** la mucca è al 100%, senza errori visibili
-
-### Requirement: Fumetto attaccato alla mucca
-
-Il fumetto SHALL stare subito sopra la testa della mucca, con la coda verso di
-essa, e SHALL seguirla al variare della dimensione. Il fumetto SHALL restare
-dentro lo stage: se non c'è spazio sopra la testa, si ferma in alto e copre in
-parte la mucca.
-
-#### Scenario: Mucca rimpicciolita
-
-- **WHEN** l'utente porta la dimensione dall'80% al 20%
-- **THEN** il fumetto scende insieme alla testa
-
-#### Scenario: Testo lungo e mucca grande
-
-- **WHEN** il messaggio è di 280 caratteri e la dimensione è 100%
-- **THEN** il fumetto è interamente visibile nello stage
+- **WHEN** un utente apre un link con `?size=999` e senza `obj`
+- **THEN** la mucca è al 150%, senza errori visibili
 
 ### Requirement: Testo del fumetto
 
@@ -161,18 +145,20 @@ limiti. Tutto il testo del fumetto SHALL essere in grassetto; le sottostringhe
 
 ### Requirement: Alone configurabile
 
-La sezione mucca del pannello SHALL permettere di regolare l'alone attorno alla
-sagoma della mucca: spessore da 0 a 10 (0 = nessun alone), colore e sfocatura da
-0 a 10. Lo spessore SHALL essere automatico di default: alone acceso sugli sfondi
-scuri e spento sugli altri; un controllo SHALL riportarlo ad automatico. L'alone
+La scheda Mucca SHALL avere una riga "Alone" con il valore dello spessore corrente
+e un bottone con l'icona dell'ingranaggio che apre, in un popover dentro il
+pannello, la regolazione dell'alone attorno alla sagoma della mucca: spessore da 0
+a 10 (0 = nessun alone), colore e sfocatura da 0 a 10. Lo spessore SHALL essere
+automatico di default: alone acceso sugli sfondi scuri e spento sugli altri; un
+controllo SHALL riportarlo ad automatico. L'alone SHALL seguire la mucca-oggetto e
 SHALL comparire anche nel PNG esportato. I valori SHALL viaggiare nei param URL
-`halo`, `halocolor` e `haloblur` (omessi se di default: automatico, bianco, 3) e
-in localStorage; valori non validi SHALL valere come default e il colore SHALL
-essere accettato solo nella forma `#rrggbb`.
+`halo`, `halocolor` e `haloblur` (omessi se di default: automatico, bianco, 3) e in
+localStorage; valori non validi SHALL valere come default e il colore SHALL essere
+accettato solo nella forma `#rrggbb`.
 
 #### Scenario: Alone rosso sul prato
 
-- **WHEN** lo sfondo è il prato e l'utente sceglie spessore 6, colore rosso e sfocatura 0
+- **WHEN** lo sfondo è il prato e l'utente sceglie dal popover spessore 6, colore rosso e sfocatura 0
 - **THEN** la mucca ha un contorno rosso netto, nella vista e nel PNG
 
 #### Scenario: Ritorno ad automatico
@@ -200,34 +186,112 @@ sconosciuto SHALL valere come parlato.
 
 ### Requirement: Stato della mucca condivisibile e retrocompatibile
 
-Corpo, testa, occhi e rotazione SHALL viaggiare nei param URL `body`, `head`, `eyes` e `rot` e in
-localStorage, come param di stato della regola di sorgente unica. Il param `cow`
-(ex colore) SHALL essere ignorato. Un param assente, un id sconosciuto o una
-rotazione non numerica SHALL valere come default (corpo classico, testa classica,
-occhi classici, 0°); una rotazione fuori intervallo SHALL essere limitata a −180°..+180°. I valori
-di default SHALL NOT comparire nell'URL.
+Corpo, testa, occhi, cappello, occhiali e rotazione della testa SHALL viaggiare nei
+param URL `body`, `head`, `eyes`, `hat`, `glasses` e `rot` e in localStorage, come
+param di stato della regola di sorgente unica. Il param `cow` (ex colore) SHALL
+essere ignorato. Un param assente, un id sconosciuto o una rotazione non numerica
+SHALL valere come default (corpo classico, testa classica, occhi classici, nessun
+cappello, nessun occhiale, 0°); una rotazione fuori intervallo SHALL essere
+limitata a −180°..+180°. I valori di default SHALL NOT comparire nell'URL. Per i
+link precedenti: `head` uguale a `baseball`, `vichingo` o `pirata` SHALL valere come
+testa classica con cappello baseball, elmo vichingo o tricorno; `eyes` uguale a
+`matrix`, `sole`, `aviatore`, `vampiro` o `pirata` SHALL valere come occhi classici
+con gli occhiali corrispondenti (benda per `pirata`). Un `hat` o `glasses` esplicito
+SHALL prevalere sull'alias.
 
 #### Scenario: Link con mucca personalizzata
 
-- **WHEN** un utente apre in una sessione nuova un link con `?head=hawaii&eyes=cuori&rot=-30`
-- **THEN** la mucca ha testa hawaiana, occhi a cuore e testa ruotata di −30°
+- **WHEN** un utente apre in una sessione nuova un link con `?head=hawaii&eyes=cuori&hat=corona&rot=-30`
+- **THEN** la mucca ha testa hawaiana, occhi a cuore, corona e testa ruotata di −30°
+
+#### Scenario: Link precedente con accessori
+
+- **WHEN** un utente apre un link con `?head=vichingo&eyes=aviatore`
+- **THEN** la mucca ha testa classica con elmo vichingo e occhi classici con occhiali aviatore a specchio
 
 #### Scenario: Link legacy
 
 - **WHEN** un utente apre un link con soli `msg`, `style`, `cow`
-- **THEN** `cow` è ignorato e la mucca ha testa classica, occhi classici e rotazione 0°
+- **THEN** `cow` è ignorato e la mucca ha testa classica, occhi classici, nessun accessorio e rotazione 0°
 
 #### Scenario: Valori non validi nel link
 
-- **WHEN** un utente apre un link con `?head=drago&eyes=laser&rot=999`
-- **THEN** la mucca ha testa classica, occhi classici e rotazione 180°, senza errori visibili
+- **WHEN** un utente apre un link con `?head=drago&eyes=laser&hat=razzo&rot=999`
+- **THEN** la mucca ha testa classica, occhi classici, nessun cappello e rotazione 180°, senza errori visibili
 
 ### Requirement: Export della mucca personalizzata
 
-Il PNG esportato SHALL mostrare la mucca con testa, occhi e rotazione
-correnti, identica alla vista.
+Il PNG esportato SHALL mostrare la mucca con corpo, testa, occhi, cappello,
+occhiali, lenti, alone e rotazione correnti, identica alla vista.
 
 #### Scenario: Export di una mucca personalizzata
 
-- **WHEN** l'utente esporta con testa vichinga, occhi arrabbiati, e rotazione 20°
-- **THEN** il PNG scaricato mostra la mucca con elmo vichingo, occhi arrabbiati e testa ruotata come nella vista
+- **WHEN** l'utente esporta con elmo vichingo, occhi arrabbiati, occhialini da vampiro con lenti verdi e rotazione 20°
+- **THEN** il PNG scaricato mostra la mucca come nella vista
+
+### Requirement: Cappello e occhiali come slot della testa
+
+La scheda Mucca SHALL offrire, sotto gli occhi, la scelta del cappello tra:
+nessuno, cappellino da baseball, elmo vichingo, tricorno da pirata (con orecchino
+d'oro), cappello da cowboy, corona, cappello da festa; e la scelta degli occhiali
+tra: nessuno, occhiali da sole stile Matrix, occhiali da sole neri, aviatore a
+specchio, occhialini tondi da vampiro, benda da pirata. Entrambi SHALL usare due
+frecce a scorrimento circolare con il nome corrente visibile, con default
+"nessuno". Cappello e occhiali SHALL essere indipendenti da corpo, testa e occhi,
+SHALL stare sopra testa e occhi e SHALL ruotare con la testa. Le lenti SHALL
+lasciar vedere gli occhi sottostanti in proporzione alla loro opacità; la benda
+SHALL coprire l'occhio destro.
+
+#### Scenario: Combinazione libera
+
+- **WHEN** l'utente sceglie testa teschio, occhi assonnati, cappello tricorno e occhiali aviatore
+- **THEN** la mucca mostra il teschio con il tricorno, e attraverso le lenti a specchio si intravedono gli occhi assonnati
+
+#### Scenario: Cappello che segue la testa
+
+- **WHEN** l'utente sceglie il cappello da cowboy e ruota la testa di 30°
+- **THEN** il cappello ruota insieme alla testa
+
+### Requirement: Lenti configurabili
+
+Accanto alla scelta degli occhiali SHALL esserci un bottone con l'icona
+dell'ingranaggio che apre la configurazione delle lenti: colore e opacità da 0%
+(trasparente) a 100% (piena). Ogni occhiale SHALL avere un colore e un'opacità di
+default; cambiando occhiale la configurazione SHALL tornare ai default del nuovo
+occhiale. Le lenti a specchio SHALL mantenere il riflesso sotto la tinta e le lenti
+Matrix le righe di codice sopra la tinta. Con la benda o senza occhiali il bottone
+SHALL essere disattivato. I valori SHALL viaggiare nei param URL `lenscolor` (solo
+nella forma `#rrggbb`) e `lensalpha` (0..100), omessi se uguali ai default
+dell'occhiale corrente, e in localStorage; valori non validi SHALL valere come
+default.
+
+#### Scenario: Lenti rosse semitrasparenti
+
+- **WHEN** l'utente sceglie gli occhialini da vampiro, colore rosso e opacità 40%
+- **THEN** le lenti sono rosse e lasciano vedere gli occhi, nella vista e nel PNG
+
+#### Scenario: Cambio occhiale
+
+- **WHEN** l'utente ha lenti rosse sugli occhialini da vampiro e passa agli occhiali da sole neri
+- **THEN** le lenti tornano nere e piene, i default degli occhiali da sole
+
+### Requirement: Configurazione in popover dentro il pannello
+
+Le configurazioni aperte con il bottone a ingranaggio (lenti degli occhiali e
+alone) SHALL apparire in un popover posizionato sotto il bottone e contenuto nel
+pannello: SHALL NOT coprire la scena su nessun viewport. Il bottone SHALL esporre
+lo stato aperto o chiuso alle tecnologie assistive. Il popover SHALL chiudersi con
+lo stesso bottone, con Esc, con un clic o tocco fuori da esso, o aprendo un altro
+popover; al più un popover SHALL essere aperto. All'apertura il focus SHALL andare
+al primo controllo del popover e alla chiusura tornare al bottone. Le modifiche nel
+popover SHALL aggiornare la scena in tempo reale.
+
+#### Scenario: Popover su mobile
+
+- **WHEN** su un telefono in verticale l'utente apre la configurazione delle lenti
+- **THEN** il popover appare dentro il pannello in basso e la scena sopra resta interamente visibile
+
+#### Scenario: Chiusura con Esc
+
+- **WHEN** il popover dell'alone è aperto e l'utente preme Esc
+- **THEN** il popover si chiude e il focus torna sul bottone a ingranaggio dell'alone
