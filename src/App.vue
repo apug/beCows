@@ -213,10 +213,10 @@
           </button>
         </div>
 
-        <label class="check">
-          <input type="checkbox" :checked="bolt === 1" @change="bolt = $event.target.checked ? 1 : 0">
-          Fulmini
-        </label>
+        <label for="bolt">Fulmini</label>
+        <select id="bolt" class="form-control" v-model="bolt">
+          <option v-for="b in BOLTS" :key="b.id" :value="b.id">{{ b.label }}</option>
+        </select>
       </div>
 
       <div id="pane-objects" class="tabpanel" role="tabpanel" aria-labelledby="tab-objects" v-show="tab === 'objects'">
@@ -299,7 +299,7 @@
 <script>
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
-import { SKIES, WEATHERS, validSky, validWeather, validBolt, skyIsDark, weatherLayers } from './weather.js'
+import { SKIES, WEATHERS, BOLTS, validSky, validWeather, validBolt, skyIsDark, weatherLayers } from './weather.js'
 import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt } from './objects.js'
 import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, validRot, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
@@ -383,6 +383,7 @@ export default {
       BACKGROUNDS,
       SKIES,
       WEATHERS,
+      BOLTS,
       MAX_MSG,
       COW,
       MAX_OBJECTS,
@@ -499,7 +500,7 @@ export default {
       if (this.bg !== BACKGROUNDS[0].id) q.set('bg', this.bg)
       if (this.sky !== SKIES[0].id) q.set('sky', this.sky)
       if (this.weather !== WEATHERS[0].id) q.set('weather', this.weather)
-      if (this.bolt) q.set('bolt', 1)
+      if (this.bolt !== BOLTS[0].id) q.set('bolt', this.bolt)
       if (this.halo !== null) q.set('halo', this.halo)
       if (this.halocolor !== '#ffffff') q.set('halocolor', this.halocolor)
       if (this.haloblur !== 3) q.set('haloblur', this.haloblur)
@@ -821,17 +822,7 @@ body {
   display: block;
 }
 
-.check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
 
-.check input {
-  width: 20px;
-  height: 20px;
-}
 
 .bg-prato {
   background: #86B7E4 url("./assets/prato.png") repeat-x left bottom;

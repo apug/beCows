@@ -27,8 +27,8 @@ absolute; inset: 0; pointer-events: none`, ognuno con un SVG `viewBox="0 0 360
 Alternativa scartata: un solo strato davanti a tutto; nuvole e saetta coprirebbero
 la mucca.
 
-**Modulo `src/weather.js`.** Cataloghi `SKIES` e `WEATHERS` (`{ id, label, back?,
-front?, dark? }`) e `BOLT` (`{ back, front }`), più `weatherLayers({ sky, weather,
+**Modulo `src/weather.js`.** Cataloghi `SKIES`, `WEATHERS` e `BOLTS` (`{ id, label, back?,
+front?, dark? }`), più `weatherLayers({ sky, weather,
 bolt })` che restituisce `{ back, front }` come stringhe SVG, e i validatori. Stesso
 stile di `backgrounds.js`: stringhe fidate costruite all'avvio, niente dati
 dall'utente dentro l'SVG.
@@ -57,7 +57,13 @@ sta in `.weather-back`.
 **Alone automatico.** `this.halo ?? ((this.background.dark || sky.dark) ?
 HALO_AUTO_WIDTH : 0)`; solo `temporale` ha `dark: true`.
 
-**Controlli.** Due stepper come "Sfondo" e un checkbox per i fulmini, nella scheda
+**Fulmini realistici.** Un tracciato fisso frastagliato con rami, disegnato tre
+volte a spessori e opacità decrescenti (azzurro largo, azzurro chiaro, bianco
+sottile) per l'alone, senza filtri. `bolt=1` dei primi link resta valido come
+"singolo".
+
+**Controlli.** Due stepper come "Sfondo" e un `<select>` per i fulmini (richiesta
+dell'utente), nella scheda
 Scenografia; param `sky`, `weather`, `bolt` in `STATE_PARAMS`, omessi se default.
 
 ## Risks / Trade-offs

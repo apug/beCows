@@ -63,18 +63,33 @@ export const WEATHERS = [
   { id: 'nebbia', label: 'nebbia', back: '', front: fog }
 ]
 
-// Fulmine: saetta a zig-zag in cielo (dietro) e un lampo leggero su tutta la scena (davanti)
-export const BOLT = {
-  back: '<path d="M92 0 L62 96 L90 96 L56 212 L74 212 L40 320 L118 168 L92 168 L132 64 L104 64 L124 0 Z" fill="#fff6b8" stroke="#ffe14d" stroke-width="10" stroke-linejoin="round" opacity="0.5"/>' +
-    '<path d="M92 0 L62 96 L90 96 L56 212 L74 212 L40 320 L118 168 L92 168 L132 64 L104 64 L124 0 Z" fill="#fffbe0" stroke="#ffe680" stroke-width="3" stroke-linejoin="round"/>',
-  front: veil('#fff', 0.18)
-}
+// Fulmini: in cielo (dietro) la scarica, davanti un lampo leggero su tutta la scena
+const ZIGZAG = 'M92 0 L62 96 L90 96 L56 212 L74 212 L40 320 L118 168 L92 168 L132 64 L104 64 L124 0 Z'
+const saetta = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">` +
+  `<path d="${ZIGZAG}" fill="#fff6b8" stroke="#ffe14d" stroke-width="10" stroke-linejoin="round" opacity="0.5"/>` +
+  `<path d="${ZIGZAG}" fill="#fffbe0" stroke="#ffe680" stroke-width="3" stroke-linejoin="round"/></g>`
+
+// Realistico: canale principale frastagliato con rami, bianco con alone azzurro a più spessori
+const CHANNEL = 'M210 0 L202 28 L214 50 L198 82 L206 108 L188 144 L196 168 L180 202 L186 230 L170 266 L176 296 L164 330'
+const BRANCHES = 'M206 108 L224 130 L220 148 L238 174 L234 196 M196 168 L172 184 L160 212 L146 226 M186 230 L200 250 L198 270 ' +
+  'M214 50 L232 64 L244 60 M180 202 L162 214 M170 266 L156 284'
+const glow = (d, w) => `<path d="${d}" stroke="#7fbfff" stroke-width="${w * 6}" opacity="0.18"/>` +
+  `<path d="${d}" stroke="#b9dcff" stroke-width="${w * 2.5}" opacity="0.45"/><path d="${d}" stroke="#fff" stroke-width="${w}"/>`
+const scarica = '<g fill="none" stroke-linejoin="round" stroke-linecap="round">' + glow(BRANCHES, 1.4) + glow(CHANNEL, 2.6) + '</g>'
+
+export const BOLTS = [
+  { id: 'nessuno', label: 'nessuno', back: '', front: '' },
+  { id: 'singolo', label: 'singolo', back: saetta(0, 0, 1), front: veil('#fff', 0.18) },
+  { id: 'multipli', label: 'multipli', back: saetta(0, 0, 1) + saetta(232, 20, 0.6) + saetta(150, 60, 0.4), front: veil('#fff', 0.2) },
+  { id: 'realistici', label: 'realistici', back: scarica, front: veil('#dbeeff', 0.2) }
+]
 
 const byId = (list, id) => list.find(x => x.id === id) || list[0]
 
 export const validSky = v => byId(SKIES, v).id
 export const validWeather = v => byId(WEATHERS, v).id
-export const validBolt = v => (v === 1 || v === '1' || v === true) ? 1 : 0
+// bolt=1 dei primi link = fulmine singolo
+export const validBolt = v => (v === 1 || v === '1' || v === true) ? 'singolo' : byId(BOLTS, v).id
 
 export const skyIsDark = sky => !!byId(SKIES, sky).dark
 
@@ -82,9 +97,9 @@ export const skyIsDark = sky => !!byId(SKIES, sky).dark
 export function weatherLayers ({ sky, weather, bolt }) {
   const s = byId(SKIES, sky)
   const w = byId(WEATHERS, weather)
-  const b = validBolt(bolt)
+  const b = byId(BOLTS, validBolt(bolt))
   return {
-    back: svg(s.back + w.back + (b ? BOLT.back : '')),
-    front: svg(w.front + (b ? BOLT.front : ''))
+    back: svg(s.back + w.back + b.back),
+    front: svg(w.front + b.front)
   }
 }

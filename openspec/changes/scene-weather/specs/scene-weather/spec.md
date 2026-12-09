@@ -11,11 +11,11 @@ mucca, oggetti e fumetto, stato condivisibile via link e resa nel PNG esportato.
 La scheda Scenografia SHALL offrire, sotto la scelta dello sfondo:
 - il **cielo** tra: com'è, poche nuvole, nuvoloso, coperto, temporale;
 - il **meteo** tra: nessuno, pioggia leggera, acquazzone, neve, nebbia;
-- i **fulmini**, accesi o spenti.
+- i **fulmini** tra: nessuno, singolo, multipli, realistici.
 
 Cielo e meteo SHALL usare due frecce a scorrimento circolare con il nome corrente
-visibile; i fulmini SHALL usare un interruttore etichettato. I default SHALL essere
-"com'è", "nessuno" e fulmini spenti, che lasciano la scena identica allo sfondo
+visibile; i fulmini SHALL usare un menu a tendina etichettato. I default SHALL essere
+"com'è", "nessuno" e nessun fulmine, che lasciano la scena identica allo sfondo
 scelto. Cielo, meteo e fulmini SHALL essere indipendenti tra loro e dallo sfondo, e
 SHALL essere disponibili su tutti gli sfondi, anche al chiuso. Ogni modifica SHALL
 aggiornare la scena in tempo reale.
@@ -27,7 +27,7 @@ aggiornare la scena in tempo reale.
 
 #### Scenario: Combinazione libera
 
-- **WHEN** l'utente sceglie sfondo neve, cielo temporale, meteo neve e fulmini accesi
+- **WHEN** l'utente sceglie sfondo neve, cielo temporale, meteo neve e fulmini singoli
 - **THEN** la scena mostra nuvole scure, una saetta, la neve che cade e il lampo
 
 #### Scenario: Meteo al chiuso
@@ -67,8 +67,11 @@ trascinabili sotto la pioggia o la nebbia.
 - **Neve** SHALL mostrare fiocchi di più grandezze.
 - **Nebbia** SHALL mostrare fasce bianche sfumate, più dense in basso, che velano in
   parte la mucca senza nasconderla.
-- **Fulmini** SHALL mostrare una saetta a zig-zag in cielo e un velo chiaro e
-  leggero su tutta la scena.
+- **Fulmini singolo** SHALL mostrare una saetta a zig-zag stilizzata in cielo;
+  **multipli** tre saette stilizzate di grandezze diverse; **realistici** una
+  scarica frastagliata e ramificata, bianca con alone azzurro, non stilizzata.
+  Ogni scelta diversa da "nessuno" SHALL aggiungere un velo chiaro e leggero su
+  tutta la scena (azzurrino per i realistici).
 
 Le posizioni di nuvole, gocce, fiocchi e saetta SHALL essere fisse: lo stesso stato
 SHALL dare sempre la stessa immagine.
@@ -87,14 +90,19 @@ SHALL dare sempre la stessa immagine.
 
 Cielo, meteo e fulmini SHALL viaggiare nei param URL `sky`, `weather` e `bolt` e in
 localStorage, come param di stato della regola di sorgente unica. I valori di
-default SHALL NOT comparire nell'URL; `bolt` SHALL comparire come `bolt=1` quando i
-fulmini sono accesi. Un param assente o un valore sconosciuto SHALL valere come
-default, senza errori visibili.
+default SHALL NOT comparire nell'URL. `bolt=1` dei link precedenti SHALL valere come
+fulmine singolo. Un param assente o un valore sconosciuto SHALL valere come default,
+senza errori visibili.
 
 #### Scenario: Link con temporale
 
-- **WHEN** un utente apre in una sessione nuova un link con `?sky=temporale&weather=acquazzone&bolt=1`
-- **THEN** la scena mostra cielo temporalesco, acquazzone e fulmini
+- **WHEN** un utente apre in una sessione nuova un link con `?sky=temporale&weather=acquazzone&bolt=realistici`
+- **THEN** la scena mostra cielo temporalesco, acquazzone e fulmini realistici
+
+#### Scenario: Link precedente con bolt=1
+
+- **WHEN** un utente apre un link con `?bolt=1`
+- **THEN** la scena mostra il fulmine singolo
 
 #### Scenario: Valori non validi
 

@@ -62,11 +62,11 @@ npm test
   in montagna, Matrix, sott'acqua, baita con caminetto,
   neve (abeti e pupazzo di neve)
 - Cielo e meteo su qualunque sfondo (scheda Scenografia): cielo com'è, poche nuvole, nuvoloso,
-  coperto, temporale; pioggia leggera, acquazzone, neve, nebbia; fulmini. Nuvole e saetta stanno
+  coperto, temporale; pioggia leggera, acquazzone, neve, nebbia; fulmini singolo, multipli o realistici. Nuvole e saetta stanno
   dietro la mucca, pioggia, neve, nebbia e lampo davanti; il fumetto resta sopra. Col temporale
   l'alone automatico si accende
 - Nel fumetto ogni "cow"/"cows" è scritto in rosso
-- Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&rot=…&obj=…&textsize=…&bg=…&sky=…&weather=…&bolt=1`
+- Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&rot=…&obj=…&textsize=…&bg=…&sky=…&weather=…&bolt=…`
   (`obj` = oggetti dal fondo al davanti, `id.x.y.scala.rotazione.specchio` separati da `~`),
   copia con un bottone. I link vecchi restano validi (`size`, teste e occhi con accessori). Se l'URL ha almeno uno di questi param comanda solo l'URL (i param
   assenti prendono il default); senza param l'ultimo stato torna da localStorage

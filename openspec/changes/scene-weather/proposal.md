@@ -10,7 +10,8 @@ cielo e il meteo su qualunque sfondo, dalla scheda Scenografia.
 - Nella scheda Scenografia, sotto "Sfondo", tre controlli nuovi:
   - **Cielo**: com'è (default), poche nuvole, nuvoloso, coperto, temporale;
   - **Meteo**: nessuno (default), pioggia leggera, acquazzone, neve, nebbia;
-  - **Fulmini**: sì/no (default no).
+  - **Fulmini**: nessuno (default), singolo, multipli (saette di grandezze diverse),
+    realistici (scarica ramificata bianca e azzurra).
 - Strati: nuvole e saetta del fulmine stanno in cielo, dietro mucca e oggetti;
   pioggia, neve, nebbia e il lampo che illumina la scena stanno davanti a mucca e
   oggetti ma sotto il fumetto, che resta pulito.
