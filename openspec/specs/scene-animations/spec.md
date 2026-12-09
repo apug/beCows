@@ -8,8 +8,8 @@ Definisce le voci animate di cielo, meteo e sfondo, il ciclo comune delle animaz
 ### Requirement: Voci animate
 
 Il sistema SHALL offrire come voci separate, accanto alle statiche che restano
-invariate: il cielo "temporale animato" (come temporale, con lampi che illuminano
-la scena per brevi istanti), i meteo "pioggia leggera animata", "acquazzone
+invariate: il cielo "temporale animato" (come temporale, con due fulmini
+realistici, ciascuno con un lampo che illumina la scena per un istante), i meteo "pioggia leggera animata", "acquazzone
 animato" (gocce che cadono in diagonale) e "neve animata" (fiocchi che scendono,
 quelli piccoli più lenti), e lo sfondo "Matrix animato" (colonne di caratteri che
 scendono su fondo nero). Le voci animate SHALL viaggiare nel link e in localStorage

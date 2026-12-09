@@ -33,7 +33,9 @@ assert.ok(flashOpacity(LOOP * 0.51) > 0)
 
 // statiche invariate, animate con tracce
 assert.deepEqual(weatherTracks({ sky: 'temporale', weather: 'pioggia' }), [])
-assert.equal(weatherTracks({ sky: 'temporale-animato', weather: 'neve-animata' }).length, 3)
+assert.equal(weatherTracks({ sky: 'temporale-animato', weather: 'neve-animata' }).length, 5)
+assert.ok(trackSvg(SKIES.find(s => s.id === 'temporale-animato').tracks[0]).includes('<svg x="20"'), 'fulmine nel temporale')
+assert.equal(flashOpacity(LOOP * 0.51, [[0.5, 0.53, 1]]), 1)
 assert.equal(weatherLayers({ sky: 'come', weather: 'pioggia-animata' }).front, '')
 for (const id of ['pioggia', 'acquazzone', 'neve', 'nebbia']) assert.ok(!WEATHERS.find(w => w.id === id).tracks)
 assert.ok(!BACKGROUNDS.find(b => b.id === 'matrix').tracks)

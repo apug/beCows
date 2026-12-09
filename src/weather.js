@@ -3,6 +3,8 @@
 // `front` davanti agli oggetti e sotto il fumetto (pioggia, neve, nebbia).
 // Posizioni fisse, mai Math.random: lo stesso stato dà sempre la stessa immagine.
 
+import { objectById } from './objects.js'
+
 const W = 360
 const H = 640
 
@@ -18,6 +20,13 @@ const bank = (dark, light) => `<rect width="${W}" height="290" fill="${dark}"/>`
   Array.from({ length: 9 }, (_, i) => `<circle cx="${i * 45}" cy="${290 + (i % 2) * 14}" r="${34 + (i % 3) * 6}" fill="${dark}"/>`).join('') +
   [[50, 60, 1.6], [190, 40, 1.9], [320, 80, 1.5], [120, 160, 1.4], [270, 190, 1.6], [40, 250, 1.3], [330, 270, 1.2]].map(([x, y, s]) => cloud(x, y, s, light)).join('')
 
+// Fulmine realistico dell'archivio oggetti, largo w e appoggiato in (x, y)
+const BOLT = objectById('fulmine-realistico')
+const bolt = (x, y, w) => {
+  const [, , vw, vh] = BOLT.viewBox.split(' ').map(Number)
+  return BOLT.svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${(w * vh / vw).toFixed(1)}" `)
+}
+
 export const SKIES = [
   { id: 'come', label: "com'è", back: '' },
   { id: 'poche', label: 'poche nuvole', back: [[70, 70, 0.9], [250, 130, 0.7], [320, 40, 0.6]].map(([x, y, s]) => cloud(x, y, s, '#fff')).join('') },
@@ -28,7 +37,15 @@ export const SKIES = [
   },
   { id: 'coperto', label: 'coperto', back: veil('#2a3038', 0.15) + bank('#9aa4ad', '#b8c0c8') },
   { id: 'temporale', label: 'temporale', dark: true, back: veil('#0c1018', 0.35) + bank('#3e4653', '#545d6b') },
-  { id: 'temporale-animato', label: 'temporale animato', dark: true, back: veil('#0c1018', 0.35) + bank('#3e4653', '#545d6b'), tracks: [{ layer: 'front', flash: true }] }
+  {
+    id: 'temporale-animato', label: 'temporale animato', dark: true, back: veil('#0c1018', 0.35) + bank('#3e4653', '#545d6b'),
+    // fulmini realistici dietro gli oggetti, ciascuno col suo lampo; il velo bianco davanti illumina la scena
+    tracks: [
+      { layer: 'back', flash: true, body: bolt(20, 225, 90), windows: [[0.5, 0.53, 1]] },
+      { layer: 'back', flash: true, body: bolt(255, 225, 76), windows: [[0.57, 0.6, 1]] },
+      { layer: 'front', flash: true, windows: [[0.5, 0.53, 0.4], [0.57, 0.6, 0.3]] }
+    ]
+  }
 ]
 
 // Gocce: trattini inclinati verso sinistra, posizioni dalla stessa formula modulare delle stelle

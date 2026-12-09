@@ -80,7 +80,7 @@ npm test
   coperto, temporale; pioggia leggera, acquazzone, neve, nebbia. Le nuvole stanno dietro la mucca,
   pioggia, neve e nebbia davanti; il fumetto resta sopra. Col temporale
   l'alone automatico si accende
-- Voci animate, accanto alle statiche: temporale animato (lampi), pioggia leggera animata, acquazzone
+- Voci animate, accanto alle statiche: temporale animato (fulmini realistici e lampi), pioggia leggera animata, acquazzone
   animato, neve animata, Matrix animato. Ciclo di 4 secondi; ferme se il sistema chiede movimento ridotto.
   Con almeno una voce animata compare "Scarica GIF" (un ciclo, 10 fotogrammi al secondo, in loop);
   il PNG mostra il primo fotogramma
