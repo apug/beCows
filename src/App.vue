@@ -7,6 +7,8 @@
             <h1 v-if="title" class="title">{{ title }}</h1>
             <div class="stage" ref="stage" :style="{ '--k': scale }">
               <div class="background" :class="background.className" v-html="background.svg || ''"></div>
+              <!-- meteo: dietro gli oggetti nuvole e saetta, davanti pioggia, neve, nebbia e lampo; mai sopra il fumetto -->
+              <div v-if="weatherSvg.back" class="weather" v-html="weatherSvg.back"></div>
               <!-- oggetti dal fondo al davanti; cornice e maniglia (.sel-ui) restano fuori dal PNG -->
               <div class="objects" @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp">
                 <div v-for="o in objects" :key="o.key" class="obj" :data-key="o.key" :style="objStyle(o)"
@@ -18,6 +20,7 @@
                   </template>
                 </div>
               </div>
+              <div v-if="weatherSvg.front" class="weather" v-html="weatherSvg.front"></div>
               <div class="bubble-slot" :style="{ bottom: bubbleBottom + 'px', transform: 'translateX(' + bubbleDx + 'px)' }">
                 <div class="bubble" :class="style" :style="bubbleStyle"><svg v-if="style === 'shout'" class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon :points="BURST" fill="#fff" stroke="#333" stroke-width="6" vector-effect="non-scaling-stroke"/></svg><span
                   v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
@@ -187,6 +190,33 @@
             <font-awesome-icon icon="chevron-right"></font-awesome-icon>
           </button>
         </div>
+
+        <span class="label" id="sky-label">Cielo</span>
+        <div class="stepper" role="group" aria-labelledby="sky-label">
+          <button type="button" class="btn btn-primary" aria-label="Cielo precedente" @click="sky = step(SKIES, sky, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ labelOf(SKIES, sky) }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Cielo successivo" @click="sky = step(SKIES, sky, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
+
+        <span class="label" id="weather-label">Meteo</span>
+        <div class="stepper" role="group" aria-labelledby="weather-label">
+          <button type="button" class="btn btn-primary" aria-label="Meteo precedente" @click="weather = step(WEATHERS, weather, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ labelOf(WEATHERS, weather) }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Meteo successivo" @click="weather = step(WEATHERS, weather, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" :checked="bolt === 1" @change="bolt = $event.target.checked ? 1 : 0">
+          Fulmini
+        </label>
       </div>
 
       <div id="pane-objects" class="tabpanel" role="tabpanel" aria-labelledby="tab-objects" v-show="tab === 'objects'">
@@ -269,6 +299,7 @@
 <script>
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
+import { SKIES, WEATHERS, validSky, validWeather, validBolt, skyIsDark, weatherLayers } from './weather.js'
 import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt } from './objects.js'
 import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, validRot, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
@@ -285,7 +316,7 @@ const TABS = [
   { id: 'objects', label: 'Oggetti', icon: 'shapes' }
 ]
 // Param che rendono l'URL la sorgente dello stato
-const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bg', 'halo', 'halocolor', 'haloblur']
+const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bg', 'sky', 'weather', 'bolt', 'halo', 'halocolor', 'haloblur']
 
 // chiave di sola interfaccia per v-for e selezione: due stelle uguali restano distinte
 let nextKey = 1
@@ -328,6 +359,9 @@ function initialState() {
     objects: parseObjects(src.obj, src.size).map(withKey),
     textsize: validTextSize(src.textsize),
     bg: validBg(src.bg),
+    sky: validSky(src.sky),
+    weather: validWeather(src.weather),
+    bolt: validBolt(src.bolt),
     halo: validHaloWidth(src.halo),
     halocolor: validHaloColor(src.halocolor),
     haloblur: validHaloBlur(src.haloblur)
@@ -347,6 +381,8 @@ export default {
       BUBBLES,
       BURST,
       BACKGROUNDS,
+      SKIES,
+      WEATHERS,
       MAX_MSG,
       COW,
       MAX_OBJECTS,
@@ -376,8 +412,11 @@ export default {
       return cowSvg({ body: this.body, head: this.head, eyes: this.eyes, hat: this.hat, glasses: this.glasses, lens: { color: this.lenscolor, alpha: this.lensalpha }, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
     },
     // spessore automatico (null): alone solo sugli sfondi scuri, per staccare il nero della mucca
+    weatherSvg: function () {
+      return weatherLayers({ sky: this.sky, weather: this.weather, bolt: this.bolt })
+    },
     haloWidth: function () {
-      return this.halo ?? (this.background.dark ? HALO_AUTO_WIDTH : 0)
+      return this.halo ?? ((this.background.dark || skyIsDark(this.sky)) ? HALO_AUTO_WIDTH : 0)
     },
     bubbleType: function () {
       return BUBBLES.find(b => b.id === this.style)
@@ -458,6 +497,9 @@ export default {
       if (obj) q.set('obj', obj)
       if (this.textsize !== 100) q.set('textsize', this.textsize)
       if (this.bg !== BACKGROUNDS[0].id) q.set('bg', this.bg)
+      if (this.sky !== SKIES[0].id) q.set('sky', this.sky)
+      if (this.weather !== WEATHERS[0].id) q.set('weather', this.weather)
+      if (this.bolt) q.set('bolt', 1)
       if (this.halo !== null) q.set('halo', this.halo)
       if (this.halocolor !== '#ffffff') q.set('halocolor', this.halocolor)
       if (this.haloblur !== 3) q.set('haloblur', this.haloblur)
@@ -513,6 +555,9 @@ export default {
       this.scale = Math.min(1, v.clientWidth / 360, v.clientHeight / this.exportHeight)
     },
     // scorrimento circolare di un catalogo (balloon, sfondi, teste, occhi, schede)
+    labelOf: function (list, id) {
+      return list.find(x => x.id === id).label
+    },
     step: function (list, id, dir) {
       const i = list.findIndex(x => x.id === id)
       return list[(i + dir + list.length) % list.length].id
@@ -661,6 +706,9 @@ export default {
         obj: serializeObjects(this.objects),
         textsize: this.textsize,
         bg: this.bg,
+        sky: this.sky,
+        weather: this.weather,
+        bolt: this.bolt,
         halo: this.halo,
         halocolor: this.halocolor,
         haloblur: this.haloblur
@@ -760,6 +808,29 @@ body {
 
 .background svg {
   display: block;
+}
+
+.weather {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.weather svg {
+  display: block;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
 }
 
 .bg-prato {
