@@ -88,10 +88,13 @@ slot Corna vale "classiche"; la testa Vader non ha corna proprie (elmo liscio).
 Il pannello SHALL offrire la scelta degli occhi tra: classici, sorpresi, assonnati,
 strabici, arrabbiati, a cuore, cyborg (un occhio normale e l'altro una luce rossa
 in un'orbita metallica), orbite vuote, zombie, chiusi (due palpebre calate),
-occhiolino (un occhio aperto e l'altro chiuso), tramite due frecce (precedente e
-successivo) con il nome degli occhi correnti visibile tra le due. Lo scorrimento
-SHALL essere circolare. Gli occhi SHALL essere indipendenti dalla testa. Occhiali e
-benda SHALL NOT far parte degli occhi: si scelgono nello slot Occhiali.
+occhiolino (un occhio aperto e l'altro chiuso), nessuno (non disegna occhi),
+tramite due frecce (precedente e successivo) con il nome degli occhi correnti
+visibile tra le due. Lo scorrimento SHALL essere circolare. Gli occhi SHALL essere
+indipendenti dalla testa. Occhiali e benda SHALL NOT far parte degli occhi: si
+scelgono nello slot Occhiali. La scelta "nessuno" SHALL NOT disegnare occhi, così
+si vede la testa com'è (per esempio le lenti della maschera di Vader o le orbite
+del teschio).
 
 #### Scenario: Freccia successivo
 
@@ -100,7 +103,7 @@ benda SHALL NOT far parte degli occhi: si scelgono nello slot Occhiali.
 
 #### Scenario: Scorrimento circolare
 
-- **WHEN** gli occhi correnti sono "occhiolino" (ultimi della lista) e l'utente preme la freccia successivo
+- **WHEN** gli occhi correnti sono "nessuno" (ultimi della lista) e l'utente preme la freccia successivo
 - **THEN** la mucca mostra gli occhi "classici" (primi della lista)
 
 #### Scenario: Occhi su ogni testa
@@ -112,6 +115,11 @@ benda SHALL NOT far parte degli occhi: si scelgono nello slot Occhiali.
 
 - **WHEN** l'utente sceglie gli occhi "occhiolino"
 - **THEN** la mucca ha un occhio aperto con la pupilla e l'altro chiuso con la palpebra calata
+
+#### Scenario: Nessun occhio sulla maschera di Vader
+
+- **WHEN** l'utente sceglie la testa "elmo e maschera di Darth Vader" e gli occhi "nessuno"
+- **THEN** la mucca mostra la maschera con le sue lenti, senza occhi disegnati sopra
 
 ### Requirement: Rotazione della testa
 
@@ -174,10 +182,11 @@ La scheda Mucca SHALL avere una riga "Alone" con il valore dello spessore corren
 e un bottone con l'icona dell'ingranaggio che apre, in un popover dentro il
 pannello, la regolazione dell'alone attorno alla sagoma della mucca: spessore da 0
 a 10 (0 = nessun alone), colore e sfocatura da 0 a 10. Lo spessore SHALL essere
-automatico di default: alone acceso sugli sfondi scuri e spento sugli altri; un
-controllo SHALL riportarlo ad automatico. L'alone SHALL seguire la mucca-oggetto e
-SHALL comparire anche nel PNG esportato. I valori SHALL viaggiare nei param URL
-`halo`, `halocolor` e `haloblur` (omessi se di default: automatico, bianco, 3) e in
+automatico di default: alone acceso sugli sfondi scuri o con il cielo "temporale"
+(vedi la capability `scene-weather`), spento negli altri casi; un controllo SHALL
+riportarlo ad automatico. L'alone SHALL seguire la mucca-oggetto e SHALL comparire
+anche nel PNG esportato. I valori SHALL viaggiare nei param URL `halo`,
+`halocolor` e `haloblur` (omessi se di default: automatico, bianco, 3) e in
 localStorage; valori non validi SHALL valere come default e il colore SHALL essere
 accettato solo nella forma `#rrggbb`.
 
@@ -190,6 +199,11 @@ accettato solo nella forma `#rrggbb`.
 
 - **WHEN** l'utente preme "auto" sullo spessore e lo sfondo è la notte stellata
 - **THEN** la mucca ha l'alone di default; passando al prato l'alone sparisce
+
+#### Scenario: Alone automatico con il temporale
+
+- **WHEN** lo spessore è automatico, lo sfondo è il prato e l'utente sceglie il cielo "temporale"
+- **THEN** la mucca ha l'alone di default; tornando al cielo "com'è" l'alone sparisce
 
 ### Requirement: Stile del balloon
 
@@ -391,3 +405,52 @@ Lo stato aperto o chiuso SHALL NOT far parte dello stato condivisibile.
 
 - **WHEN** l'utente apre il gruppo Accessori
 - **THEN** compaiono i selettori di cappello, occhiali, corna e collo, e il bottone indica che il gruppo è aperto
+
+### Requirement: Bordo del fumetto configurabile
+
+Il pannello SHALL offrire la configurazione del bordo del fumetto: spessore e
+colore del tratto. Spessore e colore SHALL applicarsi a tutti gli stili (parlato,
+pensato e urlato) e alla coda che punta alla mucca. I valori SHALL viaggiare nei
+param URL `borderwidth` e `bordercolor` (omessi se di default: spessore 8, colore
+`#333`) e in localStorage, come param di stato della regola di sorgente unica. Il
+colore SHALL essere accettato solo nella forma `#rrggbb` e lo spessore SHALL essere
+limitato a un intervallo; un valore non valido SHALL valere come default. Il bordo
+SHALL comparire anche nel PNG esportato, identico alla vista.
+
+#### Scenario: Bordo spesso e colorato
+
+- **WHEN** l'utente imposta lo spessore del bordo a 14 e il colore a rosso
+- **THEN** il fumetto (parlato, pensato e urlato) e la coda mostrano il bordo rosso spesso 14, nella vista e nel PNG
+
+#### Scenario: Valore non valido nel link
+
+- **WHEN** un utente apre un link con `?borderwidth=abc&bordercolor=rosso`
+- **THEN** il bordo resta di default (spessore 8, colore `#333`), senza errori visibili
+
+### Requirement: Dimensioni del fumetto configurabili
+
+Il pannello SHALL offrire la configurazione della larghezza e dell'altezza minima
+del fumetto. La larghezza SHALL applicarsi a tutti gli stili e SHALL essere
+limitata a un intervallo; la coda SHALL restare ancorata al centro orizzontale del
+fumetto a ogni larghezza. L'altezza SHALL valere come minimo: il fumetto SHALL NOT
+scendere sotto il valore scelto ma SHALL crescere se il testo non ci sta; di
+default vale "auto" (solo il contenuto). I valori SHALL viaggiare nei param URL
+`bubblewidth` e `bubbleheight` (omessi se di default: larghezza 280, altezza
+"auto") e in localStorage, come param di stato della regola di sorgente unica; un
+valore non valido SHALL valere come default e uno fuori intervallo SHALL essere
+limitato ai limiti. Le dimensioni SHALL valere anche nel PNG esportato.
+
+#### Scenario: Fumetto largo
+
+- **WHEN** l'utente imposta la larghezza a 340
+- **THEN** il fumetto è largo 340 in ogni stile e la coda punta ancora alla mucca
+
+#### Scenario: Altezza minima
+
+- **WHEN** l'utente imposta l'altezza minima a 200 e il testo è breve
+- **THEN** il fumetto è alto almeno 200; se il testo cresce, il fumetto cresce con lui
+
+#### Scenario: Valore non valido nel link
+
+- **WHEN** un utente apre un link con `?bubblewidth=9999&bubbleheight=abc`
+- **THEN** la larghezza è limitata al massimo dell'intervallo e l'altezza vale "auto", senza errori visibili

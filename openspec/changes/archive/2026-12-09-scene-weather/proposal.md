@@ -36,7 +36,7 @@ lampo che illumina tutta la scena, che senza animazione toglie solo contrasto; p
 ### Modified Capabilities
 
 - `cow-customization`: l'alone automatico considera anche il cielo "temporale".
-- `scene-objects`: l'archivio include i due fulmini.
+- (i fulmini nell'archivio di `scene-objects` sono già nella spec principale, aggiunti da `more-objects`)
 
 ## Impact
 
