@@ -233,7 +233,7 @@ occhiali, lenti, alone e rotazione correnti, identica alla vista.
 
 La scheda Mucca SHALL offrire, sotto gli occhi, la scelta del cappello tra:
 nessuno, cappellino da baseball, elmo vichingo, tricorno da pirata (con orecchino
-d'oro), cappello da cowboy, corona, cappello da festa; e la scelta degli occhiali
+d'oro), cappello da cowboy, corona, cappello da festa, cappello di Babbo Natale; e la scelta degli occhiali
 tra: nessuno, occhiali da sole stile Matrix, occhiali da sole neri, aviatore a
 specchio, occhialini tondi da vampiro, benda da pirata. Entrambi SHALL usare due
 frecce a scorrimento circolare con il nome corrente visibile, con default

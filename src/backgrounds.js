@@ -83,6 +83,18 @@ const acqua = svg(sky('bg-sea', [[0, '#7fd6ea'], [1, '#0c4f86']]) +
   '<path d="M0 440 Q90 420 190 438 T360 430 L360 640 L0 640 Z" fill="#c9b27a"/>' +
   weed(18, 270, '#2e8b57') + weed(48, 180, '#3aa96b') + weed(342, 250, '#2e8b57') + weed(314, 150, '#3aa96b'))
 
+// Neve: cielo d'inverno con fiocchi, colline innevate, abeti ai lati e un pupazzo di neve
+const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="0" width="10" height="16" fill="#6e4526"/>` +
+  '<path d="M0 -70 L26 -30 H14 L34 0 H-34 L-14 -30 H-26 Z" fill="#1f6b3a"/><path d="M0 -70 L12 -52 Q0 -46 -12 -52 Z M-14 -30 L-6 -24 Q4 -20 14 -30 Z" fill="#fff"/></g>'
+const neve = svg(sky('bg-snow', [[0, '#8fb3d6'], [1, '#e6eef6']]) +
+  Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 89) % 360}" cy="${(i * 53) % 400 + 8}" r="${i % 3 ? 2 : 3.5}" fill="#fff" opacity="0.9"/>`).join('') +
+  '<path d="M0 400 Q80 360 170 392 T360 376 V640 H0 Z" fill="#dbe6ef"/>' + pine(36, 412, 1) + pine(330, 404, 0.9) + pine(70, 420, 0.7) +
+  '<path d="M0 436 Q90 416 190 432 T360 424 V640 H0 Z" fill="#f6f9fc"/>' +
+  // pupazzo di neve a sinistra, dove la mucca non arriva
+  '<circle cx="34" cy="560" r="28" fill="#fff" stroke="#c9d6e2" stroke-width="2"/><circle cx="34" cy="516" r="19" fill="#fff" stroke="#c9d6e2" stroke-width="2"/>' +
+  '<circle cx="28" cy="512" r="2.5" fill="#1b1418"/><circle cx="40" cy="512" r="2.5" fill="#1b1418"/><path d="M34 518 L48 522 L34 522 Z" fill="#ff8c2a"/>' +
+  '<rect x="20" y="490" width="28" height="12" fill="#1b1418"/><rect x="14" y="500" width="40" height="4" fill="#1b1418"/><path d="M18 530 Q34 538 50 530 L52 542 L46 540" stroke="#d62828" stroke-width="6" fill="none"/>')
+
 const baita = svg(
   // pareti a tronchi
   '<rect width="360" height="640" fill="#8a5a32"/>' +
@@ -111,7 +123,8 @@ export const BACKGROUNDS = [
   { id: 'tramonto', label: 'Tramonto in montagna', svg: tramonto },
   { id: 'matrix', label: 'Matrix', dark: true, svg: matrix },
   { id: 'acqua', label: "Sott'acqua", svg: acqua },
-  { id: 'baita', label: 'Baita', svg: baita }
+  { id: 'baita', label: 'Baita', svg: baita },
+  { id: 'neve', label: 'Neve', svg: neve }
 ]
 
 // Validazione al confine: id sconosciuto o assente → prato

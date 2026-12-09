@@ -133,11 +133,42 @@ const DRAWN = [
       `<path d="M50 4 Q94 4 94 46 Q94 76 50 98 Q6 76 6 46 Q6 4 50 4 Z" fill="#c9d0d3" stroke="${INK}" stroke-width="3"/>` +
       `<path d="M18 46 Q30 36 44 48 Q40 66 26 64 Q16 58 18 46 Z" fill="${INK}"/><path d="M82 46 Q70 36 56 48 Q60 66 74 64 Q84 58 82 46 Z" fill="${INK}"/>` +
       '<path d="M24 46 Q30 42 34 48" stroke="#5a6266" stroke-width="2" fill="none"/><path d="M45 80 H55" stroke="#5a6266" stroke-width="2.5" stroke-linecap="round"/>'
+  },
+  // pacchetto natalizio
+  {
+    id: 'albero', label: 'Albero di Natale', tags: 'natale abete pino feste', w: 120, viewBox: '0 0 120 170',
+    svg: '<rect x="50" y="140" width="20" height="26" fill="#8a5a32"/>' +
+      `<path d="M60 14 L100 70 H80 L110 110 H86 L116 146 H4 L34 110 H10 L40 70 H20 Z" fill="#2e8b3a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      '<path d="M30 92 Q60 104 92 86 M20 128 Q62 142 104 122" stroke="#ffd531" stroke-width="3" fill="none"/>' +
+      [[46, 60, '#e33'], [74, 82, '#2a7fd4'], [40, 104, '#ffd531'], [84, 112, '#e33'], [56, 124, '#ff8fc0'], [30, 138, '#2a7fd4'], [94, 138, '#ffd531']]
+        .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="${INK}" stroke-width="1.5"/>`).join('') +
+      `<polygon points="60,0 64,10 75,10 66,17 69,28 60,21 51,28 54,17 45,10 56,10" fill="#ffd531" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`
+  },
+  {
+    id: 'regalo', label: 'Pacco regalo', tags: 'natale dono pacchetto sorpresa', w: 80, viewBox: '0 0 100 100',
+    svg: `<rect x="10" y="36" width="80" height="60" rx="4" fill="#e33" stroke="${INK}" stroke-width="3"/><rect x="6" y="26" width="88" height="16" rx="3" fill="#ff5050" stroke="${INK}" stroke-width="3"/>` +
+      '<rect x="44" y="26" width="12" height="70" fill="#2bb24c"/>' +
+      `<path d="M50 26 Q30 2 20 14 Q16 26 50 26 Q84 26 80 14 Q70 2 50 26 Z" fill="#2bb24c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`
+  },
+  {
+    id: 'candela', label: 'Candela', tags: 'natale luce santa lucia fiamma', w: 50, viewBox: '0 0 60 130',
+    svg: '<ellipse cx="30" cy="28" rx="20" ry="26" fill="#ffd36b" opacity="0.35"/>' +
+      '<path d="M30 10 Q42 28 30 40 Q18 28 30 10 Z" fill="#ff9a1f"/><path d="M30 22 Q36 32 30 38 Q24 32 30 22 Z" fill="#ffe680"/>' +
+      `<path d="M30 40 V48" stroke="${INK}" stroke-width="2.5"/><rect x="16" y="48" width="28" height="70" rx="3" fill="#fff8ec" stroke="${INK}" stroke-width="3"/>` +
+      '<path d="M16 60 Q24 66 26 58 Q28 76 34 62 Q38 70 44 58" fill="#fff8ec" stroke="#e8dcc8" stroke-width="2"/>' +
+      `<rect x="10" y="116" width="40" height="10" rx="4" fill="#d4a72c" stroke="${INK}" stroke-width="2.5"/>`
+  },
+  {
+    id: 'tazza', label: 'Tazza di caffè', tags: 'caffè colazione bevanda lunedì', w: 80, viewBox: '0 0 110 100',
+    svg: '<path d="M34 6 Q26 18 34 28 Q42 38 34 48 M54 2 Q46 14 54 24 Q62 34 54 44" stroke="#b9c3ca" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      `<path d="M78 58 Q100 58 100 72 Q100 86 76 86" fill="none" stroke="${INK}" stroke-width="10"/><path d="M78 58 Q100 58 100 72 Q100 86 76 86" fill="none" stroke="#fff" stroke-width="5"/>` +
+      `<path d="M14 50 H84 L78 90 Q76 98 66 98 H32 Q22 98 20 90 Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      '<ellipse cx="49" cy="52" rx="33" ry="6" fill="#6b3e1f"/><path d="M30 70 Q49 80 68 70" stroke="#e33" stroke-width="4" fill="none"/>'
   }
 ]
 
 // Cappelli e occhiali degli slot della mucca, ritagliati attorno al disegno (coordinate della testa, ~1 px per unità)
-const HAT_BOX = { baseball: '70 -14 222 80', vichingo: '30 -28 240 90', tricorno: '14 -34 248 106', cowboy: '20 -24 260 94', corona: '96 -38 108 70', festa: '108 -72 84 108' }
+const HAT_BOX = { natale: '62 -52 212 110', baseball: '70 -14 222 80', vichingo: '30 -28 240 90', tricorno: '14 -34 248 106', cowboy: '20 -24 260 94', corona: '96 -38 108 70', festa: '108 -72 84 108' }
 const GLASSES_BOX = { matrix: '66 58 170 48', sole: '66 54 170 54', aviatore: '66 54 170 58', vampiro: '66 70 170 56', benda: '68 34 170 90' }
 const boxWidth = vb => Number(vb.split(' ')[2])
 

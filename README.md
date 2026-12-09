@@ -47,19 +47,20 @@ npm test
     cyborg (pelle strappata sul metallo), criniera da leone, teschio, zombie
   - occhi con le frecce ◀ ▶: classici, sorpresi, assonnati, strabici, arrabbiati,
     a cuore, cyborg (un occhio a luce rossa), orbite vuote, zombie
-  - cappello: baseball, elmo vichingo, tricorno da pirata, cowboy, corona, festa
+  - cappello: baseball, elmo vichingo, tricorno da pirata, cowboy, corona, festa, Babbo Natale
   - occhiali: Matrix, da sole neri, aviatore a specchio, occhialini da vampiro, benda da pirata;
     colore e opacità delle lenti dall'ingranaggio ⚙
   - rotazione della testa da −180° a +180°
   - alone dall'ingranaggio ⚙: spessore (auto = solo sugli sfondi scuri), colore e sfocatura
 - Oggetti nella scena (scheda Oggetti): "Aggiungi oggetto" apre l'archivio con ricerca
-  (cibo, simboli, animali, spiaggia, armi, alieni, disco volante, cappelli, occhiali…);
+  (cibo, simboli, animali, spiaggia, armi, alieni, disco volante, Natale, cappelli, occhiali…);
   gli oggetti, mucca compresa, si trascinano, ruotano e ridimensionano col mouse o col dito
   (maniglia d'angolo, pinch a due dita), si specchiano e si ordinano in profondità
   dall'elenco (in alto = davanti). La mucca non si elimina; il fumetto la segue e sta sempre sopra
 - Dimensione del testo del fumetto dal 50% al 200%
 - Sfondo con le frecce ◀ ▶: prato, notte stellata, spiaggia tropicale, surf (onde alte e tavola), tramonto
-  in montagna, Matrix, sott'acqua, baita con caminetto
+  in montagna, Matrix, sott'acqua, baita con caminetto,
+  neve (abeti e pupazzo di neve)
 - Nel fumetto ogni "cow"/"cows" è scritto in rosso
 - Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&rot=…&obj=…&textsize=…&bg=…`
   (`obj` = oggetti dal fondo al davanti, `id.x.y.scala.rotazione.specchio` separati da `~`),

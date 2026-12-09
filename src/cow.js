@@ -208,6 +208,14 @@ export const HATS = [
     svg: '<path d="M118 26 L150 -58 L182 26 Z" fill="#ff5ca8"/>' +
       '<path d="M128 0 L166 -4 M122 16 L176 12 M138 -26 L160 -30" stroke="#ffe14d" stroke-width="5"/>' +
       `<circle cx="150" cy="-60" r="9" fill="#ffe14d"/><path d="M114 26 Q150 34 186 26" stroke="${WHITE}" stroke-width="4" fill="none"/>`
+  },
+  {
+    // punta che ricade a destra, bordo di pelliccia sopra le corna, pompon
+    id: 'natale', label: 'cappello di Babbo Natale',
+    svg: '<path d="M80 40 Q96 -32 168 -42 Q232 -46 256 4 Q224 -14 198 -4 Q216 20 222 40 Z" fill="#d62828"/>' +
+      '<path d="M120 -24 Q160 -38 200 -26" stroke="#b01e1e" stroke-width="4" fill="none"/>' +
+      `<rect x="68" y="28" width="164" height="24" rx="12" fill="${WHITE}"/><circle cx="256" cy="6" r="14" fill="${WHITE}"/>` +
+      '<path d="M82 36 h6 M110 44 h6 M150 36 h6 M190 44 h6 M214 36 h6" stroke="#dfe6ea" stroke-width="3" stroke-linecap="round"/>'
   }
 ]
 
