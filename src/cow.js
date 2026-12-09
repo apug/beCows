@@ -153,14 +153,6 @@ const ZOMBIE_HEAD = `<ellipse cx="56" cy="50" rx="40" ry="18" transform="rotate(
   '<path d="M112 40 L188 46" stroke="#2f2a2a" stroke-width="3"/>' + [118, 134, 150, 166, 182].map(x => `<path d="M${x} 34 l-2 16" stroke="#2f2a2a" stroke-width="2.5"/>`).join('') +
   `<ellipse cx="150" cy="166" rx="35" ry="21" fill="#a3868e"/><ellipse cx="137" cy="163" rx="9" ry="7" fill="#5e3f4b"/><ellipse cx="163" cy="163" rx="9" ry="7" fill="#5e3f4b"/>`
 
-// Testa pirata: tricorno nero bordato d'oro con teschio e tibie, orecchino d'oro
-const GOLD = '#d4a72c'
-const PIRATE_HEAD = EARS + SKULL + NOSE +
-  `<circle cx="24" cy="64" r="7" fill="none" stroke="${GOLD}" stroke-width="3"/>` +
-  `<path d="M44 40 Q150 -2 256 40 Q246 4 204 -8 Q150 -40 96 -8 Q54 4 44 40 Z" fill="#1d1a1f" stroke="${GOLD}" stroke-width="3" stroke-linejoin="round"/>` +
-  `<path d="M138 0 L162 18 M162 0 L138 18" stroke="${WHITE}" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="2" r="8" fill="${WHITE}"/>` +
-  `<circle cx="147" cy="1" r="2" fill="#1d1a1f"/><circle cx="153" cy="1" r="2" fill="#1d1a1f"/>`
-
 export const HEADS = [
   { id: 'classica', label: 'Classica', head: EARS + HORNS + SKULL + NOSE },
   { id: 'originale', label: 'Originale', head: ORIGINAL },
@@ -174,48 +166,53 @@ export const HEADS = [
     head: EARS + SKULL + NOSE +
       `<g fill="#b07a3c"><path d="M106 28 Q64 18 42 -16 L54 -20 Q62 -2 72 2 L70 -22 L82 -22 L84 4 Q96 6 96 -10 L108 -10 Q108 14 120 22 Z"/><path d="M194 28 Q236 18 258 -16 L246 -20 Q238 -2 228 2 L230 -22 L218 -22 L216 4 Q204 6 204 -10 L192 -10 Q192 14 180 22 Z"/></g>`
   },
-  {
-    id: 'baseball', label: 'Cappellino da baseball',
-    head: EARS + SKULL + NOSE +
-      `<path d="M76 46 Q76 -8 150 -8 Q224 -8 224 46 Z" fill="#d22"/><path d="M150 -8 L150 46" stroke="#a11" stroke-width="2"/><path d="M206 42 Q262 40 286 56 Q248 60 212 54 Z" fill="#a11"/><circle cx="150" cy="-7" r="5" fill="#a11"/>`
-  },
-  {
-    id: 'vichingo', label: 'Elmo vichingo',
-    head: EARS + SKULL + NOSE +
-      `<path d="M74 50 Q74 -10 150 -10 Q226 -10 226 50 Z" fill="#9aa3ad"/><rect x="70" y="42" width="160" height="14" rx="4" fill="#7b6a4e"/><rect x="145" y="-8" width="10" height="52" fill="#7b6a4e"/><path d="M80 34 Q40 22 36 -22 Q58 8 88 18 Z" fill="#f3ead2"/><path d="M220 34 Q260 22 264 -22 Q242 8 212 18 Z" fill="#f3ead2"/>`
-  },
   { id: 'hawaii', label: 'Hawaiana', head: EARS + HORNS + SKULL + NOSE + flower(232, 40, '#ff4f9a'), neck: lei() },
   { id: 'cyborg', label: 'Cyborg', head: EARS + HORNS + SKULL + NOSE + DAMAGE },
   { id: 'leone', label: 'Criniera da leone', head: MANE + EARS + HORNS + SKULL + NOSE },
   { id: 'scheletro', label: 'Teschio', head: BONE_SKULL },
-  { id: 'zombie', label: 'Zombie', head: ZOMBIE_HEAD },
-  { id: 'pirata', label: 'Pirata', head: PIRATE_HEAD }
+  { id: 'zombie', label: 'Zombie', head: ZOMBIE_HEAD }
+]
+
+// Cappelli: slot sopra testa e occhi, nelle coordinate della testa (ruotano con lei); coprono le corna dove serve
+const GOLD = '#d4a72c'
+export const HATS = [
+  { id: 'nessuno', label: 'nessuno', svg: '' },
+  {
+    id: 'baseball', label: 'cappellino da baseball',
+    svg: `<path d="M76 46 Q76 -8 150 -8 Q224 -8 224 46 Z" fill="#d22"/><path d="M150 -8 L150 46" stroke="#a11" stroke-width="2"/><path d="M206 42 Q262 40 286 56 Q248 60 212 54 Z" fill="#a11"/><circle cx="150" cy="-7" r="5" fill="#a11"/>`
+  },
+  {
+    id: 'vichingo', label: 'elmo vichingo',
+    svg: `<path d="M74 50 Q74 -10 150 -10 Q226 -10 226 50 Z" fill="#9aa3ad"/><rect x="70" y="42" width="160" height="14" rx="4" fill="#7b6a4e"/><rect x="145" y="-8" width="10" height="52" fill="#7b6a4e"/><path d="M80 34 Q40 22 36 -22 Q58 8 88 18 Z" fill="#f3ead2"/><path d="M220 34 Q260 22 264 -22 Q242 8 212 18 Z" fill="#f3ead2"/>`
+  },
+  {
+    id: 'tricorno', label: 'tricorno da pirata',
+    svg: `<circle cx="24" cy="64" r="7" fill="none" stroke="${GOLD}" stroke-width="3"/>` +
+      `<path d="M44 40 Q150 -2 256 40 Q246 4 204 -8 Q150 -40 96 -8 Q54 4 44 40 Z" fill="#1d1a1f" stroke="${GOLD}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<path d="M138 0 L162 18 M162 0 L138 18" stroke="${WHITE}" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="2" r="8" fill="${WHITE}"/>` +
+      `<circle cx="147" cy="1" r="2" fill="#1d1a1f"/><circle cx="153" cy="1" r="2" fill="#1d1a1f"/>`
+  },
+  {
+    id: 'cowboy', label: 'cappello da cowboy',
+    svg: '<path d="M86 46 Q80 -10 112 -20 Q130 -8 150 -14 Q170 -8 188 -20 Q220 -10 214 46 Z" fill="#a0692f"/>' +
+      '<path d="M88 30 Q150 40 212 30 L213 42 Q150 52 87 42 Z" fill="#5a3a1c"/>' +
+      '<path d="M24 28 Q60 54 150 50 Q240 54 276 28 Q268 62 150 66 Q32 62 24 28 Z" fill="#8b5a2b"/>'
+  },
+  {
+    id: 'corona', label: 'corona',
+    svg: `<path d="M106 26 L102 -22 L126 2 L150 -32 L174 2 L198 -22 L194 26 Z" fill="#f2c230" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/>` +
+      '<circle cx="128" cy="14" r="5" fill="#d22"/><circle cx="150" cy="12" r="6" fill="#2a7fd4"/><circle cx="172" cy="14" r="5" fill="#2bb24c"/>'
+  },
+  {
+    id: 'festa', label: 'cappello da festa',
+    svg: '<path d="M118 26 L150 -58 L182 26 Z" fill="#ff5ca8"/>' +
+      '<path d="M128 0 L166 -4 M122 16 L176 12 M138 -26 L160 -30" stroke="#ffe14d" stroke-width="5"/>' +
+      `<circle cx="150" cy="-60" r="9" fill="#ffe14d"/><path d="M114 26 Q150 34 186 26" stroke="${WHITE}" stroke-width="4" fill="none"/>`
+  }
 ]
 
 const EYE_WHITES = `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><ellipse cx="176" cy="82" rx="27" ry="33" fill="${WHITE}"/>`
 const heart = (x, y) => `<path d="M${x} ${y + 24} L${x - 24} ${y - 2} Q${x - 28} ${y - 24} ${x - 11} ${y - 24} Q${x - 2} ${y - 24} ${x} ${y - 13} Q${x + 2} ${y - 24} ${x + 11} ${y - 24} Q${x + 28} ${y - 24} ${x + 24} ${y - 2} Z" fill="#e33"/>`
-
-// Occhiali da sole stile Matrix: lenti strette sopra il bianco degli occhi, montatura chiara per staccare dal nero
-const lens = x => `<path d="M${x} 71 Q${x + 24} 65 ${x + 48} 71 Q${x + 48} 97 ${x + 24} 99 Q${x} 97 ${x} 71 Z" fill="#050a06" stroke="#aab7bd" stroke-width="2.5"/>` +
-  `<path d="M${x + 9} 75 v7 M${x + 9} 86 v5 M${x + 18} 79 v12 M${x + 36} 74 v5 M${x + 36} 83 v8" stroke="#3dff72" stroke-width="2.5" stroke-dasharray="3 2" opacity="0.85"/>`
-const GLASSES = `<path d="M100 74 L72 64 M202 74 L230 64 M148 74 Q151 68 154 74" stroke="#aab7bd" stroke-width="3" fill="none" stroke-linecap="round"/>` + lens(100) + lens(154)
-
-// Occhiali da sole neri: lenti grandi, bordo grigio e riflesso bianco per staccare dalla testa nera
-const blackLens = x => `<path d="M${x} 64 L${x + 50} 64 Q${x + 50} 100 ${x + 25} 102 Q${x} 100 ${x} 64 Z" fill="#0b0b0b" stroke="#6b6b6b" stroke-width="3" stroke-linejoin="round"/>` +
-  `<path d="M${x + 8} 72 L${x + 18} 72 M${x + 8} 78 L${x + 13} 78" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`
-const SUNGLASSES = `<path d="M100 68 L72 60 M202 68 L230 60 M150 68 L152 68" stroke="#6b6b6b" stroke-width="5" stroke-linecap="round"/>` + blackLens(100) + blackLens(152)
-
-// Aviatore a specchio: lenti a goccia sfumate, montatura sottile dorata con doppio ponte
-const aviatorLens = x => `<path d="M${x} 66 Q${x + 26} 58 ${x + 52} 66 Q${x + 54} 92 ${x + 34} 104 Q${x + 4} 108 ${x} 66 Z" fill="url(#mirror)" stroke="#d9b44a" stroke-width="2.5"/>` +
-  `<path d="M${x + 12} 74 L${x + 30} 70" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`
-const AVIATOR = '<defs><linearGradient id="mirror" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#3b6fd6"/><stop offset="0.5" stop-color="#9fd3f0"/><stop offset="1" stop-color="#f2a33a"/></linearGradient></defs>' +
-  `<path d="M100 68 L72 60 M204 68 L230 60 M150 66 Q153 62 154 66 M148 74 L156 74" stroke="#d9b44a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` + aviatorLens(98) + aviatorLens(152)
-
-// Occhialini tondi da vampiro: lenti piccole blu calate sul naso sulla parte bassa degli occhi, pupille dietro le lenti
-const VAMPIRE = EYE_WHITES + `<circle cx="128" cy="105" r="5" fill="${INK}"/><circle cx="172" cy="106" r="5" fill="${INK}"/>` +
-  `<path d="M110 100 L72 74 M192 100 L230 74 M142 103 Q150 97 158 103" stroke="#c9a64a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` +
-  `<circle cx="127" cy="104" r="16" fill="#2f6fd0" fill-opacity="0.7" stroke="#c9a64a" stroke-width="2.5"/><circle cx="173" cy="105" r="16" fill="#2f6fd0" fill-opacity="0.7" stroke="#c9a64a" stroke-width="2.5"/>` +
-  `<path d="M119 99 Q122 94 128 94 M165 100 Q168 95 174 95" stroke="${WHITE}" stroke-width="2" fill="none" opacity="0.7"/>`
 
 export const EYES = [
   { id: 'classici', label: 'classici', svg: EYE_WHITES + `<circle cx="131" cy="83" r="5" fill="${INK}"/><circle cx="170" cy="83" r="5" fill="${INK}"/>` },
@@ -224,10 +221,6 @@ export const EYES = [
   { id: 'strabici', label: 'strabici', svg: EYE_WHITES + `<circle cx="144" cy="88" r="6" fill="${INK}"/><circle cx="158" cy="88" r="6" fill="${INK}"/>` },
   { id: 'arrabbiati', label: 'arrabbiati', svg: EYE_WHITES + `<circle cx="130" cy="88" r="6" fill="${INK}"/><circle cx="172" cy="90" r="6" fill="${INK}"/><path d="M94 50 L150 70 L150 58 L98 38 Z" fill="${INK}"/><path d="M208 52 L152 72 L152 60 L204 40 Z" fill="${INK}"/>` },
   { id: 'cuori', label: 'a cuore', svg: heart(126, 82) + heart(176, 84) },
-  { id: 'matrix', label: 'occhiali Matrix', svg: EYE_WHITES + GLASSES },
-  { id: 'sole', label: 'occhiali da sole', svg: SUNGLASSES },
-  { id: 'aviatore', label: 'aviatore a specchio', svg: AVIATOR },
-  { id: 'vampiro', label: 'occhialini da vampiro', svg: VAMPIRE },
   // orbite vuote con una lucina in fondo
   { id: 'scheletro', label: 'orbite vuote', svg: `<ellipse cx="126" cy="84" rx="26" ry="30" fill="${INK}"/><ellipse cx="176" cy="86" rx="26" ry="30" fill="${INK}"/><circle cx="128" cy="88" r="3.5" fill="#ff5a3c"/><circle cx="174" cy="90" r="3.5" fill="#ff5a3c"/>` },
   // uno sbarrato con pupilla minuscola, l'altro giallastro a palpebra calata, occhiaie
@@ -237,19 +230,54 @@ export const EYES = [
       `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="118" cy="90" r="3" fill="${INK}"/>` +
       `<ellipse cx="176" cy="82" rx="27" ry="33" fill="#e8e3a0"/><circle cx="178" cy="94" r="7" fill="#7a2a2a"/><path d="M146 84 Q176 50 206 84 L206 64 Q176 40 146 64 Z" fill="#4d6a3c"/>`
   },
-  // un occhio normale, l'altro coperto dalla benda di cuoio con laccio
-  {
-    id: 'pirata', label: 'benda da pirata',
-    svg: `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="131" cy="83" r="5" fill="${INK}"/>` +
-      '<path d="M74 40 L232 112" stroke="#6b4423" stroke-width="5"/>' +
-      '<ellipse cx="176" cy="84" rx="28" ry="32" fill="#5a3a22" stroke="#3a2414" stroke-width="3"/><ellipse cx="176" cy="84" rx="21" ry="25" fill="none" stroke="#8a6040" stroke-width="2" stroke-dasharray="4 3"/>'
-  },
   // un occhio normale, l'altro un'orbita metallica con luce rossa (alone, luce, riflesso)
   {
     id: 'cyborg', label: 'cyborg',
     svg: `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="131" cy="83" r="5" fill="${INK}"/>` +
       `<ellipse cx="176" cy="82" rx="27" ry="33" fill="#2a2f35" stroke="${METAL}" stroke-width="4"/>` +
       '<circle cx="176" cy="84" r="20" fill="#ff2a2a" opacity="0.35"/><circle cx="176" cy="84" r="10" fill="#ff2a2a"/><circle cx="173" cy="81" r="3.5" fill="#ffd0d0"/>'
+  }
+]
+
+// Occhiali: slot sopra gli occhi; `lens` sono i default delle lenti (null = senza lenti), svg(colore, opacità 0..100)
+const tint = (color, alpha) => `fill="${color}" fill-opacity="${(alpha / 100).toFixed(2)}"`
+const matrixLens = (x, c, a) => `<path d="M${x} 71 Q${x + 24} 65 ${x + 48} 71 Q${x + 48} 97 ${x + 24} 99 Q${x} 97 ${x} 71 Z" ${tint(c, a)} stroke="#aab7bd" stroke-width="2.5"/>` +
+  `<path d="M${x + 9} 75 v7 M${x + 9} 86 v5 M${x + 18} 79 v12 M${x + 36} 74 v5 M${x + 36} 83 v8" stroke="#3dff72" stroke-width="2.5" stroke-dasharray="3 2" opacity="0.85"/>`
+const blackLens = (x, c, a) => `<path d="M${x} 64 L${x + 50} 64 Q${x + 50} 100 ${x + 25} 102 Q${x} 100 ${x} 64 Z" ${tint(c, a)} stroke="#6b6b6b" stroke-width="3" stroke-linejoin="round"/>` +
+  `<path d="M${x + 8} 72 L${x + 18} 72 M${x + 8} 78 L${x + 13} 78" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`
+// specchio sotto (sfumatura), tinta sopra: entrambi seguono l'opacità, così si intravedono gli occhi
+const aviatorShape = x => `M${x} 66 Q${x + 26} 58 ${x + 52} 66 Q${x + 54} 92 ${x + 34} 104 Q${x + 4} 108 ${x} 66 Z`
+const aviatorLens = (x, c, a) => `<path d="${aviatorShape(x)}" fill="url(#mirror)" fill-opacity="${(a / 100).toFixed(2)}"/>` +
+  `<path d="${aviatorShape(x)}" fill="${c}" fill-opacity="${(a / 250).toFixed(2)}" stroke="#d9b44a" stroke-width="2.5"/>` +
+  `<path d="M${x + 12} 74 L${x + 30} 70" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`
+const MIRROR = '<defs><linearGradient id="mirror" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#3b6fd6"/><stop offset="0.5" stop-color="#9fd3f0"/><stop offset="1" stop-color="#f2a33a"/></linearGradient></defs>'
+
+export const GLASSES = [
+  { id: 'nessuno', label: 'nessuno', lens: null, svg: () => '' },
+  {
+    id: 'matrix', label: 'occhiali Matrix', lens: { color: '#050a06', alpha: 100 },
+    svg: (c, a) => `<path d="M100 74 L72 64 M202 74 L230 64 M148 74 Q151 68 154 74" stroke="#aab7bd" stroke-width="3" fill="none" stroke-linecap="round"/>` + matrixLens(100, c, a) + matrixLens(154, c, a)
+  },
+  {
+    id: 'sole', label: 'occhiali da sole', lens: { color: '#0b0b0b', alpha: 100 },
+    svg: (c, a) => `<path d="M100 68 L72 60 M202 68 L230 60 M150 68 L152 68" stroke="#6b6b6b" stroke-width="5" stroke-linecap="round"/>` + blackLens(100, c, a) + blackLens(152, c, a)
+  },
+  {
+    id: 'aviatore', label: 'aviatore a specchio', lens: { color: '#3b6fd6', alpha: 75 },
+    svg: (c, a) => MIRROR + `<path d="M100 68 L72 60 M204 68 L230 60 M150 66 Q153 62 154 66 M148 74 L156 74" stroke="#d9b44a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` + aviatorLens(98, c, a) + aviatorLens(152, c, a)
+  },
+  {
+    // calati sul naso, sulla parte bassa degli occhi
+    id: 'vampiro', label: 'occhialini da vampiro', lens: { color: '#2f6fd0', alpha: 70 },
+    svg: (c, a) => `<path d="M110 100 L72 74 M192 100 L230 74 M142 103 Q150 97 158 103" stroke="#c9a64a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="127" cy="104" r="16" ${tint(c, a)} stroke="#c9a64a" stroke-width="2.5"/><circle cx="173" cy="105" r="16" ${tint(c, a)} stroke="#c9a64a" stroke-width="2.5"/>` +
+      `<path d="M119 99 Q122 94 128 94 M165 100 Q168 95 174 95" stroke="${WHITE}" stroke-width="2" fill="none" opacity="0.7"/>`
+  },
+  {
+    // copre l'occhio destro con cuoio e laccio
+    id: 'benda', label: 'benda da pirata', lens: null,
+    svg: () => '<path d="M74 40 L232 112" stroke="#6b4423" stroke-width="5"/>' +
+      '<ellipse cx="176" cy="84" rx="30" ry="35" fill="#5a3a22" stroke="#3a2414" stroke-width="3"/><ellipse cx="176" cy="84" rx="22" ry="27" fill="none" stroke="#8a6040" stroke-width="2" stroke-dasharray="4 3"/>'
   }
 ]
 
@@ -262,19 +290,46 @@ const haloFilter = ({ width, color, blur }) => '<defs><filter id="cow-halo" filt
   `<feGaussianBlur stdDeviation="${blur}"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
 
 // halo: { width, color, blur } già validati (validHaloWidth/validHaloColor/validHaloBlur); width 0 = senza alone
-export function cowSvg({ body, head, eyes, rot, halo }) {
+// lens: { color, alpha } con null = default dell'occhiale (validLensColor/validLensAlpha)
+export function cowSvg({ body, head, eyes, hat, glasses, lens, rot, halo }) {
   const b = byId(BODIES, body)
   const h = byId(HEADS, head)
   const e = byId(EYES, eyes)
+  const g = byId(GLASSES, glasses)
+  const l = lensOf(g.id, lens)
   const on = halo && halo.width > 0
   return `<svg viewBox="${VIEWBOX}" xmlns="http://www.w3.org/2000/svg">${on ? haloFilter(halo) : ''}<g${on ? ' filter="url(#cow-halo)"' : ''}>${b.svg}${h.neck || ''}` +
-    `<g transform="rotate(${Number(rot) || 0} ${PIVOT})">${h.head}${e.svg}</g></g></svg>`
+    `<g transform="rotate(${Number(rot) || 0} ${PIVOT})">${h.head}${e.svg}${g.svg(l.color, l.alpha)}${byId(HATS, hat).svg}</g></g></svg>`
+}
+
+// Lenti effettive: valori scelti o default dell'occhiale; occhiali senza lenti → valori neutri inutilizzati
+export function lensOf(glasses, lens) {
+  const def = byId(GLASSES, glasses).lens || { color: '#000000', alpha: 100 }
+  return { color: lens?.color ?? def.color, alpha: lens?.alpha ?? def.alpha }
 }
 
 // Validazione al confine (URL/localStorage): id sconosciuto → primo del catalogo, rot limitato a ±180
 export const validBody = id => byId(BODIES, id).id
 export const validHead = id => byId(HEADS, id).id
 export const validEyes = id => byId(EYES, id).id
+export const validHat = id => byId(HATS, id).id
+export const validGlasses = id => byId(GLASSES, id).id
+
+// Link precedenti: teste e occhi che contenevano un accessorio diventano base + cappello/occhiali
+const HEAD_ALIASES = { baseball: 'baseball', vichingo: 'vichingo', pirata: 'tricorno' }
+const EYES_ALIASES = { matrix: 'matrix', sole: 'sole', aviatore: 'aviatore', vampiro: 'vampiro', pirata: 'benda' }
+// src: param grezzi; hat/glasses espliciti (anche non validi) prevalgono sull'alias
+export function validCowParts(src) {
+  return {
+    head: validHead(src.head),
+    eyes: validEyes(src.eyes),
+    hat: validHat(src.hat ?? HEAD_ALIASES[src.head]),
+    glasses: validGlasses(src.glasses ?? EYES_ALIASES[src.eyes])
+  }
+}
+// Lenti: null = default dell'occhiale; colore solo #rrggbb perché finisce nell'SVG
+export const validLensColor = v => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null
+export const validLensAlpha = v => (v == null || v === '') ? null : percent(v, null, 0, 100)
 export function validRot(v) {
   const n = parseInt(v, 10)
   return Number.isNaN(n) ? 0 : Math.max(-180, Math.min(180, n))

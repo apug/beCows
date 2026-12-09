@@ -5,13 +5,23 @@
         <div class="stage-scaler" :style="{ transform: 'scale(' + scale + ')' }">
           <div class="export" ref="exportNode">
             <h1 v-if="title" class="title">{{ title }}</h1>
-            <div class="stage">
+            <div class="stage" ref="stage" :style="{ '--k': scale }">
               <div class="background" :class="background.className" v-html="background.svg || ''"></div>
-              <div class="bubble-slot" :style="{ bottom: bubbleBottom + 'px' }">
+              <!-- oggetti dal fondo al davanti; cornice e maniglia (.sel-ui) restano fuori dal PNG -->
+              <div class="objects" @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp">
+                <div v-for="o in objects" :key="o.key" class="obj" :data-key="o.key" :style="objStyle(o)"
+                     tabindex="0" role="button" :aria-label="objLabel(o)" :aria-pressed="o.key === selected" @focus="selected = o.key">
+                  <div class="obj-art" :class="{ flipped: o.f }" v-html="o.id === COW ? cowMarkup : objectById(o.id).svg"></div>
+                  <template v-if="o.key === selected">
+                    <div class="sel-ui sel-frame"></div>
+                    <div class="sel-ui sel-handle" title="Trascina per ruotare e ridimensionare"></div>
+                  </template>
+                </div>
+              </div>
+              <div class="bubble-slot" :style="{ bottom: bubbleBottom + 'px', transform: 'translateX(' + bubbleDx + 'px)' }">
                 <div class="bubble" :class="style" :style="bubbleStyle"><svg v-if="style === 'shout'" class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon :points="BURST" fill="#fff" stroke="#333" stroke-width="6" vector-effect="non-scaling-stroke"/></svg><span
                   v-for="(part, i) in msgParts" :key="i" :class="{ 'cow-word': i % 2 }">{{ part }}</span></div>
               </div>
-              <div class="cow" :style="{ '--cow-width': cowWidth + 'px' }" v-html="cowMarkup"></div>
             </div>
           </div>
         </div>
@@ -101,31 +111,68 @@
           </button>
         </div>
 
+        <span class="label" id="hat-label">Cappello</span>
+        <div class="stepper" role="group" aria-labelledby="hat-label">
+          <button type="button" class="btn btn-primary" aria-label="Cappello precedente" @click="hat = step(HATS, hat, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ hatLabel }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Cappello successivo" @click="hat = step(HATS, hat, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
+
+        <span class="label" id="glasses-label">Occhiali</span>
+        <div class="gear-row">
+          <div class="stepper" role="group" aria-labelledby="glasses-label">
+          <button type="button" class="btn btn-primary" aria-label="Occhiali precedenti" @click="glasses = step(GLASSES, glasses, -1)">
+            <font-awesome-icon icon="chevron-left"></font-awesome-icon>
+          </button>
+          <span class="stepper-value" aria-live="polite">{{ glassesLabel }}</span>
+          <button type="button" class="btn btn-primary" aria-label="Occhiali successivi" @click="glasses = step(GLASSES, glasses, 1)">
+            <font-awesome-icon icon="chevron-right"></font-awesome-icon>
+          </button>
+        </div>
+          <button type="button" class="btn gear" aria-label="Configura le lenti" title="Configura le lenti" aria-controls="pop-lens"
+                  :aria-expanded="popover === 'lens'" :disabled="!hasLens" @click="togglePopover('lens', $event)">
+            <font-awesome-icon icon="cog"></font-awesome-icon>
+          </button>
+          <div v-if="popover === 'lens'" id="pop-lens" class="popover" role="group" aria-label="Lenti">
+            <label for="lenscolor">Colore lenti</label>
+            <input id="lenscolor" type="color" class="color-input" :value="lens.color" @input="lenscolor = $event.target.value">
+            <label for="lensalpha">Opacità lenti: {{ lens.alpha }}%</label>
+            <input id="lensalpha" type="range" min="0" max="100" step="5" :value="lens.alpha" @input="lensalpha = +$event.target.value">
+          </div>
+        </div>
+
         <label for="rot">Rotazione testa: {{ rot }}°</label>
         <div class="stepper">
           <input id="rot" type="range" min="-180" max="180" step="5" v-model.number="rot" @dblclick="rot = 0">
           <button type="button" class="btn" :disabled="rot === 0" @click="rot = 0">0°</button>
         </div>
 
-        <label for="size">Dimensione mucca: {{ size }}%</label>
-        <div class="stepper">
-          <input id="size" type="range" min="20" max="100" step="5" v-model.number="size" @dblclick="size = DEFAULT_SIZE">
-          <button type="button" class="btn" :disabled="size === DEFAULT_SIZE" @click="size = DEFAULT_SIZE">{{ DEFAULT_SIZE }}%</button>
-        </div>
+        <div class="gear-row">
+          <span class="label grow" id="halo-label">Alone: {{ haloSummary }}</span>
+          <button type="button" class="btn gear" aria-label="Configura l'alone" title="Configura l'alone" aria-controls="pop-halo"
+                  :aria-expanded="popover === 'halo'" @click="togglePopover('halo', $event)">
+            <font-awesome-icon icon="cog"></font-awesome-icon>
+          </button>
+          <div v-if="popover === 'halo'" id="pop-halo" class="popover" role="group" aria-labelledby="halo-label">
+            <label for="halo">Spessore alone: {{ halo === null ? 'auto (' + haloWidth + ')' : halo }}</label>
+            <div class="stepper">
+              <input id="halo" type="range" min="0" max="10" step="1" :value="haloWidth" @input="halo = +$event.target.value" @dblclick="halo = null">
+              <button type="button" class="btn" :disabled="halo === null" title="Alone solo sugli sfondi scuri" @click="halo = null">auto</button>
+            </div>
 
-        <label for="halo">Spessore alone: {{ halo === null ? 'auto (' + haloWidth + ')' : halo }}</label>
-        <div class="stepper">
-          <input id="halo" type="range" min="0" max="10" step="1" :value="haloWidth" @input="halo = +$event.target.value" @dblclick="halo = null">
-          <button type="button" class="btn" :disabled="halo === null" title="Alone solo sugli sfondi scuri" @click="halo = null">auto</button>
-        </div>
+            <label for="halocolor">Colore alone</label>
+            <input id="halocolor" type="color" class="color-input" v-model="halocolor">
 
-        <label for="halocolor">Colore alone</label>
-        <input id="halocolor" type="color" class="halo-color" v-model="halocolor">
-
-        <label for="haloblur">Sfocatura alone: {{ haloblur }}</label>
-        <div class="stepper">
-          <input id="haloblur" type="range" min="0" max="10" step="1" v-model.number="haloblur" @dblclick="haloblur = 3">
-          <button type="button" class="btn" :disabled="haloblur === 3" @click="haloblur = 3">3</button>
+            <label for="haloblur">Sfocatura alone: {{ haloblur }}</label>
+            <div class="stepper">
+              <input id="haloblur" type="range" min="0" max="10" step="1" v-model.number="haloblur" @dblclick="haloblur = 3">
+              <button type="button" class="btn" :disabled="haloblur === 3" @click="haloblur = 3">3</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -142,6 +189,48 @@
         </div>
       </div>
 
+      <div id="pane-objects" class="tabpanel" role="tabpanel" aria-labelledby="tab-objects" v-show="tab === 'objects'">
+        <button type="button" class="btn btn-primary" ref="addButton" :disabled="objects.length > MAX_OBJECTS" @click="openPicker()">
+          <font-awesome-icon icon="plus"></font-awesome-icon>
+          Aggiungi oggetto
+        </button>
+        <p v-if="objects.length > MAX_OBJECTS" class="hint">Massimo {{ MAX_OBJECTS }} oggetti oltre alla mucca.</p>
+
+        <span class="label" id="layers-label">Nella scena (in alto = davanti)</span>
+        <ul class="layers" aria-labelledby="layers-label">
+          <li v-for="(o, i) in layers" :key="o.key" :class="{ active: o.key === selected }">
+            <button type="button" class="layer-pick" :aria-pressed="o.key === selected" @click="selected = o.key">
+              <span class="thumb" :class="{ flipped: o.f }" v-html="o.id === COW ? cowMarkup : objectById(o.id).svg"></span>
+              {{ objLabel(o) }}
+            </button>
+            <button type="button" class="btn icon" :aria-label="'Porta avanti: ' + objLabel(o)" :title="'Porta avanti'" :disabled="i === 0" @click="moveLayer(o, 1)">
+              <font-awesome-icon icon="chevron-up"></font-awesome-icon>
+            </button>
+            <button type="button" class="btn icon" :aria-label="'Porta indietro: ' + objLabel(o)" :title="'Porta indietro'" :disabled="i === layers.length - 1" @click="moveLayer(o, -1)">
+              <font-awesome-icon icon="chevron-down"></font-awesome-icon>
+            </button>
+            <button type="button" class="btn icon" :aria-label="'Specchia: ' + objLabel(o)" title="Specchia" :aria-pressed="!!o.f" @click="o.f = o.f ? 0 : 1">
+              <font-awesome-icon icon="arrows-alt-h"></font-awesome-icon>
+            </button>
+            <button v-if="o.id !== COW" type="button" class="btn icon" :aria-label="'Elimina: ' + objLabel(o)" title="Elimina" @click="removeObject(o)">
+              <font-awesome-icon icon="trash"></font-awesome-icon>
+            </button>
+          </li>
+        </ul>
+
+        <template v-if="selectedObject">
+          <label for="obj-size">Dimensione {{ objLabel(selectedObject) }}: {{ selectedObject.s }}%</label>
+          <input id="obj-size" type="range" :min="sizeLimits(selectedObject.id)[0]" :max="sizeLimits(selectedObject.id)[1]" step="5"
+                 :value="selectedObject.s" @input="updateSelected({ s: +$event.target.value })">
+          <label for="obj-rot">Rotazione {{ objLabel(selectedObject) }}: {{ selectedObject.r }}°</label>
+          <div class="stepper">
+            <input id="obj-rot" type="range" min="-180" max="180" step="5" :value="selectedObject.r" @input="updateSelected({ r: +$event.target.value })">
+            <button type="button" class="btn" :disabled="selectedObject.r === 0" @click="updateSelected({ r: 0 })">0°</button>
+          </div>
+        </template>
+        <p v-else class="hint">Tocca un oggetto nella scena o nell'elenco per modificarlo.</p>
+      </div>
+
       <div class="actions">
         <button type="button" class="btn btn-primary" @click="copyLink()">
           <font-awesome-icon :icon="copied?'check':'link'"></font-awesome-icon>
@@ -154,13 +243,34 @@
         </button>
       </div>
     </aside>
+
+    <!-- archivio: <dialog> nativo per focus trap, Esc e sfondo; può coprire la scena, serve solo a scegliere -->
+    <dialog ref="picker" class="picker" aria-labelledby="picker-title" @close="$refs.addButton.focus()">
+      <div class="picker-head">
+        <h2 id="picker-title">Aggiungi un oggetto</h2>
+        <button type="button" class="btn" aria-label="Chiudi" @click="$refs.picker.close()">
+          <font-awesome-icon icon="times"></font-awesome-icon>
+        </button>
+      </div>
+      <input type="search" class="form-control" v-model="search" ref="search" aria-label="Cerca oggetti" placeholder="Cerca: ufo, cappello, cibo…">
+      <ul class="picker-grid">
+        <li v-for="o in results" :key="o.id">
+          <button type="button" @click="addObject(o.id)">
+            <span class="thumb" v-html="o.svg"></span>
+            {{ o.label }}
+          </button>
+        </li>
+      </ul>
+      <p v-if="!results.length" class="hint">Nessun oggetto trovato.</p>
+    </dialog>
   </div>
 </template>
 
 <script>
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
-import { BODIES, HEADS, EYES, cowSvg, validBody, validHead, validEyes, validRot, DEFAULT_SIZE, validSize, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
+import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt } from './objects.js'
+import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, validRot, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
 const STORAGE_KEY = 'becows'
 // stessa condizione della media query del pannello in basso
@@ -171,10 +281,26 @@ const MAX_MSG = 280
 const TABS = [
   { id: 'text', label: 'Testo', icon: 'font' },
   { id: 'cow', label: 'Mucca' },
-  { id: 'scene', label: 'Scenografia', icon: 'image' }
+  { id: 'scene', label: 'Scenografia', icon: 'image' },
+  { id: 'objects', label: 'Oggetti', icon: 'shapes' }
 ]
 // Param che rendono l'URL la sorgente dello stato
-const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'rot', 'size', 'textsize', 'bg', 'halo', 'halocolor', 'haloblur']
+const STATE_PARAMS = ['msg', 'style', 'title', 'body', 'head', 'eyes', 'hat', 'glasses', 'lenscolor', 'lensalpha', 'rot', 'size', 'obj', 'textsize', 'bg', 'halo', 'halocolor', 'haloblur']
+
+// chiave di sola interfaccia per v-for e selezione: due stelle uguali restano distinte
+let nextKey = 1
+const withKey = o => ({ ...o, key: nextKey++ })
+// cattura il puntatore sul livello oggetti: i movimenti arrivano anche fuori dall'oggetto.
+// Lancia se il puntatore non è più attivo (rilasciato nel frattempo): il gesto prosegue comunque senza cattura
+function capture(e) {
+  try {
+    e.currentTarget.setPointerCapture(e.pointerId)
+  } catch {
+    // nessuna cattura: restano i pointermove sul livello oggetti
+  }
+}
+// larghezza totale del fumetto (280 + padding + bordo): limita quanto può spostarsi in orizzontale
+const BUBBLE_WIDTH = 336
 
 // Sorgente unica: se l'URL ha almeno un param di stato comanda solo l'URL, altrimenti localStorage
 function initialState() {
@@ -194,10 +320,12 @@ function initialState() {
     style: validStyle(src.style),
     title: String(src.title ?? MOTTO),
     body: validBody(src.body),
-    head: validHead(src.head),
-    eyes: validEyes(src.eyes),
+    ...validCowParts(src),
+    lenscolor: validLensColor(src.lenscolor),
+    lensalpha: validLensAlpha(src.lensalpha),
     rot: validRot(src.rot),
-    size: validSize(src.size),
+    // `size` dei link precedenti vale solo senza `obj`
+    objects: parseObjects(src.obj, src.size).map(withKey),
     textsize: validTextSize(src.textsize),
     bg: validBg(src.bg),
     halo: validHaloWidth(src.halo),
@@ -214,14 +342,22 @@ export default {
       BODIES,
       HEADS,
       EYES,
+      HATS,
+      GLASSES,
       BUBBLES,
       BURST,
       BACKGROUNDS,
       MAX_MSG,
-      DEFAULT_SIZE,
+      COW,
+      MAX_OBJECTS,
+      search: '',
+      // oggetto selezionato (chiave) o null; stato di sola interfaccia
+      selected: null,
       copied: false,
       exporting: false,
       panelOpen: true,
+      // popover a ingranaggio aperto: null, 'lens' o 'halo' (uno alla volta)
+      popover: null,
       TABS,
       tab: TABS[0].id,
       scale: 1,
@@ -237,7 +373,7 @@ export default {
       return BACKGROUNDS.find(b => b.id === this.bg)
     },
     cowMarkup: function () {
-      return cowSvg({ body: this.body, head: this.head, eyes: this.eyes, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
+      return cowSvg({ body: this.body, head: this.head, eyes: this.eyes, hat: this.hat, glasses: this.glasses, lens: { color: this.lenscolor, alpha: this.lensalpha }, rot: this.rot, halo: { width: this.haloWidth, color: this.halocolor, blur: this.haloblur } })
     },
     // spessore automatico (null): alone solo sugli sfondi scuri, per staccare il nero della mucca
     haloWidth: function () {
@@ -249,25 +385,59 @@ export default {
     bodyLabel: function () {
       return BODIES.find(b => b.id === this.body).label
     },
+    hatLabel: function () {
+      return HATS.find(h => h.id === this.hat).label
+    },
+    glassesLabel: function () {
+      return GLASSES.find(g => g.id === this.glasses).label
+    },
+    hasLens: function () {
+      return GLASSES.find(g => g.id === this.glasses).lens !== null
+    },
+    lens: function () {
+      return lensOf(this.glasses, { color: this.lenscolor, alpha: this.lensalpha })
+    },
+    haloSummary: function () {
+      if (this.halo === null) return 'auto'
+      return this.halo === 0 ? 'nessuno' : 'spessore ' + this.halo
+    },
     headLabel: function () {
       return HEADS.find(h => h.id === this.head).label
     },
     eyesLabel: function () {
       return EYES.find(e => e.id === this.eyes).label
     },
-    cowWidth: function () {
-      return 302 * this.size / DEFAULT_SIZE
+    // elenco dei livelli: dal davanti al fondo (l'array è dal fondo al davanti)
+    layers: function () {
+      return [...this.objects].reverse()
     },
-    // il fumetto segue la testa: cima della testa a y=0 (il viewBox, largo 300, finisce a y=332) più la coda
+    selectedObject: function () {
+      return this.objects.find(o => o.key === this.selected) || null
+    },
+    results: function () {
+      return searchObjects(this.search)
+    },
+    cow: function () {
+      return this.objects.find(o => o.id === COW)
+    },
+    // il fumetto segue la testa della mucca-oggetto: la testa inizia 26 unità sotto la cima del viewBox, più 45 px di coda
     bubbleBottom: function () {
-      return Math.round(332 * this.cowWidth / 300) + 45
+      const w = cowWidthAt(this.cow.s)
+      const headTop = this.cow.y - cowHeightAt(this.cow.s) / 2 + 26 * w / 300
+      return Math.round(640 - headTop + 45)
+    },
+    // il fumetto si sposta verso la mucca finché resta nello stage; il resto lo fa la coda
+    bubbleDx: function () {
+      const room = (360 - BUBBLE_WIDTH) / 2
+      return Math.max(-room, Math.min(room, this.cow.x - 180))
     },
     bubbleStyle: function () {
       const n = this.msg.length
       const auto = n > 240 ? 0.75 : n > 120 ? 0.9 : 1
       // l'urlo corto è più grande; sui testi lunghi uscirebbe dallo stage
       const shout = this.style === 'shout' && n <= 60 ? 1.4 : 1
-      return { fontSize: auto * shout * this.textsize / 100 + 'rem' }
+      const tail = Math.max(-140, Math.min(120, this.cow.x - 180 - this.bubbleDx))
+      return { fontSize: auto * shout * this.textsize / 100 + 'rem', '--tail-dx': tail + 'px' }
     },
     query: function () {
       const q = new URLSearchParams()
@@ -277,19 +447,34 @@ export default {
       if (this.body !== BODIES[0].id) q.set('body', this.body)
       if (this.head !== HEADS[0].id) q.set('head', this.head)
       if (this.eyes !== EYES[0].id) q.set('eyes', this.eyes)
+      if (this.hat !== HATS[0].id) q.set('hat', this.hat)
+      if (this.glasses !== GLASSES[0].id) q.set('glasses', this.glasses)
+      // lenti omesse se uguali ai default dell'occhiale corrente
+      const lensDefault = lensOf(this.glasses, null)
+      if (this.lenscolor && this.lenscolor !== lensDefault.color) q.set('lenscolor', this.lenscolor)
+      if (this.lensalpha !== null && this.lensalpha !== lensDefault.alpha) q.set('lensalpha', this.lensalpha)
       if (this.rot !== 0) q.set('rot', this.rot)
-      if (this.size !== DEFAULT_SIZE) q.set('size', this.size)
+      const obj = serializeObjects(this.objects)
+      if (obj) q.set('obj', obj)
       if (this.textsize !== 100) q.set('textsize', this.textsize)
       if (this.bg !== BACKGROUNDS[0].id) q.set('bg', this.bg)
       if (this.halo !== null) q.set('halo', this.halo)
       if (this.halocolor !== '#ffffff') q.set('halocolor', this.halocolor)
       if (this.haloblur !== 3) q.set('haloblur', this.haloblur)
-      return q.toString()
+      // URLSearchParams codifica ~ (separatore di `obj`): in chiaro il link resta leggibile ed è equivalente
+      return q.toString().replace(/%7E/g, '~')
     }
   },
   watch: {
+    // ogni occhiale ha le sue lenti: cambiando occhiale si torna ai suoi default
+    glasses: function () {
+      this.lenscolor = null
+      this.lensalpha = null
+      if (!this.hasLens && this.popover === 'lens') this.popover = null
+    },
+    // durante un gesto si salva solo alla fine (onPointerUp)
     query: function () {
-      this.persist()
+      if (!this.gesture) this.persist()
     }
   },
   mounted: function () {
@@ -298,13 +483,27 @@ export default {
     this.resizeObserver.observe(this.$refs.viewport)
     this.resizeObserver.observe(this.$refs.exportNode)
     this.onKeydown = (e) => {
-      if (e.key === 'Escape' && this.panelOpen && matchMedia(MOBILE_SHEET).matches) this.panelOpen = false
+      if ((e.key === 'Delete' || e.key === 'Backspace') && this.selectedObject && e.target.closest?.('.objects, .layers')) {
+        e.preventDefault()
+        this.removeObject(this.selectedObject)
+        return
+      }
+      // con la finestra di aggiunta aperta Esc la chiude da sé (dialog nativo): il resto della pagina lo ignora
+      if (e.key !== 'Escape' || this.$refs.picker.open) return
+      // Esc chiude prima il popover, poi (su mobile) riduce il pannello
+      if (this.popover) this.closePopover(true)
+      else if (this.panelOpen && matchMedia(MOBILE_SHEET).matches) this.panelOpen = false
     }
     document.addEventListener('keydown', this.onKeydown)
+    this.onPointerdown = (e) => {
+      if (this.popover && !e.target.closest('.gear-row')) this.closePopover(false)
+    }
+    document.addEventListener('pointerdown', this.onPointerdown)
   },
   beforeUnmount: function () {
     this.resizeObserver.disconnect()
     document.removeEventListener('keydown', this.onKeydown)
+    document.removeEventListener('pointerdown', this.onPointerdown)
     this.writeUrl()
   },
   methods: {
@@ -318,6 +517,130 @@ export default {
       const i = list.findIndex(x => x.id === id)
       return list[(i + dir + list.length) % list.length].id
     },
+    togglePopover: function (id, e) {
+      if (this.popover === id) return this.closePopover(true)
+      this.popover = id
+      this.popoverButton = e.currentTarget
+      this.$nextTick(() => {
+        const pop = document.getElementById('pop-' + id)
+        pop.scrollIntoView({ block: 'nearest' })
+        pop.querySelector('input, button').focus()
+      })
+    },
+    // focus al bottone solo con Esc o bottone: dopo un clic fuori il focus va dove l'utente ha cliccato
+    closePopover: function (refocus) {
+      this.popover = null
+      if (refocus) this.popoverButton?.focus()
+    },
+    objectById,
+    sizeLimits,
+    openPicker: function () {
+      this.search = ''
+      this.$refs.picker.showModal()
+      this.$refs.search.focus()
+    },
+    // al centro, davanti a tutti e selezionato
+    addObject: function (id) {
+      const o = withKey(clampObject({ id, x: 180, y: 320, s: 100, r: 0, f: 0 }))
+      this.objects.push(o)
+      this.selected = o.key
+      this.$refs.picker.close()
+    },
+    removeObject: function (o) {
+      if (o.id === COW) return
+      this.objects.splice(this.objects.indexOf(o), 1)
+      if (this.selected === o.key) this.selected = null
+    },
+    // dir +1 = verso il davanti (fine dell'array)
+    moveLayer: function (o, dir) {
+      const i = this.objects.indexOf(o)
+      const j = i + dir
+      if (j < 0 || j >= this.objects.length) return
+      this.objects.splice(i, 1)
+      this.objects.splice(j, 0, o)
+    },
+    updateSelected: function (patch) {
+      const o = this.selectedObject
+      Object.assign(o, clampObject({ ...o, ...patch }))
+    },
+    objLabel: function (o) {
+      return o.id === COW ? 'Mucca' : objectById(o.id).label
+    },
+    objStyle: function (o) {
+      const w = o.id === COW ? cowWidthAt(o.s) : objectById(o.id).w * o.s / 100
+      return { left: o.x + 'px', top: o.y + 'px', width: w + 'px', transform: 'translate(-50%, -50%) rotate(' + o.r + 'deg)' }
+    },
+    // coordinate del puntatore in px dello stage (lo stage è scalato di `scale`)
+    stagePoint: function (e) {
+      const rect = this.$refs.stage.getBoundingClientRect()
+      return { x: (e.clientX - rect.left) / this.scale, y: (e.clientY - rect.top) / this.scale }
+    },
+    // Gesti: un dito/mouse sull'oggetto = trascina; sulla maniglia = ruota e scala attorno al centro;
+    // un secondo dito ovunque sullo stage durante un gesto = pinch (scala, rotazione e spostamento)
+    onPointerDown: function (e) {
+      if (e.button > 0) return
+      const g = this.gesture
+      if (g && g.pointers.size === 1) {
+        g.pointers.set(e.pointerId, this.stagePoint(e))
+        capture(e)
+        this.beginGesture('pinch')
+        return
+      }
+      const el = e.target.closest('.obj')
+      if (!el) {
+        this.selected = null
+        return
+      }
+      this.selected = +el.dataset.key
+      this.gesture = { key: this.selected, pointers: new Map([[e.pointerId, this.stagePoint(e)]]) }
+      capture(e)
+      this.beginGesture(e.target.closest('.sel-handle') ? 'handle' : 'drag')
+    },
+    beginGesture: function (mode) {
+      const g = this.gesture
+      g.mode = mode
+      g.start = { ...this.objects.find(o => o.key === g.key) }
+      g.p0 = [...g.pointers.values()].map(p => ({ ...p }))
+    },
+    onPointerMove: function (e) {
+      const g = this.gesture
+      if (!g || !g.pointers.has(e.pointerId)) return
+      g.pointers.set(e.pointerId, this.stagePoint(e))
+      const o = this.objects.find(x => x.key === g.key)
+      const st = g.start
+      const pts = [...g.pointers.values()]
+      const next = { ...st }
+      const angle = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+      const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y)
+      if (g.mode === 'drag') {
+        next.x = st.x + pts[0].x - g.p0[0].x
+        next.y = st.y + pts[0].y - g.p0[0].y
+      } else {
+        // maniglia: segmento centro→puntatore; pinch: segmento tra le due dita (più lo spostamento del punto medio)
+        const c = { x: st.x, y: st.y }
+        const [a0, b0] = g.mode === 'handle' ? [c, g.p0[0]] : g.p0
+        const [a1, b1] = g.mode === 'handle' ? [c, pts[0]] : pts
+        if (dist(a0, b0) < 1) return
+        next.s = st.s * dist(a1, b1) / dist(a0, b0)
+        next.r = ((st.r + angle(a1, b1) - angle(a0, b0)) % 360 + 540) % 360 - 180
+        if (g.mode === 'pinch') {
+          next.x = st.x + (a1.x + b1.x - a0.x - b0.x) / 2
+          next.y = st.y + (a1.y + b1.y - a0.y - b0.y) / 2
+        }
+      }
+      Object.assign(o, clampObject({ ...next, x: Math.round(next.x), y: Math.round(next.y), s: Math.round(next.s), r: Math.round(next.r) }))
+    },
+    onPointerUp: function (e) {
+      const g = this.gesture
+      if (!g || !g.pointers.delete(e.pointerId)) return
+      if (g.pointers.size === 0) {
+        this.gesture = null
+        this.persist()
+      } else {
+        // finito il pinch con un dito ancora giù: si continua a trascinare da lì
+        this.beginGesture('drag')
+      }
+    },
     moveTab: function (dir) {
       this.tab = this.step(TABS, this.tab, dir)
       this.$nextTick(() => document.getElementById('tab-' + this.tab).focus())
@@ -330,8 +653,12 @@ export default {
         body: this.body,
         head: this.head,
         eyes: this.eyes,
+        hat: this.hat,
+        glasses: this.glasses,
+        lenscolor: this.lenscolor,
+        lensalpha: this.lensalpha,
         rot: this.rot,
-        size: this.size,
+        obj: serializeObjects(this.objects),
         textsize: this.textsize,
         bg: this.bg,
         halo: this.halo,
@@ -358,7 +685,7 @@ export default {
       this.exporting = true
       try {
         const a = document.createElement('a')
-        a.href = await toPng(this.$refs.exportNode, { pixelRatio: 2 })
+        a.href = await toPng(this.$refs.exportNode, { pixelRatio: 2, filter: n => !n.classList?.contains('sel-ui') })
         a.download = 'cow.png'
         a.click()
       } finally {
@@ -439,24 +766,221 @@ body {
   background: #86B7E4 url("./assets/prato.png") repeat-x left bottom;
 }
 
-.cow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  /* flex: centrata anche quando è più larga dello stage */
+.layers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
 }
 
-/* overflow visibile: corna e visiere ruotate possono uscire dal viewBox */
-.cow svg {
+.layers li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 6px;
+}
+
+.layers li.active {
+  background: #e3f0ff;
+}
+
+.layer-pick {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.btn.icon {
+  padding: 6px 10px;
+}
+
+.thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
-  width: var(--cow-width);
+}
+
+.thumb svg {
+  max-width: 100%;
+  max-height: 100%;
   overflow: visible;
 }
 
-.halo-color {
+.thumb.flipped svg {
+  transform: scaleX(-1);
+}
+
+.hint {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.picker {
+  width: min(560px, 92vw);
+  max-height: 80dvh;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.picker::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.picker-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.picker-grid {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.picker-grid button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f7f9fb;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.picker-grid button:hover,
+.picker-grid button:focus-visible {
+  border-color: #007bff;
+  background: #e3f0ff;
+}
+
+.picker-grid .thumb {
+  width: 64px;
+  height: 56px;
+}
+
+/* su mobile la finestra occupa tutto lo schermo */
+@media (max-width: 767.98px) {
+  .picker {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+  }
+}
+
+.objects {
+  position: absolute;
+  inset: 0;
+  /* i gesti non scorrono né ingrandiscono la pagina */
+  touch-action: none;
+}
+
+.obj {
+  position: absolute;
+  cursor: grab;
+  outline: none;
+}
+
+.obj-art.flipped {
+  transform: scaleX(-1);
+}
+
+/* overflow visibile: corna, cappelli e visiere ruotati possono uscire dal viewBox */
+.obj-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* cornice e maniglia a misura di schermo: divise per la scala dello stage */
+.sel-frame {
+  position: absolute;
+  inset: calc(-4px / var(--k));
+  border: calc(2px / var(--k)) dashed #007bff;
+  pointer-events: none;
+}
+
+.obj:focus-visible .sel-frame {
+  border-style: solid;
+}
+
+.sel-handle {
+  position: absolute;
+  right: calc(-16px / var(--k));
+  bottom: calc(-16px / var(--k));
+  width: calc(28px / var(--k));
+  height: calc(28px / var(--k));
+  border-radius: 50%;
+  background: #007bff;
+  border: calc(3px / var(--k)) solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  cursor: nwse-resize;
+}
+
+/* riga con ingranaggio: il popover si apre sotto, dentro il pannello (che lo contiene e lo fa scorrere) */
+.gear-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gear-row > .stepper,
+.gear-row > .grow {
+  flex: 1;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.color-input {
   width: 64px;
   height: 36px;
   padding: 2px;
@@ -600,6 +1124,8 @@ body {
 /* fumetto appoggiato sul fondo dello slot; se non ci sta, "safe" lo ferma in alto e copre la mucca */
 .bubble-slot {
   position: absolute;
+  /* il fumetto non è interattivo: i gesti passano agli oggetti sotto */
+  pointer-events: none;
   top: 16px;
   left: 0;
   right: 0;
@@ -675,6 +1201,8 @@ div.shout:after {
 
 div.bubble:before,
 div.bubble:after {
+  /* spostata verso la mucca quando il fumetto non può seguirla */
+  margin-left: var(--tail-dx, 0px);
   content: ' ';
   position: absolute;
   width: 0;

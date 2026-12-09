@@ -1,8 +1,8 @@
 // Self-check del catalogo mucca: `npm test`
 import assert from 'node:assert/strict'
-import { BODIES, HEADS, EYES, validBody, cowSvg, validHead, validEyes, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
+import { BODIES, HEADS, EYES, HATS, GLASSES, validCowParts, validLensColor, validLensAlpha, lensOf, validBody, cowSvg, validHead, validEyes, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
 
-for (const list of [BODIES, HEADS, EYES]) assert.equal(new Set(list.map(x => x.id)).size, list.length, 'id unici')
+for (const list of [BODIES, HEADS, EYES, HATS, GLASSES]) assert.equal(new Set(list.map(x => x.id)).size, list.length, 'id unici')
 for (const h of HEADS) {
   assert.ok(h.head, `testa ${h.id} senza parte head`)
   for (const e of EYES) {
@@ -55,4 +55,40 @@ assert.equal(validBody('drago'), 'classico')
 assert.equal(validBody('pirata'), 'pirata')
 // la gamba di legno sostituisce la zampa destra: la sagoma del pirata non ha più lo zoccolo destro
 assert.ok(!BODIES.find(b => b.id === 'pirata').svg.includes('L482 637'))
+// ogni combinazione di testa, occhi, cappello e occhiali produce un SVG valido
+for (const h of HEADS) {
+  for (const e of EYES) {
+    for (const hat of HATS) {
+      for (const g of GLASSES) {
+        const svg = cowSvg({ head: h.id, eyes: e.id, hat: hat.id, glasses: g.id, rot: 0 })
+        assert.ok(!/undefined|NaN/.test(svg), `${h.id}/${e.id}/${hat.id}/${g.id}`)
+      }
+    }
+  }
+}
+// teste e occhi con accessori non esistono più: sono cappelli e occhiali
+for (const id of ['baseball', 'vichingo', 'pirata']) assert.ok(!HEADS.some(h => h.id === id), `testa ${id}`)
+for (const id of ['matrix', 'sole', 'aviatore', 'vampiro', 'pirata']) assert.ok(!EYES.some(e => e.id === id), `occhi ${id}`)
+// alias dei link precedenti; hat/glasses espliciti prevalgono, anche se non validi
+assert.deepEqual(validCowParts({ head: 'vichingo', eyes: 'aviatore' }), { head: 'classica', eyes: 'classici', hat: 'vichingo', glasses: 'aviatore' })
+assert.deepEqual(validCowParts({ head: 'pirata', eyes: 'pirata' }), { head: 'classica', eyes: 'classici', hat: 'tricorno', glasses: 'benda' })
+assert.deepEqual(validCowParts({ head: 'baseball', hat: 'corona' }), { head: 'classica', eyes: 'classici', hat: 'corona', glasses: 'nessuno' })
+assert.deepEqual(validCowParts({ head: 'drago', eyes: 'laser', hat: 'razzo' }), { head: 'classica', eyes: 'classici', hat: 'nessuno', glasses: 'nessuno' })
+assert.deepEqual(validCowParts({ head: 'alce', eyes: 'cuori', hat: 'cowboy', glasses: 'sole' }), { head: 'alce', eyes: 'cuori', hat: 'cowboy', glasses: 'sole' })
+// lenti: null = default dell'occhiale, colore solo #rrggbb
+assert.equal(validLensColor('#FF0000'), '#ff0000')
+assert.equal(validLensColor('red"/>'), null)
+assert.equal(validLensColor(undefined), null)
+assert.equal(validLensAlpha('150'), 100)
+assert.equal(validLensAlpha('-3'), 0)
+assert.equal(validLensAlpha(''), null)
+assert.equal(validLensAlpha('abc'), null)
+assert.deepEqual(lensOf('vampiro', { color: null, alpha: null }), { color: '#2f6fd0', alpha: 70 })
+assert.deepEqual(lensOf('vampiro', { color: '#ff0000', alpha: 40 }), { color: '#ff0000', alpha: 40 })
+assert.deepEqual(lensOf('sole', null), { color: '#0b0b0b', alpha: 100 })
+const red = cowSvg({ glasses: 'vampiro', lens: { color: '#ff0000', alpha: 40 } })
+assert.ok(red.includes('fill="#ff0000" fill-opacity="0.40"'))
+// il cappello sta sopra gli occhiali, che stanno sopra gli occhi
+const stack = cowSvg({ eyes: 'classici', glasses: 'sole', hat: 'corona' })
+assert.ok(stack.indexOf('r="5"') < stack.indexOf('#6b6b6b') && stack.indexOf('#6b6b6b') < stack.indexOf('#f2c230'))
 console.log('cow-check ok')

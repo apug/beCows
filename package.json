@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",
-    "test": "node scripts/cow-check.mjs && node scripts/backgrounds-check.mjs"
+    "test": "node scripts/cow-check.mjs && node scripts/backgrounds-check.mjs && node scripts/objects-check.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^1.2.36",
