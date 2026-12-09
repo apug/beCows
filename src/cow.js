@@ -137,7 +137,21 @@ const spikes = (n, inner, outer, fill) => `<path d="${Array.from({ length: n * 2
 }).join(' ')} Z" fill="${fill}"/>`
 const MANE = spikes(16, 112, 150, '#a8561a') + tufts(20, 98, 26, '#c9741f') + tufts(18, 80, 24, '#e39a35') + tufts(14, 64, 20, '#f2bd5c')
 
+// Elmo e maschera di Vader: sagoma del cranio in nero lucido, cupola con falde, lenti e presa d'aria
 const SKULL_PATH = 'M70 62 Q70 16 150 16 Q230 16 230 62 Q230 110 202 140 Q208 192 150 198 Q92 192 98 140 Q70 110 70 62 Z'
+const VADER_MASK =
+  '<path d="M74 50 L50 88 L78 84 Z M226 50 L250 88 L222 84 Z" fill="#232025" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>' +
+  `<path d="${SKULL_PATH}" fill="#232025" stroke="#000" stroke-width="3"/>` +
+  '<path d="M74 44 Q74 -18 150 -18 Q226 -18 226 44 L232 58 Q234 66 226 66 L74 66 Q66 66 68 58 Z" fill="#232025" stroke="#000" stroke-width="3" stroke-linejoin="round"/>' +
+  '<path d="M150 -18 V40" stroke="#3a3f45" stroke-width="4"/><path d="M74 44 H226" stroke="#101014" stroke-width="8"/>' +
+  '<path d="M96 6 Q110 -8 132 -10" stroke="#6e7882" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.6"/>' +
+  '<path d="M96 74 Q126 62 150 74 Q146 96 122 98 Q100 96 96 74 Z M204 74 Q174 62 150 74 Q154 96 178 98 Q200 96 204 74 Z" fill="#101014" stroke="#3a3f45" stroke-width="2.5"/>' +
+  '<path d="M104 76 Q116 70 128 72" stroke="#6e7882" stroke-width="2.5" fill="none" opacity="0.7"/>' +
+  '<path d="M96 66 L150 60 L204 66" stroke="#101014" stroke-width="6" fill="none"/>' +
+  '<path d="M104 108 L128 132 M196 108 L172 132" stroke="#3a3f45" stroke-width="4" fill="none"/>' +
+  '<path d="M150 128 L126 176 H174 Z" fill="#101014" stroke="#3a3f45" stroke-width="2.5"/>' +
+  '<path d="M138 152 H162 M133 162 H167 M129 170 H171" stroke="#8f9aa4" stroke-width="2.5"/>' +
+  '<path d="M112 150 Q104 168 116 182 M188 150 Q196 168 184 182" stroke="#3a3f45" stroke-width="5" fill="none"/>'
 
 // Teschio di mucca: osso chiaro, narici vuote, denti, una crepa; le orbite le danno gli occhi "scheletro"
 const BONE_SKULL = horns => horns + `<path d="${SKULL_PATH}" fill="${BONE}" stroke="${BONE_EDGE}" stroke-width="4"/>` +
@@ -168,7 +182,9 @@ export const HEADS = [
   { id: 'cyborg', label: 'Cyborg', head: std(DAMAGE) },
   { id: 'leone', label: 'Criniera da leone', head: horns => MANE + std('')(horns) },
   { id: 'scheletro', label: 'Teschio', head: horns => BONE_SKULL(horns ?? CLASSIC_HORNS) },
-  { id: 'zombie', label: 'Zombie', head: horns => ZOMBIE_HEAD(horns ?? CLASSIC_HORNS) }
+  { id: 'zombie', label: 'Zombie', head: horns => ZOMBIE_HEAD(horns ?? CLASSIC_HORNS) },
+  // elmo liscio: corna "classiche" = nessuna; gli occhi dello slot restano sopra la maschera
+  { id: 'vader', label: 'Elmo di Darth Vader', head: horns => (horns ?? '') + VADER_MASK }
 ]
 
 // Corna: slot nelle coordinate della testa (ruotano con lei); il disegno è il corno sinistro, il destro è lo specchio
@@ -368,6 +384,14 @@ export const EYES = [
     svg: `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="131" cy="83" r="5" fill="${INK}"/>` +
       `<ellipse cx="176" cy="82" rx="27" ry="33" fill="#2a2f35" stroke="${METAL}" stroke-width="4"/>` +
       '<circle cx="176" cy="84" r="20" fill="#ff2a2a" opacity="0.35"/><circle cx="176" cy="84" r="10" fill="#ff2a2a"/><circle cx="173" cy="81" r="3.5" fill="#ffd0d0"/>'
+  },
+  // palpebre calate: arco scuro sul bianco dell'occhio, così si vede anche sulle teste nere
+  { id: 'chiusi', label: 'chiusi', svg: EYE_WHITES + `<path d="M99 82 Q126 96 153 82 M149 84 Q176 98 203 84" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>` },
+  // sinistro aperto come il classico, destro con la palpebra calata
+  {
+    id: 'occhiolino', label: 'occhiolino',
+    svg: `<ellipse cx="126" cy="80" rx="27" ry="33" fill="${WHITE}"/><circle cx="131" cy="83" r="5" fill="${INK}"/>` +
+      `<ellipse cx="176" cy="82" rx="27" ry="33" fill="${WHITE}"/><path d="M149 84 Q176 98 203 84" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>`
   }
 ]
 

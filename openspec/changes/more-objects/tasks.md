@@ -8,17 +8,21 @@
 ## 2. Stato e pannello
 
 - [x] 2.1 In `src/App.vue` aggiungi `horns` e `neck` a `STATE_PARAMS`, stato iniziale, query (omessi se default) e localStorage; verifica che `?head=leone&horns=renna&neck=sciarpa` si riapra identico e che i default non compaiano nell'URL
-- [ ] 2.2 Crea il gruppo Accessori richiudibile (cappello, occhiali con ingranaggio, corna, collo), chiuso di default, con riepilogo e `aria-expanded`; chiudere il gruppo chiude il popover delle lenti; verifica a vista su desktop e 390×844 e con la tastiera
+- [x] 2.2 Crea il gruppo Accessori richiudibile (cappello, occhiali con ingranaggio, corna, collo), chiuso di default, con riepilogo e `aria-expanded`; chiudere il gruppo chiude il popover delle lenti; verifica a vista su desktop e 390×844 e con la tastiera
 
 ## 3. Archivio
 
-- [ ] 3.1 In `src/objects.js` aggiungi `CATEGORIES`, il campo `cat` a ogni oggetto esistente e `searchObjects(query, cat)`; aggiungi corna e colli come `corna-*`/`collo-*` con i box di ritaglio; verifica con `scripts/objects-check.mjs` (ogni oggetto ha una categoria valida, filtro per categoria, ricerca combinata, nessun `id=` nei disegni)
-- [ ] 3.2 Disegna gli oggetti di inverno/Natale e fattoria/COW; verifica a vista in una griglia di miniature e in scena a 300%
-- [ ] 3.3 Disegna gli oggetti di giochi/film e simboli; verifica come 3.2
-- [ ] 3.4 Disegna i veicoli (utilitaria, auto da corsa, barca a vela, motoscafo, veliero, aereo di linea, biplano, elicottero, mongolfiera); verifica come 3.2 e che non ricordino modelli o marchi reali
-- [ ] 3.5 Aggiungi le chip delle categorie nella finestra "Aggiungi" (`aria-pressed`, "Tutti" all'apertura, scorrimento orizzontale su mobile) combinate con la ricerca; verifica gli scenari "Filtro per categoria", "Categoria e ricerca insieme" e "Nessun risultato" in Brave
+- [x] 3.1 In `src/objects.js` aggiungi `CATEGORIES`, il campo `cat` a ogni oggetto esistente e `searchObjects(query, cat)`; aggiungi corna e colli come `corna-*`/`collo-*` con i box di ritaglio; verifica con `scripts/objects-check.mjs` (ogni oggetto ha una categoria valida, filtro per categoria, ricerca combinata, nessun `id=` nei disegni)
+- [x] 3.2 Disegna gli oggetti di inverno/Natale e fattoria/COW; verifica a vista in una griglia di miniature e in scena a 300%
+- [x] 3.3 Disegna gli oggetti di giochi/film e simboli; verifica come 3.2
+- [x] 3.4 Disegna i veicoli (utilitaria, auto da corsa, barca a vela, motoscafo, veliero, aereo di linea, biplano, elicottero, mongolfiera); verifica come 3.2 e che non ricordino modelli o marchi reali
+- [x] 3.5 Aggiungi le chip delle categorie nella finestra "Aggiungi" (`aria-pressed`, "Tutti" all'apertura, scorrimento orizzontale su mobile) combinate con la ricerca; verifica gli scenari "Filtro per categoria", "Categoria e ricerca insieme" e "Nessun risultato" in Brave
 
 ## 4. Chiusura
 
-- [ ] 4.1 Aggiorna il README (slot Corna e Collo, gruppo Accessori, categorie, nuovi oggetti, param `horns`/`neck`, alias); verifica rileggendo contro il comportamento
-- [ ] 4.2 Esegui `npm run lint`, `npm test`, `npm run build` e uno smoke test in Brave su desktop e mobile: mucca con corna assurde, sciarpa, testa ruotata, link vecchi `head=hawaii` e `head=alce`, export PNG identico alla vista
+- [x] 4.1 Aggiorna il README (slot Corna e Collo, gruppo Accessori, categorie, nuovi oggetti, param `horns`/`neck`, alias, elmo di Vader, occhi chiusi e occhiolino); verifica rileggendo contro il comportamento
+- [x] 4.2 Esegui `npm run lint`, `npm test`, `npm run build` e uno smoke test in Brave su desktop e mobile: mucca con corna assurde, sciarpa, testa ruotata, link vecchi `head=hawaii` e `head=alce`, export PNG identico alla vista
+
+## 5. Extra richiesti in corso d'opera
+
+- [x] 5.1 Aggiungi la testa `vader` (elmo con falde + maschera con lenti lucide e presa d'aria triangolare, senza corna proprie) e gli occhi `chiusi`/`occhiolino`; verifica con `cow-check` (validatori, maschera, corna) e a vista sulla mucca

@@ -41,19 +41,28 @@ npm test
 - Balloon parlato, pensato o urlato (scelto con le frecce), modificato dal pannello e aggiornato in tempo reale;
   massimo 280 caratteri
 - Titolo sopra la scena, modificabile; vuoto = nascosto, default il motto
-- Mucca SVG a livelli (corpo, collo, testa, occhi, occhiali, cappello), personalizzabile dal pannello:
+- Mucca SVG a livelli (corpo, collo, corna, testa, occhi, occhiali, cappello), personalizzabile dal pannello:
   - corpo: classico, scheletro, zombie, pirata (gamba di legno)
-  - testa: classica, originale, lingua fuori, corna da alce, hawaiana (collana di fiori),
-    cyborg (pelle strappata sul metallo), criniera da leone, teschio, zombie
+  - testa: classica, originale, lingua fuori, cyborg (pelle strappata sul metallo),
+    criniera da leone, teschio, zombie, elmo e maschera di Darth Vader; ogni testa ha
+    le sue corna "classiche" (la testa Vader non ne ha, elmo liscio)
   - occhi con le frecce ◀ ▶: classici, sorpresi, assonnati, strabici, arrabbiati,
-    a cuore, cyborg (un occhio a luce rossa), orbite vuote, zombie
-  - cappello: baseball, elmo vichingo, tricorno da pirata, cowboy, corona, festa, Babbo Natale
-  - occhiali: Matrix, da sole neri, aviatore a specchio, occhialini da vampiro, benda da pirata;
-    colore e opacità delle lenti dall'ingranaggio ⚙
+    a cuore, cyborg (un occhio a luce rossa), orbite vuote, zombie, chiusi, occhiolino
+  - gruppo Accessori richiudibile, chiuso di default, con riepilogo degli accessori attivi:
+    - cappello: baseball, elmo vichingo, tricorno da pirata, cowboy, corona, festa, Babbo Natale
+    - occhiali: Matrix, da sole neri, aviatore a specchio, occhialini da vampiro, benda da pirata;
+      colore e opacità delle lenti dall'ingranaggio ⚙
+    - corna: classiche (quelle della testa scelta), nessuna, alce, renna, ariete, unicorno,
+      diavolo, triceratopo, antenne paraboliche, antenne TV, antenne da insetto, candeline,
+      carote, banane, forchette, lampadine, coni gelato; dietro la testa, ruotano con lei
+    - collo: nessuno, collana hawaiana (con fiore all'orecchio), sciarpa, campanaccio,
+      papillon, cravatta, collare con borchie, catena d'oro; fermo sul collo, non ruota
   - rotazione della testa da −180° a +180°
   - alone dall'ingranaggio ⚙: spessore (auto = solo sugli sfondi scuri), colore e sfocatura
-- Oggetti nella scena (scheda Oggetti): "Aggiungi oggetto" apre l'archivio con ricerca
-  (cibo, simboli, animali, spiaggia, armi, alieni, disco volante, Natale, fulmini, cappelli, occhiali…);
+- Oggetti nella scena (scheda Oggetti): "Aggiungi oggetto" apre l'archivio (un centinaio di
+  disegni: cibo, simboli, animali, spiaggia, armi, alieni, disco volante, Natale e inverno,
+  fattoria, giochi e film, veicoli, meteo, più cappelli, occhiali, corna e colli) con ricerca
+  e chip delle categorie combinate tra loro; su mobile le chip scorrono in orizzontale;
   gli oggetti, mucca compresa, si trascinano, ruotano e ridimensionano col mouse o col dito
   (maniglia d'angolo, pinch a due dita), si specchiano e si ordinano in profondità
   dall'elenco (in alto = davanti). La mucca non si elimina; il fumetto la segue e sta sempre sopra
@@ -66,9 +75,11 @@ npm test
   pioggia, neve e nebbia davanti; il fumetto resta sopra. Col temporale
   l'alone automatico si accende
 - Nel fumetto ogni "cow"/"cows" è scritto in rosso
-- Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&rot=…&obj=…&textsize=…&bg=…&sky=…&weather=…`
+- Link condivisibile: stato in `?msg=…&style=thought&title=…&body=…&head=…&eyes=…&hat=…&glasses=…&horns=…&neck=…&rot=…&obj=…&textsize=…&bg=…&sky=…&weather=…`
   (`obj` = oggetti dal fondo al davanti, `id.x.y.scala.rotazione.specchio` separati da `~`),
-  copia con un bottone. I link vecchi restano validi (`size`, teste e occhi con accessori). Se l'URL ha almeno uno di questi param comanda solo l'URL (i param
+  copia con un bottone. I link vecchi restano validi (`size`, teste e occhi con accessori,
+  `head=alce` = testa classica con corna da alce, `head=hawaii` = testa classica con collo
+  hawaiano; un param esplicito vince sull'alias). Se l'URL ha almeno uno di questi param comanda solo l'URL (i param
   assenti prendono il default); senza param l'ultimo stato torna da localStorage
 - Export PNG on-demand di titolo + scena, a risoluzione doppia (720 px di larghezza)
 

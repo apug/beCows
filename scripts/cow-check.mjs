@@ -1,6 +1,6 @@
 // Self-check del catalogo mucca: `npm test`
 import assert from 'node:assert/strict'
-import { BODIES, HEADS, EYES, HATS, GLASSES, HORNS, NECKS, validCowParts, validLensColor, validLensAlpha, lensOf, validBody, cowSvg, validHead, validEyes, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
+import { BODIES, HEADS, EYES, HATS, GLASSES, HORNS, NECKS, validCowParts, validLensColor, validLensAlpha, lensOf, validBody, cowSvg, validHead, validEyes, validHat, validRot, validSize, validTextSize, BUBBLES, validStyle, BURST, validHaloWidth, validHaloColor, validHaloBlur } from '../src/cow.js'
 
 for (const list of [BODIES, HEADS, EYES, HATS, GLASSES, HORNS, NECKS]) assert.equal(new Set(list.map(x => x.id)).size, list.length, 'id unici')
 for (const h of HEADS) {
@@ -92,6 +92,20 @@ for (const h of HEADS) {
 // teste e occhi con accessori non esistono più: sono cappelli e occhiali
 for (const id of ['baseball', 'vichingo', 'pirata', 'alce', 'hawaii']) assert.ok(!HEADS.some(h => h.id === id), `testa ${id}`)
 for (const id of ['matrix', 'sole', 'aviatore', 'vampiro', 'pirata']) assert.ok(!EYES.some(e => e.id === id), `occhi ${id}`)
+// testa Vader (elmo + maschera) e occhi extra
+assert.equal(validHead('vader'), 'vader')
+assert.equal(validHat('vader'), 'nessuno')
+assert.equal(validEyes('chiusi'), 'chiusi')
+assert.equal(validEyes('occhiolino'), 'occhiolino')
+const chiusi = cowSvg({ eyes: 'chiusi' })
+assert.ok(chiusi.includes('M99 82 Q126 96') && !chiusi.includes('cx="131" cy="83"'), 'occhi chiusi: palpebre senza pupille')
+const wink = cowSvg({ eyes: 'occhiolino' })
+assert.ok(wink.includes('M149 84 Q176 98') && wink.includes('cx="131" cy="83"') && !wink.includes('cx="170" cy="83"'), 'occhiolino: destro chiuso, sinistro aperto')
+const vader = cowSvg({ head: 'vader', eyes: 'classici' })
+assert.ok(vader.includes('M150 128 L126 176'), "maschera con presa d'aria")
+assert.ok(vader.indexOf('#232025') < vader.indexOf('cx="131" cy="83"'), 'maschera sotto gli occhi dello slot')
+assert.ok(!cowSvg({ head: 'vader', horns: 'classiche' }).includes('M104 30 Q94 6'), 'vader senza corna proprie')
+assert.ok(cowSvg({ head: 'vader', horns: 'renna' }).indexOf('#8a5a32') < cowSvg({ head: 'vader', horns: 'renna' }).indexOf('#232025'), "corna dietro l'elmo")
 // alias dei link precedenti; hat/glasses espliciti prevalgono, anche se non validi
 assert.deepEqual(validCowParts({ head: 'vichingo', eyes: 'aviatore' }), { head: 'classica', eyes: 'classici', hat: 'vichingo', glasses: 'aviatore', horns: 'classiche', neck: 'nessuno' })
 assert.deepEqual(validCowParts({ head: 'pirata', eyes: 'pirata' }), { head: 'classica', eyes: 'classici', hat: 'tricorno', glasses: 'benda', horns: 'classiche', neck: 'nessuno' })

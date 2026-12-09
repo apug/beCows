@@ -308,6 +308,10 @@
         </button>
       </div>
       <input type="search" class="form-control" v-model="search" ref="search" aria-label="Cerca oggetti" placeholder="Cerca: ufo, cappello, cibo…">
+      <div class="picker-cats" role="group" aria-label="Categorie">
+        <button type="button" class="chip" :aria-pressed="cat === null" @click="cat = null">Tutti</button>
+        <button v-for="c in CATEGORIES" :key="c.id" type="button" class="chip" :aria-pressed="cat === c.id" @click="cat = c.id">{{ c.label }}</button>
+      </div>
       <ul class="picker-grid">
         <li v-for="o in results" :key="o.id">
           <button type="button" @click="addObject(o.id)">
@@ -325,7 +329,7 @@
 import { toPng } from 'html-to-image'
 import { BACKGROUNDS, validBg } from './backgrounds.js'
 import { SKIES, WEATHERS, validSky, validWeather, skyIsDark, weatherLayers } from './weather.js'
-import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt } from './objects.js'
+import { objectById, parseObjects, serializeObjects, clampObject, searchObjects, sizeLimits, COW, MAX_OBJECTS, cowWidthAt, cowHeightAt, CATEGORIES } from './objects.js'
 import { BODIES, HEADS, EYES, cowSvg, validBody, validCowParts, validLensColor, validLensAlpha, lensOf, HATS, GLASSES, HORNS, NECKS, validRot, validTextSize, BUBBLES, validStyle, BURST, HALO_AUTO_WIDTH, validHaloWidth, validHaloColor, validHaloBlur } from './cow.js'
 
 const STORAGE_KEY = 'becows'
@@ -412,7 +416,10 @@ export default {
       MAX_MSG,
       COW,
       MAX_OBJECTS,
+      CATEGORIES,
       search: '',
+      // categoria attiva nella finestra di aggiunta: null = "Tutti"; sola interfaccia
+      cat: null,
       // oggetto selezionato (chiave) o null; stato di sola interfaccia
       selected: null,
       copied: false,
@@ -488,7 +495,7 @@ export default {
       return this.objects.find(o => o.key === this.selected) || null
     },
     results: function () {
-      return searchObjects(this.search)
+      return searchObjects(this.search, this.cat)
     },
     cow: function () {
       return this.objects.find(o => o.id === COW)
@@ -620,6 +627,7 @@ export default {
     sizeLimits,
     openPicker: function () {
       this.search = ''
+      this.cat = null
       this.$refs.picker.showModal()
       this.$refs.search.focus()
     },
@@ -989,6 +997,30 @@ body {
   height: 56px;
 }
 
+/* chip delle categorie: una sola attiva, su mobile scorrono in orizzontale */
+.picker-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border: 1px solid #ced4da;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: #007bff;
+  border-color: #007bff;
+  color: #fff;
+}
+
 /* su mobile la finestra occupa tutto lo schermo */
 @media (max-width: 767.98px) {
   .picker {
@@ -999,6 +1031,11 @@ body {
     max-height: none;
     margin: 0;
     border-radius: 0;
+  }
+
+  .picker-cats {
+    flex-wrap: nowrap;
+    overflow-x: auto;
   }
 }
 

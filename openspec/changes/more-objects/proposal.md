@@ -40,6 +40,9 @@ accessori la scheda Mucca si allunga e va raccolta.
 - Nella finestra "Aggiungi", **chip delle categorie** sopra la griglia, combinate
   con la ricerca.
 - Nuovi param URL `horns` e `neck`, omessi se di default.
+- Nuove voci richieste in corso d'opera: testa "elmo e maschera di Darth Vader"
+  (elmo nero con falde, maschera con lenti e presa d'aria; niente corna proprie),
+  occhi "chiusi" e "occhiolino" nello slot Occhi.
 
 Fuori scope: il cartello con testo libero (un testo per oggetto nel link è una
 funzione a sé), le animazioni.

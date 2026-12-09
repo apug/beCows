@@ -61,6 +61,15 @@ e il riepilogo; il contenuto è il blocco esistente dei selettori. Lo stato aper
 è solo UI (`data`), non persiste. Il popover delle lenti resta dentro il gruppo:
 chiudere il gruppo chiude anche il popover.
 
+**Vader come testa, non come cappello.** Con la maschera integrale l'elmo copre
+faccia e occhi: come cappello nasconderebbe lo slot Occhi. Diventa una voce di
+`HEADS` sul pattern del teschio: elmo + maschera sono il disegno della testa, le
+lenti lucide sono incorporate nella maschera e gli occhi dello slot restano sopra
+(combinabili, anche l'occhiolino). Corna "classiche" = nessuna (elmo liscio); le
+altre corna spuntano da dietro l'elmo. "Chiusi" e "occhiolino" sono voci di `EYES`:
+archi scuri sul bianco dell'occhio (su una testa nera un arco da solo non si
+vedrebbe); l'occhiolino riusa l'occhio aperto classico a sinistra.
+
 **Veicoli e altri disegni.** Stesso stile degli oggetti esistenti: tratto `INK`,
 colori pieni, viewBox stretto attorno al disegno, `w` di default ragionevole per
 la scena (60–140 px). Niente gradienti con id (più copie dello stesso oggetto
