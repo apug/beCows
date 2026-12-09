@@ -1,7 +1,7 @@
 # scene-animations Specification
 
 ## Purpose
-TBD - created by archiving change scene-animations. Update Purpose after archive.
+Definisce le voci animate di cielo, meteo e sfondo, il ciclo comune delle animazioni e l'export GIF della scena animata.
 
 ## Requirements
 
