@@ -142,11 +142,11 @@ const aviatorLens = x => `<path d="M${x} 66 Q${x + 26} 58 ${x + 52} 66 Q${x + 54
 const AVIATOR = '<defs><linearGradient id="mirror" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#3b6fd6"/><stop offset="0.5" stop-color="#9fd3f0"/><stop offset="1" stop-color="#f2a33a"/></linearGradient></defs>' +
   `<path d="M100 68 L72 60 M204 68 L230 60 M150 66 Q153 62 154 66 M148 74 L156 74" stroke="#d9b44a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` + aviatorLens(98) + aviatorLens(152)
 
-// Occhialini tondi da vampiro: lenti piccole blu sopra gli occhi, filo dorato
-const VAMPIRE = EYE_WHITES + `<circle cx="128" cy="83" r="5" fill="${INK}"/><circle cx="172" cy="84" r="5" fill="${INK}"/>` +
-  `<path d="M110 80 L72 66 M192 80 L230 66 M142 82 Q150 76 158 82" stroke="#c9a64a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` +
-  `<circle cx="127" cy="83" r="16" fill="#2f6fd0" fill-opacity="0.7" stroke="#c9a64a" stroke-width="2.5"/><circle cx="173" cy="84" r="16" fill="#2f6fd0" fill-opacity="0.7" stroke="#c9a64a" stroke-width="2.5"/>` +
-  `<path d="M119 78 Q122 73 128 73 M165 79 Q168 74 174 74" stroke="${WHITE}" stroke-width="2" fill="none" opacity="0.7"/>`
+// Occhialini tondi da vampiro: lenti piccole blu calate sul naso sulla parte bassa degli occhi, pupille dietro le lenti
+const VAMPIRE = EYE_WHITES + `<circle cx="128" cy="105" r="5" fill="${INK}"/><circle cx="172" cy="106" r="5" fill="${INK}"/>` +
+  `<path d="M110 100 L72 74 M192 100 L230 74 M142 103 Q150 97 158 103" stroke="#c9a64a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` +
+  `<circle cx="127" cy="104" r="16" fill="#2f6fd0" fill-opacity="0.7" stroke="#c9a64a" stroke-width="2.5"/><circle cx="173" cy="105" r="16" fill="#2f6fd0" fill-opacity="0.7" stroke="#c9a64a" stroke-width="2.5"/>` +
+  `<path d="M119 99 Q122 94 128 94 M165 100 Q168 95 174 95" stroke="${WHITE}" stroke-width="2" fill="none" opacity="0.7"/>`
 
 export const EYES = [
   { id: 'classici', label: 'classici', svg: EYE_WHITES + `<circle cx="131" cy="83" r="5" fill="${INK}"/><circle cx="170" cy="83" r="5" fill="${INK}"/>` },
