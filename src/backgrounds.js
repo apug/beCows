@@ -197,6 +197,7 @@ export const BACKGROUNDS = [
   { id: 'citta', label: 'Città', svg: citta },
   { id: 'villaggio', label: 'Villaggio di campagna', svg: villaggio },
   { id: 'matrix-animato', label: 'Matrix animato', dark: true, svg: svg(MATRIX_BG), tracks: matrixTracks },
+  { id: 'notte-alpina', label: 'Notte alpina', dark: true, svg: notteAlpina },
   { id: 'fuochi', label: "Fuochi d'artificio in montagna", dark: true, svg: notteAlpina, tracks: fireworks }
 ]
 
