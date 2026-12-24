@@ -60,6 +60,25 @@ const tramonto = svg(sky('bg-sunset', [[0, '#4b2a6e'], [0.35, '#d9536b'], [0.65,
   mountain(48, 190, 130, '#6d5a8c') + mountain(310, 214, 140, '#6d5a8c') + mountain(180, 262, 150, '#54466f') +
   '<path d="M0 428 Q90 416 190 430 T360 424 L360 640 L0 640 Z" fill="#5c7a3c"/>')
 
+const notteAlpina = svg(sky('bg-alpi', [[0, '#060a25'], [0.32, '#28265c'], [0.61, '#a76b98']]) + STARS +
+  mountain(166, 204, 158, '#555b90') + mountain(306, 226, 138, '#384573') + mountain(52, 214, 143, '#2c3865') +
+  '<path d="M0 389 Q96 418 200 395 T360 380 V640 H0Z" fill="#849ac8"/>' +
+  '<path d="M0 416 Q114 395 224 422 T360 408 V640 H0Z" fill="#c5dafa"/>')
+
+function firework(x, y, color, start) {
+  const sparks = Array.from({ length: 32 }, (_, i) => {
+    const r = i % 2 ? 36 + i % 9 : 58 + i % 11
+    return `<g transform="rotate(${i * 11.25}) translate(0 -${r})">
+      <path d="M0 3v10 M0 18v2" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+      <circle r="5" fill="${color}" opacity=".28"/><circle r="2" fill="#fff9db"/></g>`
+  }).join('')
+  return { layer: 'bg', burst: { x, y, start }, body: `<g transform="translate(${x} ${y})">${sparks}</g>` }
+}
+const fireworks = [
+  firework(82, 102, '#ff669f', 0.88), firework(267, 89, '#ffce56', 0.06),
+  firework(162, 108, '#65faff', 0.34), firework(274, 128, '#cc91ff', 0.59)
+]
+
 // Colonne di caratteri ASCII; lo style batte la regola globale sul font
 const GLYPHS = '01<>[]{}#$%&*+=?/\\ABCDEFXYZ9753'
 // wrap: y modulo 640 per la tessera animata; cols: quali colonne disegnare
@@ -177,7 +196,8 @@ export const BACKGROUNDS = [
   { id: 'neve', label: 'Neve', svg: neve },
   { id: 'citta', label: 'Città', svg: citta },
   { id: 'villaggio', label: 'Villaggio di campagna', svg: villaggio },
-  { id: 'matrix-animato', label: 'Matrix animato', dark: true, svg: svg(MATRIX_BG), tracks: matrixTracks }
+  { id: 'matrix-animato', label: 'Matrix animato', dark: true, svg: svg(MATRIX_BG), tracks: matrixTracks },
+  { id: 'fuochi', label: "Fuochi d'artificio in montagna", dark: true, svg: notteAlpina, tracks: fireworks }
 ]
 
 // Validazione al confine: id sconosciuto o assente → prato

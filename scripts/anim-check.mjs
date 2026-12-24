@@ -17,7 +17,12 @@ for (const tr of tracks) {
   // ciclo senza salti: inizio e fine coincidono
   assert.deepEqual(trackStyle(tr, 0), trackStyle(tr, LOOP))
   assert.deepEqual(trackStyle(tr, 1234), trackStyle(tr, 1234))
-  if (!tr.flash) {
+  if (tr.burst) {
+    assert.match(trackSvg(tr), /<circle/)
+    const start = tr.burst.start * LOOP
+    assert.ok(trackStyle(tr, start + 500).opacity > 0)
+    assert.equal(trackStyle(tr, start + 1500).opacity, 0)
+  } else if (!tr.flash) {
     assert.ok(tr.dx % tr.w === 0, 'dx multiplo della tessera')
     assert.ok(tr.dy % tr.h === 0, 'dy multiplo della tessera')
     assert.ok(tr.dx !== 0 || tr.dy !== 0, 'la tessera si muove')
@@ -40,6 +45,7 @@ assert.equal(weatherLayers({ sky: 'come', weather: 'pioggia-animata' }).front, '
 for (const id of ['pioggia', 'acquazzone', 'neve', 'nebbia']) assert.ok(!WEATHERS.find(w => w.id === id).tracks)
 assert.ok(!BACKGROUNDS.find(b => b.id === 'matrix').tracks)
 assert.ok(BACKGROUNDS.find(b => b.id === 'matrix-animato').dark)
+assert.ok(BACKGROUNDS.find(b => b.id === 'fuochi').tracks.some(tr => trackStyle(tr, 0).opacity > 0))
 
 for (const f of ['anim.js', 'weather.js', 'backgrounds.js']) {
   assert.ok(!readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').includes('Math.random('), f)
